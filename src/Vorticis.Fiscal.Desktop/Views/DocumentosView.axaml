@@ -23,6 +23,32 @@
         <Button Content="Consultar" Command="{Binding ConsultarCommand}" Classes="accent" Margin="0,0,8,6" />
         <Button Content="Excluir selecionado" Command="{Binding ExcluirCommand}" IsVisible="{Binding PodeExcluir}" Margin="0,0,8,6" />
       </WrapPanel>
+      <UniformGrid Columns="4">
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Total (autorizados)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiTotal}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="ICMS" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiIcms}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="ISS" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiIss}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Pendentes de contabilização" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiPendentes}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />

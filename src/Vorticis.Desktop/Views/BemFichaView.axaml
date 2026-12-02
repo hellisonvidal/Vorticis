@@ -9,6 +9,7 @@
   <!-- Ficha do bem (janela aberta pela tela Bens do imobilizado) -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="6" Margin="0,0,16,8">
         <TextBlock Text="Bem" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
@@ -56,7 +57,7 @@
           <TextBlock Grid.Row="2" Classes="rotulo" Text="Turnos de uso" />
           <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <ComboBox ItemsSource="{x:Static vm:BensViewModel.OpcoesTurnos}" SelectedItem="{Binding Turnos}" Width="70" />
-            <TextBlock Text="2 turnos: fiscal × 1,5 · 3 turnos: × 2,0" FontSize="11" Foreground="Gray" VerticalAlignment="Center" />
+            <TextBlock Text="2 turnos: fiscal × 1,5 · 3 turnos: × 2,0" FontSize="11" Foreground="{DynamicResource TxSutil}" VerticalAlignment="Center" />
           </StackPanel>
           <CheckBox Grid.Row="4" Grid.ColumnSpan="2" Content="Depreciar a partir da data de aquisição, proporcional aos dias" IsChecked="{Binding ProRataDia}"
                     ToolTip.Tip="O primeiro mês deprecia só os dias desde a aquisição (inclusive); a fração que falta é lançada no mês seguinte ao fim da vida útil. Na baixa, deprecia os dias até a véspera." />
@@ -82,7 +83,6 @@
           <TextBlock Grid.Row="1" Classes="rotulo" Text="Motivo" />
           <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MotivoBaixa}" Watermark="venda, perda, doação..." />
         </Grid>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

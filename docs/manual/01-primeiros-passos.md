@@ -147,13 +147,19 @@ Excel e CSV seguem a permissão **Exportar relatórios para planilha** do perfil
 6. Quando a coluna tem poucos valores diferentes, aparece **Escolher valores**: marque só os que quer ver.
 7. Os filtros se somam: a linha precisa passar por todos. O botão passa a mostrar quantos filtros estão ligados (por exemplo, **Filtros (2)**). Clique em **Filtros** de novo para fechar o painel.
 
-### Quantas linhas aparecem
+### Quantas linhas aparecem e soma rápida
 À direita fica o contador, por exemplo **12 de 340 registros**. Com a lista inteira ele mostra só o total. Para voltar a ver tudo, clique em **Limpar filtros** (o botão só aparece quando há filtro ligado).
+
+Quando você marca **2 ou mais linhas** em listas com seleção múltipla (como honorários, cobranças, duplicatas ou notas), o contador também mostra quantas linhas estão marcadas e, havendo coluna de valor, a **soma automática** dos itens selecionados.
+
+### Copiar linhas para o Excel (`Ctrl+C`)
+Com uma ou mais linhas selecionadas em qualquer lista, pressione **Ctrl+C** (ou clique em **Exportar › Copiar selecionadas (Ctrl+C)**) para copiar o cabeçalho e as linhas visíveis prontas para colar direto no Excel ou LibreOffice Calc.
 
 ### Bom saber
 - Selecionar uma linha, abrir, alterar, excluir ou usar os botões da tela funciona normalmente sobre as linhas que estão à mostra.
 - Linhas incluídas depois também passam pelo filtro ligado.
 - O programa **lembra os filtros de cada tela** enquanto estiver aberto: se você fechar a lista e abrir de novo, a busca continua lá (use **Limpar filtros** para zerar). Ao fechar o programa, os filtros são esquecidos.
+- Atalhos úteis nos cadastros e fichas: **Ctrl+N** inclui um novo registro, **Ctrl+S** salva as alterações e **Esc** fecha a ficha.
 - Na **Folha**, o atalho Ctrl+F continua abrindo o cálculo da folha quando o cursor não está numa lista; dentro de uma lista, Ctrl+F vai para a busca.
 
 ## Tela inicial e ajuda

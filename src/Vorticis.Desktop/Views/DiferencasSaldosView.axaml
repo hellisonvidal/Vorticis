@@ -22,7 +22,7 @@
           <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding StringFormat='⚠ {0}'}" Classes="erro" /></DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Compara o saldo de cada conta no dia anterior ao início com o saldo no fim do período (a diferença é o movimento líquido) e verifica: débitos = créditos, contas com saldo contrário à natureza e a coerência entre as partidas e os saldos mensais." />
       <c:MensagensView />
     </StackPanel>

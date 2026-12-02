@@ -9,14 +9,40 @@
   <!-- A tela mostra os bens; Incluir, Alterar ou duplo clique abrem a ficha em janela -->
   <DockPanel Margin="8">
     <c:BarraCadastroView DockPanel.Dock="Top" Margin="0,0,0,8" />
-    <Border DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding TemAvisoNota}" Background="{DynamicResource Realce}" BorderBrush="#9DB8E8" BorderThickness="1" CornerRadius="4" Padding="8">
+    <Border DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding TemAvisoNota}" Background="{DynamicResource Realce}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="4" Padding="8">
       <TextBlock Text="{Binding AvisoNota}" TextWrapping="Wrap" Foreground="{DynamicResource TxTitulo}" />
     </Border>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="10" LineSpacing="6" Margin="0,0,0,8">
       <TextBlock Classes="titulo" Text="Bens do imobilizado" VerticalAlignment="Center" />
       <TextBox Text="{Binding Filtro}" Watermark="Filtrar: código, descrição ou plaqueta" Width="260" />
       <Button Name="AbrirFicha" Content="Abrir ficha" Command="{Binding AbrirFichaCommand}" ToolTip.Tip="Mostra a ficha do bem selecionado (ou dê duplo clique / Enter na lista)" />
-    </StackPanel>
+    </WrapPanel>
+    <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,8">
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Bens ativos" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiAtivos}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Custo de aquisição" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiCusto}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Depreciação acumulada" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiAcumulada}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Valor contábil líquido" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiValorContabil}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
     <c:MensagensView DockPanel.Dock="Bottom" />
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Resumo}" FontWeight="SemiBold" Margin="0,6,0,0" />
     <DataGrid Name="ListaBens" ItemsSource="{Binding Lista}" SelectedItem="{Binding Selecionado}" IsReadOnly="True" AutoGenerateColumns="False">

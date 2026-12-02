@@ -48,7 +48,7 @@
                    IsVisible="{Binding TemSelecionada}" />
         <TextBlock Text="{Binding Selecionada.Descricao}" TextWrapping="Wrap" IsVisible="{Binding TemSelecionada}" />
         <TextBox Text="{Binding FiltroReferencial}" Watermark="Buscar referencial (código ou descrição)" />
-        <TextBlock Text="Mostrando só referenciais analíticas de mesma natureza." FontSize="11" Foreground="Gray" />
+        <TextBlock Text="Mostrando só referenciais analíticas de mesma natureza." FontSize="11" Foreground="{DynamicResource TxSutil}" />
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,6,0,0">
         <StackPanel Orientation="Horizontal" Spacing="8">

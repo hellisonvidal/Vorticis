@@ -8,6 +8,7 @@
   <!-- Ficha da conta de consumo (energia, gás, água, comunicação), aberta em janela pela tela Contas de consumo -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <WrapPanel IsEnabled="{Binding PodeManter}">
@@ -72,7 +73,6 @@
             <TextBox c:Mascara.Tipo="Valor" Text="{Binding Cofins}" Width="90" />
           </StackPanel>
         </WrapPanel>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

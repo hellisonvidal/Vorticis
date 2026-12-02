@@ -11,6 +11,7 @@
     <!-- Telas do módulo Fiscal -->
     <DataTemplate DataType="vm:TabelaExibida"><v:TabelaExibidaView /></DataTemplate>
     <DataTemplate DataType="vm:ImportacaoXmlViewModel"><v:ImportacaoXmlView /></DataTemplate>
+    <DataTemplate DataType="vm:ImportacaoGerencialViewModel"><v:ImportacaoGerencialView /></DataTemplate>
     <DataTemplate DataType="vm:PlanejamentoTributarioViewModel"><v:PlanejamentoTributarioView /></DataTemplate>
     <DataTemplate DataType="vm:DctfWebViewModel"><v:DctfWebView /></DataTemplate>
     <DataTemplate DataType="vm:ApuracaoIbsCbsViewModel"><v:ApuracaoIbsCbsView /></DataTemplate>

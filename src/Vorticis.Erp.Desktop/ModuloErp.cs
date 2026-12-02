@@ -64,6 +64,8 @@ public sealed class ModuloErp : IModuloDesktop
                 ItemMenu.Tela("Relatório de contas a receber", F.Telas.RelDuplicatasReceber),
                 ItemMenu.Tela("Posição por vencimento", F.Telas.RelPosicaoDuplicatas),
                 ItemMenu.Tela("Relatório de pagamentos", F.Telas.RelPagamentos))),
+        ItemMenu.Submenu("_Integrações",
+            ItemMenu.Tela("Exportar para a contabilidade", ErpTelas.ExportarContabilidade)),
     ];
 
     /// <summary>Ajuda › Dicas: as dicas deste módulo (as gerais vêm do casco).</summary>
@@ -143,6 +145,9 @@ public sealed class ModuloErp : IModuloDesktop
             .Tela(F.Telas.CurvaAbcVendas, "Relatórios › Curva ABC de vendas", m => m.Pode(Permissao.FiscalRelatorios));
         c.Instancia("CurvaAbcCompras", m => new F.CurvaAbcComprasViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes())
             .Tela(F.Telas.CurvaAbcCompras, "Relatórios › Curva ABC de compras", m => m.Pode(Permissao.FiscalRelatorios));
+        c.Instancia("ExportarContabilidade", m => new ExportacaoContabilidadeViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes())
+            .Tela(ErpTelas.ExportarContabilidade, "Integrações › Exportar para a contabilidade",
+                  m => Pode(m, Permissao.FiscalDocumentosConsultar, Permissao.ErpRelatorios, Permissao.ErpVendas, Permissao.ErpCompras));
         c.Instancia("ParametrosModulo", m => new F.ParametrosFiscalViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes(),
                     aoTrocarEmpresa: (v, ativa) => ativa ? v.CarregarAsync() : Task.CompletedTask)
             .Tela(TelasComuns.Parametros, "Cadastros › Parâmetros", m => m.TemAcessoNaEmpresa, v => v.CarregarAsync());

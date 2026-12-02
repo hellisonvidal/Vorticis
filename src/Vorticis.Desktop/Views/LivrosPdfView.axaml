@@ -52,7 +52,7 @@
 
       <Button Content="Gerar Livro Contábil Completo (PDF)" Command="{Binding GerarLivroCommand}" Classes="accent" IsEnabled="{Binding PodeGerar}"
               HorizontalAlignment="Left" Margin="0,8,0,0" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="O PDF é salvo em Documentos\Vorticis Contabil\Relatorios e aberto no leitor padrão. O livro segue a ITG 2000 (folhas numeradas, termos com identificação da entidade e assinaturas do representante legal e do contador); cada parte começa em página nova. As assinaturas marcadas fecham o conteúdo, antes do termo de encerramento. Para quem é obrigado à ECD, o livro oficial é o arquivo digital do SPED." />
       <c:MensagensView />
     </StackPanel>

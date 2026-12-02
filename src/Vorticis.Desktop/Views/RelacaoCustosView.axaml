@@ -27,7 +27,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Text="Custos, despesas e deduções da receita, com a participação de cada linha no total e a comparação com outro período." />
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Text="Custos, despesas e deduções da receita, com a participação de cada linha no total e a comparação com outro período." />
       <c:MensagensView />
     </StackPanel>
     <DataGrid Name="Grade" ItemsSource="{Binding Linhas}" IsReadOnly="True" AutoGenerateColumns="False" />

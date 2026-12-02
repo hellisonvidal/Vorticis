@@ -62,4 +62,11 @@ public abstract partial class ModuloViewModel(IContexto contexto) : ObservableOb
             Ocupado = false;
         }
     }
+
+    /// <summary>Executa uma carga automática em segundo plano (ex.: troca de filtro), exibindo eventual falha em <see cref="Erros"/>.</summary>
+    protected async void Disparar(Func<Task> acao)
+    {
+        try { await acao(); }
+        catch (Exception ex) { Erros.Add(ex.Message); }
+    }
 }

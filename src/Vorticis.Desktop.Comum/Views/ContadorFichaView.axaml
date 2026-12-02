@@ -8,6 +8,7 @@
   <!-- Ficha do vínculo contábil (janela aberta pela tela Contadores): inclusão de contador ou escritório, alteração e consulta do vínculo -->
   <DockPanel>
     <v:RodapeFichaView DockPanel.Dock="Bottom" />
+    <v:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="10" Margin="0,0,16,8">
         <TextBlock Classes="titulo" Text="{Binding TituloFicha}" />
@@ -98,7 +99,6 @@
             <StackPanel IsVisible="{Binding SelecionadoEhContador}" IsEnabled="{Binding EmAlteracao}"><v:ProcuracaoEletronicaView DataContext="{Binding ProcuracaoAlterar}" /></StackPanel>
           </StackPanel>
         </Border>
-        <v:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

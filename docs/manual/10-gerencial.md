@@ -89,6 +89,18 @@ O Gerencial não mostra o calendário de obrigações (é rotina do escritório 
 - **Relatório de recebimentos**: os recebimentos (baixas das contas a receber) do período, com juros, multa, descontos e a conta usada.
 - **Financeiro**: *Relatório de contas a pagar*, *Relatório de contas a receber*, *Posição por vencimento* e *Relatório de pagamentos*.
 
+## Exportar para a contabilidade
+
+**Para que serve:** enviar o movimento do período do **Vorticis Gerencial** (instalado na empresa cliente) para o escritório contábil importar em um clique na **Vorticis Suite**.
+**Onde fica:** *Integrações › Exportar para a contabilidade*.
+
+1. Escolha o **Período** (de / até).
+2. Deixe marcado **Incluir posição atual de estoque** se quiser enviar o saldo de estoque da data final para o inventário (bloco H) do escritório.
+3. Clique em **Gerar pacote para a contabilidade (.zip)**. O sistema cria um único arquivo `.zip` com participantes, produtos, notas fiscais de entrada e saída, parcelas e baixas financeiras do período.
+4. Envie o arquivo ao escritório, que faz a importação em *Fiscal › Integrações › Importar do Vorticis Gerencial*.
+
+Se o Vorticis Gerencial e a Vorticis Suite estiverem ligados ao mesmo banco PostgreSQL na rede, os dados já ficam integrados em tempo real e não é necessário gerar o pacote.
+
 ## Telas do Fiscal no Gerencial
 
 *Produtos*, *Notas fiscais de saída e de entrada*, *Importação de XML*, *Contas a pagar*, *Contas a receber*, *Conciliação bancária* e os relatórios de vendas, compras, recebimentos e do *Financeiro* são as telas do módulo Fiscal; veja o [manual do Fiscal](05-fiscal.md).

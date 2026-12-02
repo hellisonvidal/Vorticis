@@ -7,6 +7,7 @@
   <!-- Ficha do perfil de acesso (janela aberta pela tela Perfis de acesso) -->
   <DockPanel>
     <v:RodapeFichaView DockPanel.Dock="Bottom" />
+    <v:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto" RowSpacing="6" IsEnabled="{Binding EmEdicao}">
@@ -16,7 +17,6 @@
           <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Descricao}" />
         </Grid>
         <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="{DynamicResource TxSutil}" />
-        <v:MensagensView />
 
         <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,0">
           <TextBlock Text="Funções liberadas por este perfil" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -43,7 +43,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="Gray"
+        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TxSutil}"
                    Text="Cadastro de empresas, usuários, perfis, conexão e backup pertencem a quem tem o perfil Administrador, que libera sempre todas as funções." />
       </StackPanel>
     </ScrollViewer>

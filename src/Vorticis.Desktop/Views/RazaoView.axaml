@@ -9,7 +9,7 @@
     <DockPanel DockPanel.Dock="Right" Width="290" Margin="12,0,0,0">
       <TextBlock DockPanel.Dock="Top" Text="Contas analíticas" FontWeight="SemiBold" />
       <TextBox DockPanel.Dock="Top" Text="{Binding FiltroConta}" Watermark="Filtrar: reduzido, código ou nome" Margin="0,4" />
-      <TextBlock DockPanel.Dock="Bottom" FontSize="11" Foreground="Gray" TextWrapping="Wrap" Text="Clique numa conta para ver o razão no período." />
+      <TextBlock DockPanel.Dock="Bottom" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Text="Clique numa conta para ver o razão no período." />
       <ListBox ItemsSource="{Binding Contas}" SelectedItem="{Binding ContaSelecionada}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:ContaSelecionavel">

@@ -66,7 +66,8 @@ public sealed class ModuloFiscal : IModuloDesktop
             ItemMenu.Tela("Importar NFS-e", Telas.ImportacaoNfse),
             ItemMenu.Tela("Importar CT-e", Telas.ImportacaoCte),
             ItemMenu.Tela("Importação de XML em lote (NF-e, NFC-e, NFS-e, CT-e)", Telas.ImportacaoXml),
-            ItemMenu.Tela("Importar SPED (EFD ICMS/IPI e EFD-Contribuições)", Telas.ImportarSped)),
+            ItemMenu.Tela("Importar SPED (EFD ICMS/IPI e EFD-Contribuições)", Telas.ImportarSped),
+            ItemMenu.Tela("Importar do Vorticis Gerencial", Telas.ImportarGerencial)),
         ItemMenu.Submenu("_Apuração",
             ItemMenu.Tela("Simples Nacional (DAS)", Telas.Simples),
             ItemMenu.Tela("Lucro Presumido (IRPJ e CSLL)", Telas.Presumido),
@@ -348,6 +349,9 @@ public sealed class ModuloFiscal : IModuloDesktop
             .Tela(Telas.RelDuplicatasPagar, "Relatórios › Duplicatas › Duplicatas a pagar", m => m.Pode(Permissao.FiscalRelatorios));
         c.Instancia("RelDuplicatasReceber", m => new RelDuplicatasReceberViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes())
             .Tela(Telas.RelDuplicatasReceber, "Relatórios › Duplicatas › Duplicatas a receber", m => m.Pode(Permissao.FiscalRelatorios));
+        c.Instancia("ImportarGerencial", m => new ImportacaoGerencialViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes(), aoLimpar: v => v.Limpar(),
+                    aoTrocarEmpresa: (v, _) => { v.Limpar(); return Task.CompletedTask; })
+            .Tela(Telas.ImportarGerencial, "Integrações › Importar do Vorticis Gerencial", m => m.Pode(Permissao.FiscalDocumentosImportar));
         c.Instancia("RelPosicaoDuplicatas", m => new RelPosicaoDuplicatasViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes())
             .Tela(Telas.RelPosicaoDuplicatas, "Relatórios › Duplicatas › Posição por vencimento", m => m.Pode(Permissao.FiscalRelatorios));
     }

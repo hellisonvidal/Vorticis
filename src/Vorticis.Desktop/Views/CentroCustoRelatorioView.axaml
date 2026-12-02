@@ -26,7 +26,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Text="Cada centro mostra o total do período; os centros sintéticos somam os analíticos. Marque Detalhar lançamentos para ver cada partida abaixo da conta." />
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Text="Cada centro mostra o total do período; os centros sintéticos somam os analíticos. Marque Detalhar lançamentos para ver cada partida abaixo da conta." />
       <c:MensagensView />
     </StackPanel>
     <c:ComparativoView DockPanel.Dock="Top" DataContext="{Binding Comparacao}" />

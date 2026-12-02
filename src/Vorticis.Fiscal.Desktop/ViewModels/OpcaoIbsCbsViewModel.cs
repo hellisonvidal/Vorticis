@@ -95,6 +95,7 @@ public partial class OpcaoIbsCbsViewModel(IContexto contexto) : ModuloComFichaVi
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionada?.O is not { } o) { Erros.Add("Selecione o semestre na lista."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir opção IBS/CBS", $"Excluir a opção do semestre {o.SemestreTexto}?")) return;
         var r = await app.Fiscal().Opcao.ExcluirAsync(empresa, o.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();

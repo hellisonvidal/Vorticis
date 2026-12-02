@@ -252,13 +252,17 @@ public partial class DocumentosViewModel(IContexto contexto) : ModuloViewModel(c
     [ObservableProperty] private string _texto = "";
     [ObservableProperty] private string _cfop = "";
     [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private string _kpiTotal = "R$ 0,00";
+    [ObservableProperty] private string _kpiIcms = "R$ 0,00";
+    [ObservableProperty] private string _kpiIss = "R$ 0,00";
+    [ObservableProperty] private string _kpiPendentes = "0";
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ExcluirCommand))] private DocumentoLinha? _selecionado;
 
     public bool PodeExcluir => Contexto.Pode(Permissao.FiscalDocumentosImportar);
 
     public void AtualizarPermissoes() => OnPropertyChanged(nameof(PodeExcluir));
 
-    partial void OnSelecionadoChanged(DocumentoLinha? value) => _ = CarregarItensAsync(value);
+    partial void OnSelecionadoChanged(DocumentoLinha? value) => Disparar(() => CarregarItensAsync(value));
 
     private async Task CarregarItensAsync(DocumentoLinha? doc)
     {
@@ -283,8 +287,13 @@ public partial class DocumentosViewModel(IContexto contexto) : ModuloViewModel(c
         Itens.Clear();
         foreach (var d in r.Valor) Documentos.Add(new DocumentoLinha(d));
         var ativos = r.Valor.Where(d => d.Situacao == SituacaoDocumento.Autorizada).ToList();
-        Resumo = $"{r.Valor.Count} documento(s) · total (autorizados) {Numeros.Moeda(ativos.Sum(d => d.Totais.Total))} · ICMS {Numeros.Moeda(ativos.Sum(d => d.Totais.Icms))} · " +
-                 $"ISS {Numeros.Moeda(ativos.Sum(d => d.Totais.Iss))}" + (r.Valor.Count >= f.Limite ? $" · limitado a {f.Limite} documentos: refine o filtro" : "");
+        var vTotal = ativos.Sum(d => d.Totais.Total);
+        var vIcms = ativos.Sum(d => d.Totais.Icms);
+        var vIss = ativos.Sum(d => d.Totais.Iss);
+        var pendentes = ativos.Count(d => !d.Contabilizado);
+        (KpiTotal, KpiIcms, KpiIss, KpiPendentes) = ($"R$ {Numeros.Moeda(vTotal)}", $"R$ {Numeros.Moeda(vIcms)}", $"R$ {Numeros.Moeda(vIss)}", $"{pendentes} de {ativos.Count}");
+        Resumo = $"{r.Valor.Count} documento(s) · total (autorizados) {Numeros.Moeda(vTotal)} · ICMS {Numeros.Moeda(vIcms)} · " +
+                 $"ISS {Numeros.Moeda(vIss)}" + (r.Valor.Count >= f.Limite ? $" · limitado a {f.Limite} documentos: refine o filtro" : "");
         Mensagem = r.Valor.Count == 0 ? "Nenhum documento encontrado." : null;
     }, Permissao.FiscalDocumentosConsultar);
 

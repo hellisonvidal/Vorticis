@@ -7,6 +7,7 @@
   <!-- Ficha da taxa condominial, aberta em janela pela tela Taxas -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <Border Margin="0,0,16,8">
         <StackPanel Spacing="6" IsEnabled="{Binding PodeEditar}">
@@ -18,9 +19,8 @@
             <CalendarDatePicker SelectedDate="{Binding Fim}" Watermark="Fim (opcional)" Width="150" />
           </StackPanel>
           <CheckBox Content="Taxa ativa" IsChecked="{Binding Ativa}" />
-          <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+          <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                      Text="Fração ideal: o valor total é dividido pela fração de cada unidade. Partes iguais: dividido igualmente. Valor fixo: o mesmo valor para cada unidade." />
-          <c:MensagensView />
         </StackPanel>
       </Border>
     </ScrollViewer>

@@ -20,6 +20,32 @@
         <Button Content="Holerites (PDF)" Command="{Binding HoleritesCommand}" IsEnabled="{Binding PodeRelatorios}" />
       </WrapPanel>
       <TextBlock Text="{Binding Situacao}" Foreground="{DynamicResource TxSutil}" />
+      <UniformGrid Columns="4">
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Proventos" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiProventos}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Descontos" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiDescontos}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Líquido da folha" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiLiquido}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+          <StackPanel Spacing="1">
+            <TextBlock Text="FGTS" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiFgts}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Totais}" FontWeight="SemiBold" Margin="0,6,0,0" />

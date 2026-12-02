@@ -4,6 +4,7 @@
   <!-- Ficha do veículo e do motorista (janela aberta pela tela Veículos e motoristas) -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarVeiculoCommand}" SalvarTexto="Gravar veículo" IsVisible="{Binding FichaEhVeiculo}" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarMotoristaCommand}" SalvarTexto="Gravar motorista" IsVisible="{Binding FichaEhMotorista}" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8" IsEnabled="{Binding PodeEditar}">
@@ -31,7 +32,6 @@
           <TextBlock Grid.Row="3" Classes="rotulo" Text="Validade da CNH" />
           <CalendarDatePicker Grid.Row="3" Grid.Column="1" SelectedDate="{Binding CnhValidade}" Width="160" HorizontalAlignment="Left" />
         </Grid>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

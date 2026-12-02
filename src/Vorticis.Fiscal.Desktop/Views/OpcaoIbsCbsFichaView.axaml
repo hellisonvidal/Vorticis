@@ -7,6 +7,7 @@
   <!-- Ficha da opção do semestre pelo IBS/CBS, aberta em janela pela tela Opção IBS/CBS do Simples -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <WrapPanel IsEnabled="{Binding PodeManter}">
@@ -32,7 +33,6 @@
           </StackPanel>
         </WrapPanel>
         <TextBlock Text="A opção vale até ser renunciada. Pedido fora do prazo aparece como aviso depois de gravar; o prazo vem dos parâmetros legais." TextWrapping="Wrap" FontSize="12" />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -16,7 +16,7 @@
         <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
         <c:BarraExportacaoView />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Provisão mensal: férias = 1/12 da remuneração-base + 1/3; 13º = 1/12; mais INSS patronal, RAT, terceiros e FGTS sobre cada uma (Simples Nacional conforme o anexo). Contabilize em Folha › Contabilização." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />

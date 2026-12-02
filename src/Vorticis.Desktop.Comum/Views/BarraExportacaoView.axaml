@@ -5,8 +5,8 @@
              x:Class="Vorticis.Desktop.Comum.Views.BarraExportacaoView"
              x:DataType="vm:RelatorioViewModel">
   <!-- Exportação padrão dos relatórios (a partir do que está na tela). As assinaturas valem para o PDF. -->
-  <StackPanel Spacing="3">
-    <StackPanel Orientation="Horizontal" Spacing="6">
+  <StackPanel Spacing="4">
+    <WrapPanel ItemSpacing="6" LineSpacing="4">
       <TextBlock Text="Exportar:" VerticalAlignment="Center" Foreground="{DynamicResource TxSutil}" />
       <Button Command="{Binding ExportarPdfCommand}" MinWidth="70" HorizontalContentAlignment="Center">
         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center"><PathIcon Data="{x:Static v:Icones.Pdf}" Width="14" Height="14" /><TextBlock Text="PDF" VerticalAlignment="Center" /></StackPanel>
@@ -18,12 +18,12 @@
               HorizontalContentAlignment="Center">
         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center"><PathIcon Data="{x:Static v:Icones.Csv}" Width="14" Height="14" /><TextBlock Text="CSV" VerticalAlignment="Center" /></StackPanel>
       </Button>
-    </StackPanel>
-    <StackPanel Orientation="Horizontal" Spacing="12">
+    </WrapPanel>
+    <WrapPanel ItemSpacing="12" LineSpacing="2">
       <CheckBox Content="Assinatura do sócio/responsável" IsChecked="{Binding AssinaturaResponsavel}" FontSize="11" MinHeight="20" Padding="4,0" />
       <CheckBox Content="Assinatura do contador" IsChecked="{Binding AssinaturaContador}" FontSize="11" MinHeight="20" Padding="4,0" />
       <CheckBox Content="Assinar digitalmente o PDF" IsChecked="{Binding AssinarPdfDigitalmente}" FontSize="11" MinHeight="20" Padding="4,0"
                 ToolTip.Tip="Assinatura digital PAdES com o certificado padrão (Configurações › Certificados digitais)" />
-    </StackPanel>
+    </WrapPanel>
   </StackPanel>
 </UserControl>

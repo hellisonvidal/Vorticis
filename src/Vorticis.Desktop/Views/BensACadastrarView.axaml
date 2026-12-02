@@ -10,14 +10,14 @@
       <TextBlock Classes="titulo" Text="Bens a cadastrar das notas" />
       <TextBlock Text="Itens de notas de entrada que são bens do ativo imobilizado (CFOP de ativo, produto do tipo ativo imobilizado ou regra de bens). Marque e clique em Cadastrar para abrir o Cadastro de bens já preenchido, ou em Descartar se o item não é bem."
                  TextWrapping="Wrap" Foreground="{DynamicResource TxSutil}" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <WrapPanel ItemSpacing="8" LineSpacing="6">
         <Button Content="Marcar todos" Command="{Binding MarcarTodasCommand}" />
         <Button Content="Desmarcar todos" Command="{Binding DesmarcarTodasCommand}" />
         <Button Content="Cadastrar" Command="{Binding CadastrarCommand}" Classes="accent" IsEnabled="{Binding PodeManter}" />
         <Button Content="Descartar" Command="{Binding DescartarCommand}" IsEnabled="{Binding PodeManter}" />
         <Button Content="Atualizar" Command="{Binding AtualizarCommand}" />
         <CheckBox Content="Mostrar também os já tratados" IsChecked="{Binding MostrarTratados}" VerticalAlignment="Center" />
-      </StackPanel>
+      </WrapPanel>
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" Margin="0,6,0,0" />
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Resumo}" FontWeight="SemiBold" Margin="0,6,0,0" />

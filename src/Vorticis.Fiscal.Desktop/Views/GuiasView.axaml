@@ -25,7 +25,7 @@
         <Button Content="Excluir (manual)" Command="{Binding ExcluirCommand}" IsEnabled="{Binding PodeManter}" Margin="0,0,10,6" />
         <c:BarraExportacaoView />
       </WrapPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Geradas do DAS (Simples), do IRPJ/CSLL (DARF 2089/2372 no Presumido; 0220/6012 no Real), do PIS/COFINS (8109/2172 cumulativo; 6912/5856 não cumulativo) e das retenções efetuadas (IRRF, CSRF 5952, INSS 11% informativo e ISS)." />
       <c:MensagensView />
     </StackPanel>

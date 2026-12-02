@@ -26,7 +26,7 @@
           <TextBlock Grid.Row="3" Classes="rotulo" Text="Perfil" />
           <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding PerfisDisponiveis}" SelectedItem="{Binding PerfilEdicao}"
                     PlaceholderText="Escolha o perfil" HorizontalAlignment="Stretch" IsEnabled="{Binding EmEdicao}" />
-          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DescricaoPerfil}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DescricaoPerfil}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
           <CheckBox Grid.Row="5" Grid.Column="1" Content="Ativo" IsChecked="{Binding AtivoEdicao}" IsEnabled="{Binding EmAlteracao}" />
         </Grid>
 
@@ -54,7 +54,7 @@
         <StackPanel Name="ModulosDoUsuario" Spacing="4" IsVisible="{Binding MostrarAcessos}">
           <TextBlock Text="Módulos que o usuário pode acessar" FontWeight="SemiBold" Margin="0,8,0,0" />
           <TextBlock Text="Desmarque os módulos bloqueados: o usuário entra neles, mas não vê nenhuma empresa nem função (só Ajuda, Alterar senha e Sair). Administradores acessam todos."
-                     FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+                     FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding ModulosAcesso}" IsEnabled="{Binding EmEdicao}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -70,7 +70,7 @@
         <StackPanel Spacing="6" IsVisible="{Binding MostrarAcessos}">
           <TextBlock Text="Empresas que o usuário pode acessar" FontWeight="SemiBold" Margin="0,8,0,0" />
           <TextBlock Text="Marque as empresas liberadas; o usuário só vê e seleciona essas. O perfil ao lado vale em cada empresa. Empresas cadastradas depois só são liberadas automaticamente a quem tem todas marcadas."
-                     FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+                     FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
           <TextBox Text="{Binding FiltroEmpresas}" Watermark="Buscar empresa (nome, código ou CNPJ)" />
           <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding EmEdicao}">
             <Button Content="Marcar todas" Command="{Binding MarcarTodasCommand}" />
@@ -98,7 +98,7 @@
             <TextBox Text="{Binding SenhaTemporaria}" Watermark="Senha temporária" PasswordChar="●" Width="200" />
             <Button Content="Redefinir" Command="{Binding RedefinirSenhaCommand}" />
           </StackPanel>
-          <TextBlock Text="Também desbloqueia o usuário. Ele deverá trocar a senha no próximo acesso." FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+          <TextBlock Text="Também desbloqueia o usuário. Ele deverá trocar a senha no próximo acesso." FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
         </StackPanel>
         <v:MensagensView />
       </StackPanel>

@@ -17,6 +17,7 @@
     <!-- Telas do Fiscal usadas pelo ERP -->
     <DataTemplate DataType="vm:MonitorNotasViewModel"><v:MonitorNotasView /></DataTemplate>
     <DataTemplate DataType="vm:MonitorCobrancasViewModel"><v:MonitorCobrancasView /></DataTemplate>
+    <DataTemplate DataType="vm:ExportacaoContabilidadeViewModel"><v:ExportacaoContabilidadeView /></DataTemplate>
     <DataTemplate DataType="fvm:TabelaExibida"><fv:TabelaExibidaView /></DataTemplate>
     <DataTemplate DataType="fvm:ImportacaoXmlViewModel"><fv:ImportacaoXmlView /></DataTemplate>
     <DataTemplate DataType="fvm:NotaEntradaViewModel"><fv:DigitacaoDocumentoView /></DataTemplate>

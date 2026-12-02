@@ -13,8 +13,6 @@ public static class ModulosDaSuite
         ("VorticisContabil", () => new Vorticis.Desktop.ViewModels.MainViewModel()),
         ("VorticisFiscal", () => new Vorticis.Fiscal.Desktop.MainViewModel()),
         ("VorticisFolha", () => new Vorticis.Folha.Desktop.MainViewModel()),
-        ("VorticisCondominio", () => new Vorticis.Condominio.Desktop.MainViewModel()),
-        ("VorticisGerencial", () => new Vorticis.Erp.Desktop.MainViewModel()),
     ];
 
     /// <summary>Executáveis dos módulos instalados (nomes sem extensão).</summary>
@@ -26,7 +24,7 @@ public static class ModulosDaSuite
     public static IEnumerable<Avalonia.Application> Apps() =>
     [
         new Vorticis.Escritorio.Desktop.App(), new Vorticis.Desktop.App(), new Vorticis.Fiscal.Desktop.App(),
-        new Vorticis.Folha.Desktop.App(), new Vorticis.Condominio.Desktop.App(), new Vorticis.Erp.Desktop.App(),
+        new Vorticis.Folha.Desktop.App(),
     ];
 
     public static void IncluirTelas(Avalonia.Application destino) => HospedeiroSuite.IncluirTelas(destino, Apps());

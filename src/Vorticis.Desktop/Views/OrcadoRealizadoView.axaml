@@ -28,7 +28,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Text="Compara o orçamento (Relatórios › Gerenciais › Orçamento) com o que foi contabilizado. Diferença = realizado − orçado." />
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Text="Compara o orçamento (Relatórios › Gerenciais › Orçamento) com o que foi contabilizado. Diferença = realizado − orçado." />
       <c:MensagensView />
     </StackPanel>
     <c:ComparativoView DockPanel.Dock="Top" DataContext="{Binding Comparacao}" />

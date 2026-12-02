@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Vorticis.Desktop.Comum.Views" xmlns:vm="using:Vorticis.Erp.Desktop.ViewModels"
+             x:Class="Vorticis.Erp.Desktop.Views.ExportacaoContabilidadeView" x:DataType="vm:ExportacaoContabilidadeViewModel">
+  <!-- Integrações › Exportar para a contabilidade -->
+  <DockPanel Margin="12">
+    <c:MensagensView DockPanel.Dock="Bottom" />
+    <ScrollViewer>
+      <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+        <TextBlock Classes="titulo" Text="Exportar para a contabilidade" />
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TxSutil}"
+                   Text="Gera um único arquivo .zip com os participantes, produtos, notas fiscais (entrada e saída), parcelas e baixas financeiras do período (e, opcionalmente, a posição de estoque). Envie este arquivo ao escritório contábil para importação direta em Fiscal › Integrações › Importar do Vorticis Gerencial." />
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="14">
+          <StackPanel Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+              <TextBlock Text="Período de" VerticalAlignment="Center" />
+              <CalendarDatePicker SelectedDate="{Binding Inicio}" Width="140" />
+              <TextBlock Text="até" VerticalAlignment="Center" />
+              <CalendarDatePicker SelectedDate="{Binding Fim}" Width="140" />
+            </WrapPanel>
+            <CheckBox Content="Incluir posição atual de estoque (para inventário / bloco H na contabilidade)" IsChecked="{Binding IncluirEstoque}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+              <Button Content="Gerar pacote para a contabilidade (.zip)" Classes="accent" Command="{Binding ExportarCommand}" IsEnabled="{Binding PodeExportar}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Resumo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Border Background="{DynamicResource Realce}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10">
+          <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TxSutil}"
+                     Text="Dica: se o Vorticis Gerencial e a Vorticis Suite estiverem conectados ao mesmo banco PostgreSQL na rede, os dados já ficam integrados em tempo real e não é necessário exportar o pacote." />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

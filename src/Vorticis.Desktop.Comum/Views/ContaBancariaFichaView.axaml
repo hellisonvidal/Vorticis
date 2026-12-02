@@ -7,6 +7,7 @@
   <!-- Ficha da conta bancária (janela aberta pela tela Contas bancárias / Bancos) -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="6" Margin="0,0,16,8">
         <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" IsEnabled="{Binding EmEdicao}">
@@ -26,7 +27,6 @@
         </Grid>
         <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Banco é o código de compensação (001 Banco do Brasil, 104 Caixa, 237 Bradesco, 341 Itaú...). A conta contábil, se informada, precisa existir no plano de contas da empresa." />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

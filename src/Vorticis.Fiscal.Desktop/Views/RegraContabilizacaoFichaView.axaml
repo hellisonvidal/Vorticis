@@ -8,6 +8,7 @@
   <!-- Ficha da regra de contabilização, aberta em janela pela tela Regras de contabilização -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding SalvarCommand}" SalvarTexto="Salvar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
@@ -25,7 +26,6 @@
         </Grid>
         <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                      Text="Variáveis do histórico: {DOCUMENTO}, {PARTICIPANTE}, {DATA}, {MES}, {ANO}, {COMPETENCIA}, {VALOR}." />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

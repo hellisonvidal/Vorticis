@@ -17,7 +17,7 @@
         <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
         <c:BarraExportacaoView />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}"
                  Text="Uma linha por partida (conta debitada ou creditada), com documento, centro de custo e participante. Gere e escolha o formato." />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" Spacing="4">

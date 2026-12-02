@@ -8,7 +8,7 @@
   <!-- Apuração › Simples Nacional -->
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
-      <StackPanel Orientation="Horizontal" Spacing="10">
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
         <TextBlock Classes="titulo" Text="Apuração do Simples Nacional" VerticalAlignment="Center" />
         <TextBlock Text="{Binding OpcaoTexto}" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip.Tip="Opção do semestre pelo IBS/CBS: Cadastros › Opção IBS/CBS do Simples" />
         <TextBlock Text="Competência" VerticalAlignment="Center" />
@@ -16,8 +16,8 @@
         <TextBlock Text="Serviços:" VerticalAlignment="Center" />
         <ComboBox ItemsSource="{x:Static vm:ApuracaoSimplesViewModel.RotulosAtividadesServicos}" SelectedIndex="{Binding AtividadeServicos}" Width="270" />
         <Button Content="Sugerir pelas notas" Command="{Binding SugerirCommand}" Classes="accent" />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="10">
+      </WrapPanel>
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
         <TextBlock Text="RBT12" VerticalAlignment="Center" />
         <TextBox c:Mascara.Tipo="Valor" Text="{Binding Rbt12Texto}" Width="130" Watermark="automático" />
         <TextBlock Text="Folha 12 meses" VerticalAlignment="Center" />
@@ -26,10 +26,9 @@
         <Button Content="Salvar apuração" Command="{Binding SalvarCommand}" IsEnabled="{Binding PodeApurar}" />
         <Button Content="Contabilizar provisão" Command="{Binding ContabilizarCommand}" IsEnabled="{Binding PodeContabilizar}" />
         <Button Content="Desfazer provisão" Command="{Binding DesfazerCommand}" IsEnabled="{Binding PodeDesfazer}" />
-        <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
         <c:BarraExportacaoView />
-      </StackPanel>
-      <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="Gray" />
+      </WrapPanel>
+      <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="{DynamicResource TxSutil}" />
       <c:MensagensView />
       <TextBlock Text="{Binding AvisosTexto}" Classes="erro" IsVisible="{Binding AvisosTexto, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>

@@ -3,12 +3,12 @@
              x:Class="Vorticis.Escritorio.Desktop.Views.TarefasView" x:DataType="vm:TarefasViewModel">
   <!-- Organização › Tarefas e prazos: a tela mostra as tarefas; a ficha da tarefa abre em janela -->
   <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="12" LineSpacing="6" Margin="0,0,0,8">
       <TextBlock Classes="titulo" Text="Tarefas e prazos" VerticalAlignment="Center" />
       <ComboBox ItemsSource="{Binding FiltroClientes}" SelectedItem="{Binding FiltroCliente}" MinWidth="240" IsEnabled="False" ToolTip.Tip="O cliente escolhido no topo da tela (Cliente:). Para outro cliente, troque no topo." />
       <CheckBox Content="Só as em aberto" IsChecked="{Binding SomenteAbertas}" />
-    </StackPanel>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+    </WrapPanel>
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="6" LineSpacing="6" Margin="0,0,0,8">
       <Button Name="NovaTarefa" Content="Nova tarefa" Classes="accent" Command="{Binding NovaCommand}" IsEnabled="{Binding PodeEditar}" />
       <Button Name="AbrirTarefa" Content="Abrir" Command="{Binding AbrirCommand}" ToolTip.Tip="Abre a tarefa selecionada (ou dê duplo clique / Enter na lista)" />
       <Button Content="Concluir" Command="{Binding ConcluirCommand}" IsEnabled="{Binding PodeEditar}" />
@@ -16,10 +16,36 @@
               ToolTip.Tip="Cria as tarefas do mês de trabalho com as obrigações do cliente (calendário de obrigações da empresa dele)" />
       <Button Content="Excluir" Command="{Binding ExcluirCommand}" IsEnabled="{Binding PodeEditar}" />
       <TextBlock Text="Seu perfil permite apenas consultar." Classes="erro" IsVisible="{Binding !PodeEditar}" VerticalAlignment="Center" />
-    </StackPanel>
+    </WrapPanel>
+    <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,8">
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Em aberto" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiAbertas}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Atrasadas" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiAtrasadas}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Vencem em 7 dias" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiSemana}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Concluídas (na lista)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiConcluidas}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
     <StackPanel DockPanel.Dock="Bottom" Spacing="4">
       <c:MensagensView />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Os clientes são os do cadastro próprio do escritório. Sem cliente, a tarefa é interna do escritório. Ao concluir uma tarefa que se repete, a próxima é criada sozinha." />
     </StackPanel>
     <DataGrid Name="ListaTarefas" ItemsSource="{Binding Lista}" SelectedItem="{Binding Selecionada}" IsReadOnly="True" AutoGenerateColumns="False">

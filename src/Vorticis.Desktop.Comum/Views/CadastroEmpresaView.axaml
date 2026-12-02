@@ -83,7 +83,7 @@
               <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
                 <TextBlock Text="{Binding ModeloSelecionado.Descricao}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                            IsVisible="{Binding ModeloSelecionado, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Text="{Binding ModeloSelecionado.Base, StringFormat='Base normativa: {0}'}" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+                <TextBlock Text="{Binding ModeloSelecionado.Base, StringFormat='Base normativa: {0}'}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                            IsVisible="{Binding ModeloSelecionado, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Text="{Binding PlanoAtual}" FontSize="11" Foreground="{DynamicResource TxOk}" TextWrapping="Wrap" IsVisible="{Binding !EmInclusao}" />
               </StackPanel>
@@ -95,7 +95,7 @@
                 <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:CadastroEmpresaViewModel.Mascaras}" SelectedItem="{Binding MascaraModelo}"
                           PlaceholderText="Modelos" Width="150" />
               </Grid>
-              <TextBlock Grid.Row="4" Grid.Column="1" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+              <TextBlock Grid.Row="4" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                          Text="Em empresa já cadastrada, escolher outro modelo e salvar substitui o plano de contas, o que só é possível enquanto não houver lançamentos. Trocar a máscara de um plano já cadastrado mostra a prévia e converte todos os códigos de uma vez (os lançamentos não mudam)." />
             </Grid>
 
@@ -107,14 +107,14 @@
               <TextBlock Grid.Row="1" Classes="rotulo" Text="Conta título de Fornecedores" />
               <TextBox Grid.Row="1" Grid.Column="1" v:Pesquisa.Fonte="ContaTitulo" Text="{Binding ContaTituloFornecedores}" Width="340" HorizontalAlignment="Left"
                        Watermark="Sintética do último nível (ex.: 2.1.01)" FontFamily="Consolas, Menlo, monospace" />
-              <TextBlock Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+              <TextBlock Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                          Text="No cadastro de Clientes e Fornecedores (também no Fiscal), a opção &quot;Criar conta no plano de contas&quot; abre a conta analítica da pessoa abaixo desta conta, com o próximo código da máscara e o nome dela. Use a lupa (F4) para escolher; deixe vazio para não usar." />
             </Grid>
 
             <TextBlock Classes="secao" Text="Participantes e centros de custo" />
             <StackPanel Spacing="2" IsEnabled="{Binding EmEdicao}">
               <CheckBox Content="Usar participantes (clientes/fornecedores nas contas contábeis)" IsChecked="{Binding UsaParticipantes}" />
-              <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="24,0,0,4"
+              <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Margin="24,0,0,4"
                          Text="Clientes e fornecedores ficam alocados dentro das contas contábeis: o lançamento informa o participante e o balancete mostra a soma na conta, com detalhamento opcional por participante. O grupo (conta sintética) onde cada conta aloca seus participantes é indicado no plano de contas." />
               <CheckBox Content="Usar centros de custo" IsChecked="{Binding UsaCentroCusto}" />
             </StackPanel>
@@ -128,7 +128,7 @@
               </Grid>
               <CheckBox Grid.Row="1" Grid.Column="1" Content="Converter os códigos dos centros existentes para a nova máscara (1.1 → 1.01)"
                         IsChecked="{Binding ConverterCentros}" IsVisible="{Binding !EmInclusao}" />
-              <TextBlock Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+              <TextBlock Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                          Text="Define os níveis do plano de centros de custo (Cadastros › Centros de custo), onde ficam os grupos e centros. Os centros já cadastrados precisam caber na máscara (ou ser convertidos)." />
             </Grid>
 
@@ -148,7 +148,7 @@
               <CheckBox Grid.Row="3" Grid.Column="1" Content="Sociedade de grande porte (ECD 0000.IND_GRANDE_PORTE)" IsChecked="{Binding GrandePorte}"
                         ToolTip.Tip="Lei 11.638/07, art. 3º: sociedade ou conjunto de sociedades sob controle comum com ativo total superior a R$ 240 milhões ou receita bruta anual superior a R$ 300 milhões." />
             </Grid>
-            <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+            <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                        Text="O regime tributário é definido na aba Dados cadastrais (na inclusão). A forma de apuração do IRPJ vale para o Lucro Real e o regime de caixa para o Presumido e o Simples Nacional." />
 
             <TextBlock Classes="secao" Text="Regras dos lançamentos" />
@@ -160,7 +160,7 @@
                                   ToolTip.Tip="Lançamentos com data igual ou anterior são recusados (escrituração já conferida/entregue). Apague a data para liberar." />
               <CheckBox Grid.Row="2" Grid.Column="1" Content="Usar estorno de lançamentos" IsChecked="{Binding UsaEstorno}"
                         ToolTip.Tip="Ligado: lançamentos gravados são corrigidos por estorno (o histórico fica na lista). Desligado: não há estorno; Editar altera o próprio lançamento e Excluir o remove, sempre com registro na trilha de auditoria." />
-              <TextBlock Grid.Row="3" Grid.Column="1" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+              <TextBlock Grid.Row="3" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                          Text="O histórico já é sempre obrigatório. Saldos iniciais e o lançamento de encerramento do exercício não são afetados pelo bloqueio." />
             </Grid>
 
@@ -173,7 +173,7 @@
               <TextBlock Grid.Row="2" Classes="rotulo" Text="Prejuízos / déficit acumulados" />
               <v:CaixaContaPlano Grid.Row="2" Grid.Column="1" Text="{Binding ContaPrejuizos}" ItemsSource="{Binding OpcoesPatrimonio}" Width="340" HorizontalAlignment="Left" Watermark="Código, reduzido ou nome (ex.: 2.3.03.002)" />
             </Grid>
-            <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+            <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                        Text="Use a caixa de pesquisa (código, reduzido ou nome) para escolher contas analíticas do plano da empresa; são os padrões da tela Lançamentos › Encerramento do exercício. Acompanham o modelo escolhido." />
             <v:MensagensView Margin="0,8,0,0" />
           </StackPanel>
@@ -216,7 +216,7 @@
               <CheckBox Content="Assina os livros contábeis e fiscais (assinatura normal)" IsChecked="{Binding AssinaLivros}" />
               <CheckBox Content="Assinatura digital (certificado ICP-Brasil)" IsChecked="{Binding AssinaturaDigital}" />
               <TextBlock Text="Marcado para assinar, o síndico entra no lugar do sócio/responsável no bloco de assinaturas dos livros e relatórios."
-                         FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+                         FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
                 <Button Content="Gravar" Classes="accent" Command="{Binding GravarCommand}" />
                 <Button Content="Excluir" Command="{Binding ExcluirCommand}" IsEnabled="{Binding Cadastrado}" />

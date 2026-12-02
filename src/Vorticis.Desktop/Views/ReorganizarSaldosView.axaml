@@ -11,7 +11,7 @@
         <NumericUpDown Value="{Binding Ano}" Minimum="2000" Maximum="2100" FormatString="0" Width="130" />
         <Button Content="Recalcular saldos" Command="{Binding ReorganizarCommand}" Classes="accent" IsEnabled="{Binding PodeReorganizar}" />
       </StackPanel>
-      <TextBlock TextWrapping="Wrap" Foreground="Gray" MaxWidth="640" HorizontalAlignment="Left"
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TxSutil}" MaxWidth="640" HorizontalAlignment="Left"
                  Text="Recalcula os saldos mensais do exercício a partir das partidas efetivadas, corrigindo divergências (útil após importações ou falhas). As contas que mudaram são listadas com os valores antes e depois." />
       <c:MensagensView />
     </StackPanel>

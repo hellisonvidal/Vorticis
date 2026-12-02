@@ -49,14 +49,14 @@
             <DataTemplate x:DataType="cad:ModeloPlano">
               <StackPanel>
                 <TextBlock Text="{Binding Nome}" />
-                <TextBlock Text="{Binding QuantidadeContas, StringFormat='{}{0} contas'}" FontSize="11" Foreground="Gray" />
+                <TextBlock Text="{Binding QuantidadeContas, StringFormat='{}{0} contas'}" FontSize="11" Foreground="{DynamicResource TxSutil}" />
               </StackPanel>
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
         <StackPanel Spacing="2" IsVisible="{Binding ModeloEscolhido, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Text="{Binding ModeloEscolhido.Descricao}" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ModeloEscolhido.Base, StringFormat='Base normativa: {0}'}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ModeloEscolhido.Base, StringFormat='Base normativa: {0}'}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding ModeloEscolhido, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Classes="secao" Text="Máscara dos códigos (opcional)" />
@@ -105,7 +105,7 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="O plano também pode vir de uma planilha: Integrações › Importar › Plano de contas. O mesmo catálogo de modelos é usado no cadastro da empresa (aba Contabilidade)." />
         <c:MensagensView />
       </StackPanel>

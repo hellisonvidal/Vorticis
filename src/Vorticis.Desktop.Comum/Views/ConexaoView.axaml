@@ -32,7 +32,7 @@
           </StackPanel>
           <TextBox Text="{Binding LogConfiguracao, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="220"
                    FontFamily="Consolas,Menlo,monospace" FontSize="11" IsVisible="{Binding TemLog}" />
-          <TextBlock FontSize="11" Foreground="Gray" Text="{Binding ArquivoLogConfiguracao, StringFormat='Registro gravado em {0}'}" />
+          <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" Text="{Binding ArquivoLogConfiguracao, StringFormat='Registro gravado em {0}'}" />
         </StackPanel>
       </Border>
 
@@ -95,7 +95,7 @@
         <Button Content="Testar conexão" Command="{Binding TestarCommand}" IsEnabled="{Binding EditandoServidor}" />
         <Button Content="Salvar e reconectar" Command="{Binding SalvarConfiguracaoCommand}" Classes="accent" />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="{Binding Arquivo, StringFormat='A configuração é gravada em {0}. No Windows, as senhas ficam cifradas (DPAPI) e só podem ser lidas pelo seu usuário do Windows. Salvar encerra a sessão atual.'}" />
       <v:MensagensView />
     </StackPanel>

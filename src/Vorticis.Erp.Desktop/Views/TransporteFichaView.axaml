@@ -7,6 +7,7 @@
   <!-- Ficha do documento de transporte (CT-e/MDF-e), aberta em janela pela tela Transporte -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <Border Margin="0,0,16,8">
         <StackPanel Spacing="6" IsEnabled="{Binding PodeEditar}">
@@ -45,7 +46,6 @@
             <ComboBox Grid.Row="10" Grid.Column="1" ItemsSource="{x:Static vm:TransporteViewModel.Situacoes}" SelectedItem="{Binding Situacao}" Width="140" />
           </Grid>
           <TextBox Text="{Binding ChavesNfe}" Watermark="Chaves das NF-e transportadas (uma por linha)" AcceptsReturn="True" Height="70" />
-          <c:MensagensView />
         </StackPanel>
       </Border>
     </ScrollViewer>

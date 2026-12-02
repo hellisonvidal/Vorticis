@@ -17,7 +17,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Lei 6.404/76, art. 186: saldo do início do período, ajustes de exercícios anteriores, reversões de reservas, lucro líquido do exercício, transferências para reservas, dividendos e saldo final. O lucro líquido é o da DRE e o saldo final confere com o Balanço." />
       <c:MensagensView />
     </StackPanel>

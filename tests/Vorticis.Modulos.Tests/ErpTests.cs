@@ -132,5 +132,28 @@ public class ErpIntegracaoTests(BancoDeTeste db) : IClassFixture<BancoDeTeste>
 
         Assert.False((await erp.GravarVeiculoAsync(empresa, new Veiculo(0, "XX-1", null, "CAMINHAO", "SP", 0, 0), adm, ct)).Sucesso);
         Assert.True((await erp.GravarVeiculoAsync(empresa, new Veiculo(0, "abc1d23", null, "CAMINHAO", "SP", 5000, 10000), adm, ct)).Sucesso);
+
+        // Integração facilitada Gerencial ↔ Fiscal: exporta pacote .zip, valida prévia, rejeita outro CNPJ e importa de forma idempotente
+        var integracao = ServicosFiscais.De(db.App).IntegracaoGerencial;
+        var export = await integracao.ExportarAsync(empresa, hoje, hoje, adm,
+            dataEstoque: hoje, estoque: [new Vorticis.Fiscal.Integracao.ItemEstoquePacote(pos.Codigo, pos.Descricao, pos.Unidade, pos.Saldo, pos.CustoMedio)], ct: ct);
+        Assert.True(export.Sucesso, string.Join("; ", export.Erros));
+        Assert.EndsWith(".zip", export.Valor.NomeArquivo);
+
+        var lido = Vorticis.Fiscal.Integracao.ServicoIntegracaoGerencial.LerPacote(export.Valor.ConteudoZip);
+        Assert.True(lido.Sucesso, string.Join("; ", lido.Erros));
+        Assert.Equal(2, lido.Valor.Documentos.Count);
+        Assert.Equal(2, lido.Valor.Participantes.Count);
+        Assert.Single(lido.Valor.Produtos);
+        Assert.Single(lido.Valor.Estoque!);
+
+        var outraEmpresa = await db.CriarEmpresaAsync("11222333000181");
+        var recusado = await integracao.ImportarAsync(outraEmpresa, lido.Valor, adm, ct: ct);
+        Assert.False(recusado.Sucesso);
+        Assert.Contains("diferente da empresa ativa", recusado.Erros[0]);
+
+        var reimport = await integracao.ImportarAsync(empresa, lido.Valor, adm, ct: ct);
+        Assert.True(reimport.Sucesso, string.Join("; ", reimport.Erros));
+        Assert.Equal((0, 0, 0, 2, true), (reimport.Valor.ParticipantesCriados, reimport.Valor.ProdutosCriados, reimport.Valor.NotasImportadas, reimport.Valor.NotasJaExistentes, reimport.Valor.InventarioImportado));
     }
 }

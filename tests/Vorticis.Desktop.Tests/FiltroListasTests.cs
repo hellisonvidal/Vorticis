@@ -119,8 +119,9 @@ public class FiltroListasTests(SessaoHeadless headless)
     private static T Achar<T>(Visual raiz, string nome) where T : Control
         => raiz.GetVisualDescendants().OfType<T>().First(c => c.Name == nome);
 
-    private static (Window Janela, DataGrid Grade, BarraFiltro Barra, ObservableCollection<Linha> Itens) Montar()
+    private static (Window Janela, DataGrid Grade, BarraFiltro Barra, ObservableCollection<Linha> Itens) Montar(bool limparMemoria = true)
     {
+        if (limparMemoria) FiltroGrade.Memoria.Clear();
         var itens = new ObservableCollection<Linha>(Dados);
         var grade = new DataGrid { ItemsSource = itens, AutoGenerateColumns = false, IsReadOnly = true };
         foreach (var (h, p) in new[] { ("Código", "Codigo"), ("Nome", "Nome"), ("Valor", "Valor"), ("Data", "Data"), ("Ativo", "Ativo"), ("Situação", "Situacao") })
@@ -278,7 +279,7 @@ public class FiltroListasTests(SessaoHeadless headless)
             Assert.Equal(1, Cont(grade));
             janela.Close();
 
-            var (janela2, grade2, _, _) = Montar();                       // mesma tela reaberta: lembra a busca
+            var (janela2, grade2, _, _) = Montar(limparMemoria: false);   // mesma tela reaberta: lembra a busca
             Assert.Equal("maria", Achar<TextBox>(janela2, "BuscaRapida").Text);
             Assert.Equal(1, Cont(grade2));
             Achar<Button>(janela2, "BotaoLimparFiltros").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
@@ -344,5 +345,34 @@ public class FiltroListasTests(SessaoHeadless headless)
             return porModulo;
         }, TestContext.Current.CancellationToken));
         foreach (var (modulo, n) in resultado.Select(p => (p.Key, p.Value))) Assert.True(n > 0, $"{modulo}: nenhuma lista com filtro");
+    }
+
+    [Fact]
+    public async Task Selecao_multipla_soma_coluna_monetaria_e_monta_tsv_para_excel()
+    {
+        var ok = await ForaDaSessao(headless.Sessao.Dispatch(async () =>
+        {
+            var (janela, grade, barra, itens) = Montar();
+            grade.SelectionMode = DataGridSelectionMode.Extended;
+            grade.SelectedItems.Add(itens[0]);
+            grade.SelectedItems.Add(itens[1]);
+            Dispatcher.UIThread.RunJobs();
+
+            var contador = Achar<TextBlock>(janela, "ContadorFiltro");
+            Assert.Contains("2 selecionados", contador.Text);
+            Assert.Contains("Valor: R$ ", contador.Text);
+
+            var tsv = barra.MontarTsvSelecionadas();
+            var linhas = tsv.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(3, linhas.Length);          // cabeçalho + 2 linhas selecionadas
+            Assert.Contains("Código\tNome\tValor", linhas[0]);
+            Assert.Contains("001\t", linhas[1]);
+            Assert.Contains("002\t", linhas[2]);
+
+            await Task.Yield();
+            janela.Close();
+            return true;
+        }, TestContext.Current.CancellationToken));
+        Assert.True(ok);
     }
 }

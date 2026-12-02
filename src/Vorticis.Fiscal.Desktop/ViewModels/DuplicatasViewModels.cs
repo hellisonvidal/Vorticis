@@ -86,6 +86,10 @@ public partial class DuplicatasViewModel : ModuloComFichaViewModel
     [ObservableProperty] private int _situacaoFiltro;
     [ObservableProperty] private bool _somenteVencidas;
     [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private string _kpiPagar = "R$ 0,00";
+    [ObservableProperty] private string _kpiReceber = "R$ 0,00";
+    [ObservableProperty] private string _kpiVencidas = "0 (R$ 0,00)";
+    [ObservableProperty] private string _kpiTotal = "R$ 0,00";
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelarDuplicataCommand), nameof(ExcluirCommand), nameof(BaixarCommand))] private DuplicataLinha? _selecionada;
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(EstornarBaixaCommand))] private BaixaLinha? _baixaSelecionada;
@@ -142,8 +146,17 @@ public partial class DuplicatasViewModel : ModuloComFichaViewModel
         foreach (var d in r.Valor) Lista.Add(new DuplicataLinha(d, Hoje));
         Selecionada = Lista.FirstOrDefault(l => l.Id == selecionadaId);
         var abertas = r.Valor.Where(d => d.EmAberto).ToList();
-        Resumo = $"{r.Valor.Count} duplicata(s). Saldo em aberto: a pagar {Numeros.Moeda(abertas.Where(d => d.Tipo == TipoDuplicata.Pagar).Sum(d => d.Saldo))} · " +
-                 $"a receber {Numeros.Moeda(abertas.Where(d => d.Tipo == TipoDuplicata.Receber).Sum(d => d.Saldo))} · vencidas {abertas.Count(d => d.Vencida(Hoje))}.";
+        var pagar = abertas.Where(d => d.Tipo == TipoDuplicata.Pagar).Sum(d => d.Saldo);
+        var receber = abertas.Where(d => d.Tipo == TipoDuplicata.Receber).Sum(d => d.Saldo);
+        var vencidas = abertas.Where(d => d.Vencida(Hoje)).ToList();
+        var totalValidas = r.Valor.Where(d => d.Situacao != SituacaoDuplicata.Cancelada).Sum(d => d.Valor);
+        (KpiPagar, KpiReceber, KpiVencidas, KpiTotal) = (
+            $"R$ {Numeros.Moeda(pagar)}",
+            $"R$ {Numeros.Moeda(receber)}",
+            $"{vencidas.Count} (R$ {Numeros.Moeda(vencidas.Sum(d => d.Saldo))})",
+            $"R$ {Numeros.Moeda(totalValidas)}");
+        Resumo = $"{r.Valor.Count} duplicata(s). Saldo em aberto: a pagar {Numeros.Moeda(pagar)} · " +
+                 $"a receber {Numeros.Moeda(receber)} · vencidas {vencidas.Count}.";
     }, Permissao.FiscalDocumentosConsultar);
 
     partial void OnSelecionadaChanged(DuplicataLinha? value)
@@ -158,7 +171,7 @@ public partial class DuplicatasViewModel : ModuloComFichaViewModel
              d.Vencimento.ToDateTime(TimeOnly.MinValue), Numeros.Moeda(d.Valor), d.Observacao ?? "");
         BaixaPrincipal = d.EmAberto ? Numeros.Moeda(d.Saldo) : "";
         (BaixaJuros, BaixaMulta, BaixaDesconto) = ("", "", "");
-        _ = CarregarBaixasAsync(d.Id);
+        Disparar(() => CarregarBaixasAsync(d.Id));
     }
 
     private async Task CarregarBaixasAsync(long duplicataId)

@@ -7,6 +7,7 @@
   <!-- Ficha da unidade, aberta em janela pela tela Unidades e condôminos -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <Border Margin="0,0,16,8">
         <StackPanel Spacing="6" IsEnabled="{Binding PodeEditar}">
@@ -31,9 +32,8 @@
               <CheckBox Content="Unidade ativa" IsChecked="{Binding Ativa}" />
             </StackPanel>
           </Grid>
-          <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+          <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                      Text="Proprietários e inquilinos são cadastrados em Cadastros › Clientes (cadastro comum a todos os módulos)." />
-          <c:MensagensView />
         </StackPanel>
       </Border>
     </ScrollViewer>

@@ -17,7 +17,7 @@
         <Button Content="Recibo do selecionado (PDF)" Command="{Binding ReciboCommand}" IsEnabled="{Binding PodeRelatorios}" />
         <Button Content="Recibos de todos (PDF)" Command="{Binding HoleritesCommand}" IsEnabled="{Binding PodeRelatorios}" />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Avos: meses com 15 dias ou mais de trabalho no ano. 1ª parcela: 50% da remuneração fixa, sem descontos (há FGTS). 2ª parcela: 13º integral (com a média das variáveis) menos a 1ª parcela, INSS e IRRF sobre o valor integral, com a tabela própria do 13º." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />

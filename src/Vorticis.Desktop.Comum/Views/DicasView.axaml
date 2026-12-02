@@ -11,7 +11,7 @@
       <Border Background="{DynamicResource FundoAviso}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="12"
               IsVisible="{Binding DoDia, Converter={x:Static ObjectConverters.IsNotNull}}">
         <StackPanel Spacing="4">
-          <TextBlock Text="Dica do dia" FontSize="11" Foreground="Gray" />
+          <TextBlock Text="Dica do dia" FontSize="11" Foreground="{DynamicResource TxSutil}" />
           <TextBlock Text="{Binding DoDia.Titulo}" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
           <TextBlock Text="{Binding DoDia.Texto}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
@@ -34,7 +34,7 @@
                 <StackPanel Spacing="2">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Area}" FontSize="11" Foreground="Gray" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Area}" FontSize="11" Foreground="{DynamicResource TxSutil}" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock Text="{Binding Texto}" TextWrapping="Wrap" />
                 </StackPanel>

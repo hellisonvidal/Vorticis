@@ -18,6 +18,7 @@
   <!-- Ficha da duplicata (janela aberta pela tela Contas a pagar / Contas a receber) -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding SalvarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" Foreground="{DynamicResource TxAviso}" />
@@ -31,7 +32,6 @@
           <StackPanel Classes="campo"><TextBlock Classes="rot" Text="Valor" /><TextBox fg:Mascara.Tipo="Valor" Text="{Binding FormValor}" Width="110" /></StackPanel>
           <StackPanel Classes="campo"><TextBlock Classes="rot" Text="Observação" /><TextBox Text="{Binding FormObservacao}" Width="260" /></StackPanel>
         </WrapPanel>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

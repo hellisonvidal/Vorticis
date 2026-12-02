@@ -29,6 +29,7 @@
   <!-- Ficha da empresa (ou do escritório): janela aberta pela aba Dados cadastrais de Cadastros › Empresas -->
   <DockPanel>
     <v:RodapeFichaView DockPanel.Dock="Bottom" />
+    <v:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="6" Margin="0,0,16,8">
         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -142,10 +143,9 @@
           <TextBlock Grid.Row="1" Classes="rotulo" Text="Primeiro exercício" IsVisible="{Binding MostraPrimeiroExercicio}" />
           <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding AnoExercicio}" Minimum="2000" Maximum="2100" FormatString="0" Width="180"
                          HorizontalAlignment="Left" IsVisible="{Binding MostraPrimeiroExercicio}" />
-          <TextBlock Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="Gray" TextWrapping="Wrap" IsVisible="{Binding MostraAbasEmpresa}"
+          <TextBlock Grid.Row="2" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" IsVisible="{Binding MostraAbasEmpresa}"
                      Text="O modelo de plano de contas, as máscaras, o uso de participantes e de centros de custo e as demais opções contábeis ficam na aba Contabilidade." />
         </Grid>
-        <v:MensagensView Margin="0,8,0,0" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

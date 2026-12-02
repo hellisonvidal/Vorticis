@@ -69,11 +69,11 @@
               <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:OpcaoGrupo"><TextBlock Text="{Binding Texto}" /></DataTemplate></ComboBox.ItemTemplate>
             </ComboBox>
           </Grid>
-          <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="22,0,0,0" IsVisible="{Binding ExigeParticipante}"
+          <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Margin="22,0,0,0" IsVisible="{Binding ExigeParticipante}"
                      Text="Conta sintética (da mesma natureza) onde as contas dos participantes são alocadas; por padrão, a conta superior." />
           <CheckBox Content="Ativa" IsChecked="{Binding Ativa}" IsEnabled="{Binding EmAlteracao}" />
         </StackPanel>
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Margin="0,4,0,0"
                    Text="Código e tipo não se alteram (exigência da ECD). Conta com lançamentos não é excluída: inative-a depois de zerar o saldo." />
         <c:MensagensView Margin="0,8,0,0" />
       </StackPanel>

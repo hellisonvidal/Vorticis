@@ -8,7 +8,7 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="12" Spacing="8">
       <TextBlock Classes="titulo" Text="Contabilização em lote" />
-      <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="Gray" Text="{Binding ModoTexto}" />
+      <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TxSutil}" Text="{Binding ModoTexto}" />
       <WrapPanel>
         <WrapPanel.Styles><Style Selector="WrapPanel &gt; StackPanel"><Setter Property="Margin" Value="0,0,12,6" /></Style></WrapPanel.Styles>
         <StackPanel Spacing="2"><TextBlock Text="Origem" FontSize="12" />

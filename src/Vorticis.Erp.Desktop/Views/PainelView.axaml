@@ -2,11 +2,40 @@
              xmlns:c="using:Vorticis.Desktop.Comum.Views" xmlns:vm="using:Vorticis.Erp.Desktop.ViewModels"
              x:Class="Vorticis.Erp.Desktop.Views.PainelView" x:DataType="vm:PainelViewModel">
   <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
-      <TextBlock Classes="titulo" Text="Painel do empresário" VerticalAlignment="Center" />
-      <TextBlock Text="Mês de referência" VerticalAlignment="Center" />
-      <CalendarDatePicker SelectedDate="{Binding Referencia}" Width="140" />
-      <TextBlock Text="{Binding Resumo}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
+        <TextBlock Classes="titulo" Text="Painel do empresário" VerticalAlignment="Center" />
+        <TextBlock Text="Mês de referência" VerticalAlignment="Center" />
+        <CalendarDatePicker SelectedDate="{Binding Referencia}" Width="140" />
+        <Button Content="Atualizar" Command="{Binding CarregarCommand}" />
+        <TextBlock Text="{Binding Resumo}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+      </WrapPanel>
+      <UniformGrid Columns="4">
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Vendas do mês" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiVendas}" FontSize="16" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="A receber (em aberto)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiReceber}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="A pagar (em aberto)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiPagar}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Saldo previsto" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiSaldo}" FontSize="16" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />
     <Grid ColumnDefinitions="*,12,*" RowDefinitions="*,12,*">

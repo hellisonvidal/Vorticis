@@ -15,7 +15,7 @@
       </WrapPanel>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Contas do balanço: escolha se o dinheiro da conta é Caixa, atividade Operacional, de Investimento ou de Financiamento. Contas de resultado: escolha Receita, Dedução, Custo ou despesa, Depreciação, Resultado financeiro ou IR e CSLL. Marque Não recorrente nas receitas e despesas eventuais para o EBITDA ajustado. A sugestão sai do nome da conta, da natureza e do plano referencial; o que você mudar fica gravado." />
       <c:MensagensView />
     </StackPanel>

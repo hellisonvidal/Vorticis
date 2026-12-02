@@ -16,7 +16,7 @@
         <Button Content="Conferir" Command="{Binding GerarCommand}" Classes="accent" Margin="0,0,10,0" />
         <c:BarraExportacaoView />
       </WrapPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Compara cada item das notas autorizadas com o cadastro do produto (pelo código ou pela descrição): NCM, origem, CST do ICMS, natureza do CFOP e, nas vendas dentro do estado, as alíquotas de ICMS e IPI." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" Margin="0,6,0,0" />

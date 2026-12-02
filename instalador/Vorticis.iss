@@ -1,4 +1,4 @@
-﻿; Instalador da suíte Vorticis (Inno Setup 6): Contábil, Fiscal e Folha de Pagamento. Gerado pelo CI (job "instalador-windows").
+; Instalador da suíte Vorticis (Inno Setup 6): Contábil, Fiscal e Folha de Pagamento. Gerado pelo CI (job "instalador-windows").
 ; Entrada: ..\publish (VorticisContabil.exe, VorticisFiscal.exe, VorticisFolha.exe + pasta pgsql com os binários do PostgreSQL).
 ; Compilar: iscc /DVersao=1.4.2 instalador\Vorticis.iss
 
@@ -50,8 +50,6 @@ Name: "contabil"; Description: "Vorticis Contábil"; Types: completa personaliza
 Name: "fiscal"; Description: "Vorticis Fiscal"; Types: completa personalizada
 Name: "folha"; Description: "Vorticis Folha"; Types: completa personalizada
 Name: "escritorio"; Description: "Vorticis Escritório"; Types: completa personalizada
-Name: "erp"; Description: "Vorticis Gerencial"; Types: completa personalizada
-Name: "condominio"; Description: "Vorticis Condomínio"; Types: completa personalizada
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -64,7 +62,7 @@ Type: files; Name: "{autodesktop}\Perseus Contábil.lnk"
 ; Atalhos da Folha com o nome antigo (agora "Vorticis Folha")
 Type: files; Name: "{autoprograms}\Vorticis Folha de Pagamento.lnk"
 Type: files; Name: "{autodesktop}\Vorticis Folha de Pagamento.lnk"
-; Módulo ERP renomeado para Vorticis Gerencial
+; Módulo ERP renomeado para Vorticis Gerencial (instalador próprio)
 Type: files; Name: "{app}\VorticisErp.exe"
 Type: files; Name: "{app}\VorticisErp.ico"
 Type: files; Name: "{autoprograms}\Vorticis ERP.lnk"
@@ -72,25 +70,21 @@ Type: files; Name: "{autodesktop}\Vorticis ERP.lnk"
 
 [Files]
 ; Comuns a todos os módulos: banco de dados local e ícone
-Source: "..\publish\pgsql\*"; DestDir: "{app}\pgsql"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: contabil fiscal folha escritorio erp condominio
-Source: "icone\VorticisContabil.ico"; DestDir: "{app}"; DestName: "Vorticis.ico"; Flags: ignoreversion; Components: contabil fiscal folha escritorio erp condominio
+Source: "..\publish\pgsql\*"; DestDir: "{app}\pgsql"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: contabil fiscal folha escritorio
+Source: "icone\VorticisContabil.ico"; DestDir: "{app}"; DestName: "Vorticis.ico"; Flags: ignoreversion; Components: contabil fiscal folha escritorio
 ; Executáveis (arquivo único, sem exigir .NET instalado)
 Source: "..\publish\VorticisContabil.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: contabil
 Source: "..\publish\VorticisFiscal.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: fiscal
 Source: "..\publish\VorticisFolha.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: folha
 Source: "..\publish\VorticisEscritorio.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: escritorio
-Source: "..\publish\VorticisGerencial.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: erp
-Source: "..\publish\VorticisCondominio.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: condominio
 ; Vorticis Suite Empresarial: os módulos instalados numa janela só (mostra os módulos cujo executável está na pasta)
-Source: "..\publish\VorticisSuite.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: contabil fiscal folha escritorio erp condominio
+Source: "..\publish\VorticisSuite.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: contabil fiscal folha escritorio
 ; Ícone de cada módulo (atalhos): espiral verde (Contábil), laranja (Fiscal) e roxa (Folha)
 Source: "icone\VorticisContabil.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: contabil
 Source: "icone\VorticisFiscal.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: fiscal
 Source: "icone\VorticisFolha.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: folha
 Source: "icone\VorticisEscritorio.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: escritorio
-Source: "icone\VorticisGerencial.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: erp
-Source: "icone\VorticisCondominio.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: condominio
-Source: "icone\VorticisSuite.ico"; DestDir: "{app}"; DestName: "VorticisSuite.ico"; Flags: ignoreversion; Components: contabil fiscal folha escritorio erp condominio
+Source: "icone\VorticisSuite.ico"; DestDir: "{app}"; DestName: "VorticisSuite.ico"; Flags: ignoreversion; Components: contabil fiscal folha escritorio
 
 #ifexist "..\publish\vc_redist.x64.exe"
 ; Microsoft Visual C++ Redistributable 2015-2022 (x64), instalado em silêncio só se ainda não existir (ver InstalarVcRuntime)
@@ -107,31 +101,25 @@ Type: files; Name: "{autoprograms}\Vorticis Suite.lnk"
 Type: files; Name: "{autodesktop}\Vorticis Suite.lnk"
 
 [Icons]
-Name: "{autoprograms}\Vorticis Suite Empresarial"; Filename: "{app}\VorticisSuite.exe"; IconFilename: "{app}\VorticisSuite.ico"; Components: contabil fiscal folha escritorio erp condominio
-Name: "{autodesktop}\Vorticis Suite Empresarial"; Filename: "{app}\VorticisSuite.exe"; IconFilename: "{app}\VorticisSuite.ico"; Tasks: desktopicon; Components: contabil fiscal folha escritorio erp condominio
+Name: "{autoprograms}\Vorticis Suite Empresarial"; Filename: "{app}\VorticisSuite.exe"; IconFilename: "{app}\VorticisSuite.ico"; Components: contabil fiscal folha escritorio
+Name: "{autodesktop}\Vorticis Suite Empresarial"; Filename: "{app}\VorticisSuite.exe"; IconFilename: "{app}\VorticisSuite.ico"; Tasks: desktopicon; Components: contabil fiscal folha escritorio
 Name: "{autoprograms}\Vorticis Contábil"; Filename: "{app}\VorticisContabil.exe"; IconFilename: "{app}\VorticisContabil.ico"; Components: contabil
 Name: "{autoprograms}\Vorticis Fiscal"; Filename: "{app}\VorticisFiscal.exe"; IconFilename: "{app}\VorticisFiscal.ico"; Components: fiscal
 Name: "{autoprograms}\Vorticis Folha"; Filename: "{app}\VorticisFolha.exe"; IconFilename: "{app}\VorticisFolha.ico"; Components: folha
 Name: "{autoprograms}\Vorticis Escritório"; Filename: "{app}\VorticisEscritorio.exe"; IconFilename: "{app}\VorticisEscritorio.ico"; Components: escritorio
-Name: "{autoprograms}\Vorticis Gerencial"; Filename: "{app}\VorticisGerencial.exe"; IconFilename: "{app}\VorticisGerencial.ico"; Components: erp
-Name: "{autoprograms}\Vorticis Condomínio"; Filename: "{app}\VorticisCondominio.exe"; IconFilename: "{app}\VorticisCondominio.ico"; Components: condominio
 Name: "{autodesktop}\Vorticis Contábil"; Filename: "{app}\VorticisContabil.exe"; IconFilename: "{app}\VorticisContabil.ico"; Tasks: desktopicon; Components: contabil
 Name: "{autodesktop}\Vorticis Fiscal"; Filename: "{app}\VorticisFiscal.exe"; IconFilename: "{app}\VorticisFiscal.ico"; Tasks: desktopicon; Components: fiscal
 Name: "{autodesktop}\Vorticis Folha"; Filename: "{app}\VorticisFolha.exe"; IconFilename: "{app}\VorticisFolha.ico"; Tasks: desktopicon; Components: folha
 Name: "{autodesktop}\Vorticis Escritório"; Filename: "{app}\VorticisEscritorio.exe"; IconFilename: "{app}\VorticisEscritorio.ico"; Tasks: desktopicon; Components: escritorio
-Name: "{autodesktop}\Vorticis Gerencial"; Filename: "{app}\VorticisGerencial.exe"; IconFilename: "{app}\VorticisGerencial.ico"; Tasks: desktopicon; Components: erp
-Name: "{autodesktop}\Vorticis Condomínio"; Filename: "{app}\VorticisCondominio.exe"; IconFilename: "{app}\VorticisCondominio.ico"; Tasks: desktopicon; Components: condominio
 
 [Run]
 ; Ao final abre a Vorticis Suite Empresarial (todos os módulos instalados numa janela; começa pelo Escritório, para cadastrar o escritório
 ; e os clientes). Os módulos avulsos podem ser marcados.
-Filename: "{app}\VorticisSuite.exe"; Description: "{cm:LaunchProgram,Vorticis Suite Empresarial}"; Flags: nowait postinstall skipifsilent; Components: contabil fiscal folha escritorio erp condominio
+Filename: "{app}\VorticisSuite.exe"; Description: "{cm:LaunchProgram,Vorticis Suite Empresarial}"; Flags: nowait postinstall skipifsilent; Components: contabil fiscal folha escritorio
 Filename: "{app}\VorticisContabil.exe"; Description: "{cm:LaunchProgram,Vorticis Contábil}"; Flags: nowait postinstall skipifsilent unchecked; Components: contabil
 Filename: "{app}\VorticisFiscal.exe"; Description: "{cm:LaunchProgram,Vorticis Fiscal}"; Flags: nowait postinstall skipifsilent unchecked; Components: fiscal
 Filename: "{app}\VorticisFolha.exe"; Description: "{cm:LaunchProgram,Vorticis Folha}"; Flags: nowait postinstall skipifsilent unchecked; Components: folha
 Filename: "{app}\VorticisEscritorio.exe"; Description: "{cm:LaunchProgram,Vorticis Escritório}"; Flags: nowait postinstall skipifsilent unchecked; Components: escritorio
-Filename: "{app}\VorticisGerencial.exe"; Description: "{cm:LaunchProgram,Vorticis Gerencial}"; Flags: nowait postinstall skipifsilent unchecked; Components: erp
-Filename: "{app}\VorticisCondominio.exe"; Description: "{cm:LaunchProgram,Vorticis Condomínio}"; Flags: nowait postinstall skipifsilent unchecked; Components: condominio
 
 [Code]
 // O banco local roda a partir da pasta pgsql do programa; é preciso pará-lo antes de substituir ou remover
@@ -194,8 +182,6 @@ begin
   if WizardIsComponentSelected('contabil') then Result := 'VorticisContabil.exe'
   else if WizardIsComponentSelected('fiscal') then Result := 'VorticisFiscal.exe'
   else if WizardIsComponentSelected('escritorio') then Result := 'VorticisEscritorio.exe'
-  else if WizardIsComponentSelected('erp') then Result := 'VorticisGerencial.exe'
-  else if WizardIsComponentSelected('condominio') then Result := 'VorticisCondominio.exe'
   else Result := 'VorticisFolha.exe';
 end;
 

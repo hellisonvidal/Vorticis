@@ -141,6 +141,7 @@ public abstract partial class AjustesViewModel(IContexto contexto) : ModuloComFi
     private void LimparFormulario()
     {
         Selecionado = null;
+        CodigoCadastrado = null;
         (Codigo, Descricao, Valor, Observacao, DocParticipante, DocModelo, DocSerie, DocNumero, DocData) = ("", "", "", "", "", "55", "", "", null);
     }
 
@@ -171,6 +172,7 @@ public abstract partial class AjustesViewModel(IContexto contexto) : ModuloComFi
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionado?.A is not { } a) { Erros.Add("Selecione o ajuste na lista."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir ajuste", $"Excluir o ajuste {a.Codigo} ({a.Descricao}) de R$ {Numeros.Moeda(a.Valor)}?", "Excluir", "Cancelar")) return;
         var r = await app.Fiscal().OutrosLancamentosEfd.ExcluirAjusteAsync(empresa, a.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();
@@ -250,6 +252,7 @@ public partial class CodigosAjusteViewModel(IContexto contexto) : ModuloComFicha
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionado is not { } s) { Erros.Add("Selecione o código na lista."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir código de ajuste", $"Excluir o código {s.Codigo} ({s.Descricao})?", "Excluir", "Cancelar")) return;
         var r = await app.Fiscal().OutrosLancamentosEfd.ExcluirCodigoAjusteAsync(empresa, s.C.Imposto, s.Codigo, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();
@@ -351,6 +354,7 @@ public partial class ContasConsumoViewModel(IContexto contexto) : ModuloComFicha
     private void LimparFormulario()
     {
         Selecionada = null;
+        (Fornecedor, Emissao, DataEntrada) = (null, DateTime.Today, DateTime.Today);
         (Numero, Serie, Valor, BaseIcms, Aliquota, Icms, Pis, Cofins, Cst, Classe) = ("", "", "", "", "", "", "", "", "000", "01");
         Cfop = OutrosLancamentosEfd.CfopSugerido(CodigoModelo);
     }
@@ -373,6 +377,7 @@ public partial class ContasConsumoViewModel(IContexto contexto) : ModuloComFicha
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionada?.C is not { } c) { Erros.Add("Selecione a nota na lista."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir conta de consumo", $"Excluir a nota nº {c.Numero} de {c.ParticipanteNome} (R$ {Numeros.Moeda(c.Valor)})?", "Excluir", "Cancelar")) return;
         var r = await app.Fiscal().OutrosLancamentosEfd.ExcluirContaAsync(empresa, c.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();
@@ -437,8 +442,12 @@ public partial class InventarioViewModel(IContexto contexto) : ModuloViewModel(c
         (Data, CompetenciaEfd, ContaContabil) = (i.Data.ToDateTime(TimeOnly.MinValue), i.CompetenciaEfd.ToDateTime(TimeOnly.MinValue), i.ContaContabil);
         Itens.Clear();
         foreach (var x in i.Itens)
-            Itens.Add(new ItemInventarioLinha(x.ProdutoId, x.ProdutoCodigo, x.Descricao, x.Unidade)
-                { Quantidade = x.Quantidade.ToString("0.###", Formato.PtBr), ValorUnitario = x.ValorUnitario.ToString("0.00####", Formato.PtBr) });
+        {
+            var item = new ItemInventarioLinha(x.ProdutoId, x.ProdutoCodigo, x.Descricao, x.Unidade)
+                { Quantidade = x.Quantidade.ToString("0.###", Formato.PtBr), ValorUnitario = x.ValorUnitario.ToString("0.00####", Formato.PtBr) };
+            item.PropertyChanged += (_, _) => AtualizarTotal();
+            Itens.Add(item);
+        }
         AtualizarTotal();
     }
 
@@ -464,6 +473,7 @@ public partial class InventarioViewModel(IContexto contexto) : ModuloViewModel(c
     private void Novo()
     {
         Selecionado = null;
+        ContaContabil = "";
         Itens.Clear();
         Data = new DateTime(DateTime.Today.Year - 1, 12, 31);
         AtualizarTotal();
@@ -506,6 +516,7 @@ public partial class InventarioViewModel(IContexto contexto) : ModuloViewModel(c
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionado?.I is not { } i) { Erros.Add("Selecione o inventário na lista."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir inventário", $"Excluir o inventário de {i.Data:dd/MM/yyyy} ({i.Itens.Count} item(ns))?", "Excluir", "Cancelar")) return;
         var r = await app.Fiscal().OutrosLancamentosEfd.ExcluirInventarioAsync(empresa, i.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();

@@ -7,6 +7,7 @@
   <!-- Ficha da rubrica, aberta em janela pela tela Rubricas -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Margin="0,0,16,8" Spacing="6">
         <TextBlock Text="Seu perfil permite apenas consultar." Classes="erro" IsVisible="{Binding !PodeEditar}" />
@@ -31,9 +32,8 @@
             <CheckBox Content="Ativa" IsChecked="{Binding Ativa}" IsEnabled="{Binding EmEdicao}" />
           </StackPanel>
         </Grid>
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Rubricas padrão (cálculo automático) mantêm o código e o tipo; ajuste as incidências conforme o caso. Descontos com a mesma incidência de uma base (ex.: faltas com INSS 11) reduzem essa base." />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

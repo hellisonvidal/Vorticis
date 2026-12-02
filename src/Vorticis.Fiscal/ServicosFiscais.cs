@@ -82,6 +82,7 @@ public sealed class ServicosFiscais
             string? P(string t) => contas.GetValueOrDefault(t)?.ContaPassivo;
             return new Contabilizacao.ContasReforma(D("IBS"), P("IBS"), D("CBS"), P("CBS"), D("IS"), P("IS"));
         };
+        IntegracaoGerencial = new Integracao.ServicoIntegracaoGerencial(app, this);
     }
 
     public IParametrosFiscais Parametros { get; }
@@ -116,6 +117,8 @@ public sealed class ServicosFiscais
     /// <summary>Integrações › Importar › Arquivo SPED – EFD-Contribuições.</summary>
     public ServicoImportacaoEfd ImportacaoEfdContribuicoes { get; }
     public Sefaz.ServicoImportacaoChave ImportacaoChave { get; }
+    /// <summary>Integrações › Exportar / Importar pacote do Vorticis Gerencial.</summary>
+    public Integracao.ServicoIntegracaoGerencial IntegracaoGerencial { get; }
 }
 
 public static class VorticisAppFiscalExtensions

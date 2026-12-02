@@ -108,14 +108,14 @@
     <Grid Grid.Column="2" RowDefinitions="Auto,*,10,*">
       <StackPanel Spacing="2">
         <TextBlock Text="Planilha carregada" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Como está no arquivo (até 200 linhas). O cabeçalho de cada coluna mostra, entre colchetes, o papel definido no layout." />
       </StackPanel>
       <Border Grid.Row="1" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Margin="0,4,0,0">
         <Panel>
           <DataGrid Name="GradePlanilha" ItemsSource="{Binding LinhasPlanilha}" IsReadOnly="True" AutoGenerateColumns="False"
                     IsVisible="{Binding TemPlanilha}" FontSize="12" />
-          <TextBlock Text="Escolha o arquivo e clique em Carregar para ver a planilha aqui." Foreground="Gray" Margin="10"
+          <TextBlock Text="Escolha o arquivo e clique em Carregar para ver a planilha aqui." Foreground="{DynamicResource TxSutil}" Margin="10"
                      IsVisible="{Binding !TemPlanilha}" />
         </Panel>
       </Border>

@@ -29,7 +29,7 @@
         <Button Content="Exportar dados para BI" Command="{Binding ExportarCommand}" Classes="accent" IsEnabled="{Binding PodeExportar}" />
         <TextBlock Text="Seu perfil não permite exportar relatórios." Foreground="{DynamicResource TxErro}" VerticalAlignment="Center" IsVisible="{Binding !PodeExportar}" />
       </StackPanel>
-      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
       <c:MensagensView />
     </StackPanel>
   </ScrollViewer>

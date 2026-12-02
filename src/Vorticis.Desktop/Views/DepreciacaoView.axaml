@@ -17,7 +17,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Contábil: (custo − valor residual) pela vida útil do bem, a partir do mês do início de uso (CPC 27). Fiscal: taxa da RFB sobre o custo, acelerada por turnos. O lançamento debita a despesa e credita a depreciação (amortização) acumulada, no último dia do mês." />
       <c:MensagensView />
     </StackPanel>

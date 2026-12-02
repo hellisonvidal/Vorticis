@@ -7,6 +7,7 @@
   <!-- Ficha do evento contábil (janela aberta pela tela Eventos contábeis) -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar evento" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="6" Margin="0,0,16,8" IsEnabled="{Binding PodeEditar}">
         <TextBlock Text="Evento" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
@@ -19,10 +20,9 @@
           <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Rubricas}" AcceptsReturn="True" Height="90" TextWrapping="Wrap" Watermark="Códigos separados por vírgula" />
         </Grid>
       
-        <TextBlock Text="{Binding Disponiveis}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Disponiveis}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Uma rubrica soma em um único evento. Rubricas que não estiverem em nenhum evento formam um evento próprio, com o nome da rubrica. As contas vêm das regras de Cálculos › Folha › Contabilização." />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

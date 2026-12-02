@@ -18,6 +18,7 @@ public static class ErpTelas
     public const string MonitorNotas = "erp.monitor.notas";
     public const string MonitorCobrancas = "erp.monitor.cobrancas";
     public const string Comissoes = "erp.comissoes";
+    public const string ExportarContabilidade = "erp.exportarcontabilidade";
 }
 
 internal static class Ext
@@ -46,22 +47,30 @@ public partial class PainelViewModel(IContexto contexto) : ModuloViewModel(conte
     public ObservableCollection<LinhaPainel> Fluxo { get; } = [];
     [ObservableProperty] private DateTime? _referencia = DateTime.Today;
     [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private string _kpiVendas = "R$ 0,00";
+    [ObservableProperty] private string _kpiReceber = "R$ 0,00";
+    [ObservableProperty] private string _kpiPagar = "R$ 0,00";
+    [ObservableProperty] private string _kpiSaldo = "R$ 0,00";
+    [ObservableProperty] private bool _saldoPositivo = true;
 
-    partial void OnReferenciaChanged(DateTime? value) => _ = CarregarAsync();
+    partial void OnReferenciaChanged(DateTime? value) => Disparar(CarregarAsync);
 
+    [RelayCommand]
     public Task CarregarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         var r = await app.Erp().PainelAsync(empresa, Ext.Dia(Referencia), usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         var p = r.Valor;
         string M(decimal v) => Formato.Moeda(v);
+        var saldo = p.ReceberAberto - p.PagarAberto;
+        (KpiVendas, KpiReceber, KpiPagar, KpiSaldo, SaldoPositivo) = ($"R$ {M(p.Vendas)}", $"R$ {M(p.ReceberAberto)}", $"R$ {M(p.PagarAberto)}", $"R$ {M(saldo)}", saldo >= 0);
         Indicadores.Clear();
         foreach (var l in new LinhaPainel[]
         {
             new($"Vendas de {p.Mes:MM/yyyy}", M(p.Vendas)), new($"Compras de {p.Mes:MM/yyyy}", M(p.Compras)),
             new("A receber (em aberto)", M(p.ReceberAberto)), new("   dos quais vencidos", M(p.ReceberVencido)), new("   vencendo em 7 dias", M(p.Receber7Dias)),
             new("A pagar (em aberto)", M(p.PagarAberto)), new("   dos quais vencidos", M(p.PagarVencido)), new("   vencendo em 7 dias", M(p.Pagar7Dias)),
-            new("Saldo previsto (receber − pagar)", M(p.ReceberAberto - p.PagarAberto)),
+            new("Saldo previsto (receber − pagar)", M(saldo)),
             new("Valor do estoque (custo médio)", M(p.ValorEstoque)), new("Produtos abaixo do mínimo", p.ProdutosAbaixoMinimo.ToString()),
             new("Pedidos de venda em aberto", p.PedidosVendaAbertos.ToString()), new("Pedidos de compra em aberto", p.PedidosCompraAbertos.ToString()),
         }) Indicadores.Add(l);
@@ -126,7 +135,7 @@ public abstract partial class PedidosViewModel(IContexto contexto, TipoPedido ti
 
     [ObservableProperty] private DateTime? _inicio = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
     [ObservableProperty] private DateTime? _fim = DateTime.Today;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(EmAberto))] private PedidoLinha? _selecionado;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(EmAberto), nameof(EhOrcamentoGravado))] private PedidoLinha? _selecionado;
     [ObservableProperty] private Opcao? _participante;
     [ObservableProperty] private DateTime? _data = DateTime.Today;
     [ObservableProperty] private decimal? _parcelas = 1;
@@ -146,8 +155,10 @@ public abstract partial class PedidosViewModel(IContexto contexto, TipoPedido ti
     [ObservableProperty] private DateTime? _validade;
     [ObservableProperty] private string _vendedor = "";
     [ObservableProperty] private string _comissao = "";
+    private long? _empresaNumeroNota;
 
     public bool EmAberto => Selecionado is null || Selecionado.P.Situacao is SituacaoPedido.Aberto or SituacaoPedido.Orcamento;
+    public bool EhOrcamentoGravado => Venda && Selecionado?.P.Situacao == SituacaoPedido.Orcamento;
     public bool PodeEditar => Contexto.Pode(Venda ? Permissao.ErpVendas : Permissao.ErpCompras);
     public void AtualizarPermissoes() => OnPropertyChanged(nameof(PodeEditar));
 
@@ -190,7 +201,13 @@ public abstract partial class PedidosViewModel(IContexto contexto, TipoPedido ti
         Lista.Clear();
         foreach (var p in lista) Lista.Add(new PedidoLinha(p));
         Selecionado = Lista.FirstOrDefault(l => l.P.Id == sel);
-        if (Venda && string.IsNullOrEmpty(NumeroNota)) NumeroNota = (await app.Erp().ProximoNumeroNotaAsync(empresa)).ToString();
+        if (Venda && (string.IsNullOrEmpty(NumeroNota) || _empresaNumeroNota != empresa))
+        {
+            var proximo = await app.Erp().ProximoNumeroNotaAsync(empresa);
+            if (!EhAtual(g)) return;
+            NumeroNota = proximo.ToString();
+            _empresaNumeroNota = empresa;
+        }
     }
 
     [RelayCommand]
@@ -342,9 +359,10 @@ public partial class EstoqueViewModel(IContexto contexto) : ModuloComFichaViewMo
 
     partial void OnSelecionadoChanged(PosicaoLinha? value)
     {
+        Movimentos.Clear();
         if (value is null) return;
         (Preco, Minimo, CustoAjuste) = (Formato.Num(value.P.PrecoVenda), Ext.Q(value.P.Minimo), Formato.Num(value.P.CustoMedio));
-        _ = CarregarMovimentosAsync();
+        _ = CarregarMovimentosAsync(value.P.ProdutoId);
     }
 
     public async Task CarregarAsync()
@@ -360,10 +378,11 @@ public partial class EstoqueViewModel(IContexto contexto) : ModuloComFichaViewMo
         Totais = $"{itens.Count} produto(s) · valor do estoque {Formato.Moeda(itens.Sum(p => p.ValorEstoque))} · {itens.Count(p => p.AbaixoDoMinimo)} abaixo do mínimo";
     }
 
-    private async Task CarregarMovimentosAsync()
+    private async Task CarregarMovimentosAsync(long produtoId)
     {
-        if (Contexto.App is not { } app || Contexto.Sessao is not { } sessao || Contexto.EmpresaId is not { } empresa || Selecionado is null) return;
-        var m = await app.Erp().MovimentosAsync(empresa, Selecionado.P.ProdutoId, new DateOnly(2000, 1, 1), DateOnly.FromDateTime(DateTime.Today).AddYears(1), sessao.Id);
+        if (Contexto.App is not { } app || Contexto.Sessao is not { } sessao || Contexto.EmpresaId is not { } empresa) return;
+        var m = await app.Erp().MovimentosAsync(empresa, produtoId, new DateOnly(2000, 1, 1), DateOnly.FromDateTime(DateTime.Today).AddYears(1), sessao.Id);
+        if (Selecionado?.P.ProdutoId != produtoId) return;
         Movimentos.Clear();
         foreach (var x in m) Movimentos.Add(new MovimentoLinha(x));
     }
@@ -612,7 +631,8 @@ public partial class TransporteViewModel(IContexto contexto) : ModuloComFichaVie
     private void LimparFormulario()
     {
         Selecionado = null;
-        (Numero, Chave, Remetente, Destinatario, Veiculo, Motorista, Frete, ValorCarga, Peso, ChavesNfe, Situacao) = ("", "", null, null, null, null, "", "", "", "", "DIGITADO");
+        (Tipo, Numero, Serie, Chave, UfInicio, UfFim) = ("CTE", "", "1", "", "", "");
+        (Remetente, Destinatario, Veiculo, Motorista, Frete, ValorCarga, Peso, ChavesNfe, Situacao) = (null, null, null, null, "", "", "", "", "DIGITADO");
         Emissao = DateTime.Today;
     }
 

@@ -2,15 +2,41 @@
              xmlns:c="using:Vorticis.Desktop.Comum.Views" xmlns:vm="using:Vorticis.Condominio.Desktop.ViewModels"
              x:Class="Vorticis.Condominio.Desktop.Views.CobrancasView" x:DataType="vm:CobrancasViewModel">
   <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="6" Margin="0,0,0,8">
       <TextBlock Classes="titulo" Text="Cobranças e recebimentos" VerticalAlignment="Center" />
       <TextBlock Text="Competência" VerticalAlignment="Center" />
       <c:SeletorCompetencia Competencia="{Binding Competencia}" />
       <CheckBox Content="Todas em aberto" IsChecked="{Binding SomenteAbertas}" />
       <Button Content="Gerar cobranças do mês" Classes="accent" Command="{Binding GerarCommand}" IsEnabled="{Binding PodeEditar}" />
-    </StackPanel>
+    </WrapPanel>
+    <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,8">
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Emitido" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiEmitido}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Recebido" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiRecebido}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Em aberto" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiAberto}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Vencido (inadimplência)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiVencido}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
     <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,6,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding PodeEditar}">
+      <WrapPanel ItemSpacing="6" LineSpacing="6" IsEnabled="{Binding PodeEditar}">
         <TextBlock Text="Pago em" VerticalAlignment="Center" />
         <CalendarDatePicker SelectedDate="{Binding DataPagamento}" Width="130" />
         <TextBox c:Mascara.Tipo="Valor" Text="{Binding Multa}" Watermark="Multa" Width="90" />
@@ -19,7 +45,7 @@
         <Button Content="Receber" Classes="accent" Command="{Binding ReceberCommand}" />
         <Button Content="Estornar recebimento" Command="{Binding EstornarCommand}" />
         <Button Content="Cancelar cobrança" Command="{Binding CancelarCommand}" />
-      </StackPanel>
+      </WrapPanel>
       <TextBlock Text="{Binding Totais}" FontSize="12" />
       <c:MensagensView />
     </StackPanel>

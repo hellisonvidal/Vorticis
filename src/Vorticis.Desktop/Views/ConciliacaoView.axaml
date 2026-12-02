@@ -36,7 +36,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Automática: junta as partidas em aberto com o mesmo nº de documento (ignorando espaços, zeros à esquerda e maiúsculas) cujos débitos e créditos se anulam — por exemplo, a nota fiscal lançada na compra e o pagamento da mesma nota. Manual: marque as partidas que se compensam. O que fica em aberto compõe o saldo da conta." />
       <c:MensagensView />
     </StackPanel>

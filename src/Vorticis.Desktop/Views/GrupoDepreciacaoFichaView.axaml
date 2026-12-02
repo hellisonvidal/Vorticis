@@ -8,6 +8,7 @@
   <!-- Ficha da regra de depreciação (janela aberta pela tela Regras de depreciação) -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
       <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" IsEnabled="{Binding EmEdicao}">
@@ -30,7 +31,6 @@
         <TextBlock Grid.Row="7" Classes="rotulo" Text="Base legal" />
         <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding BaseLegal}" TextWrapping="Wrap" />
       </Grid>
-      <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

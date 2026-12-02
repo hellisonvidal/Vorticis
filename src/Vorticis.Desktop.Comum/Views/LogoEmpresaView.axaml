@@ -9,7 +9,7 @@
       <Border Width="160" Height="80" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Background="{DynamicResource FundoCartao}" CornerRadius="3">
         <Panel>
           <Image Source="{Binding Previa}" Stretch="Uniform" Margin="4" />
-          <TextBlock Text="Sem logo" Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center"
+          <TextBlock Text="Sem logo" Foreground="{DynamicResource TxSutil}" HorizontalAlignment="Center" VerticalAlignment="Center"
                      IsVisible="{Binding !TemLogo}" />
         </Panel>
       </Border>
@@ -21,7 +21,7 @@
     </StackPanel>
     <CheckBox Content="Usar a logo nos relatórios" IsChecked="{Binding UsarNosRelatorios}" IsEnabled="{Binding TemLogo}"
               ToolTip.Tip="Marcada, a logo aparece no cabeçalho de todos os relatórios e livros em PDF desta empresa." />
-    <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="Gray" />
+    <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="{DynamicResource TxSutil}" />
     <TextBlock Text="{Binding Erro}" Classes="erro" TextWrapping="Wrap" IsVisible="{Binding Erro, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
   </StackPanel>
 </UserControl>

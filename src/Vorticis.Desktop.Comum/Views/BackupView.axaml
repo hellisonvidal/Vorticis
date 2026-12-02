@@ -14,28 +14,30 @@
         <TextBox Grid.Column="1" Text="{Binding Pasta}" IsReadOnly="True" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
           <Button Content="Escolher pasta..." Click="EscolherPasta" />
+          <Button Content="Abrir pasta" Command="{Binding AbrirPastaCommand}" ToolTip.Tip="Abre a pasta de backups no gerenciador de arquivos para copiar para pendrive ou nuvem" />
           <Button Content="Pasta padrão" Command="{Binding UsarPastaPadraoCommand}" ToolTip.Tip="Backups dentro do diretório de instalação do programa" />
         </StackPanel>
       </Grid>
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <WrapPanel ItemSpacing="8" LineSpacing="6">
         <Button Content="Fazer backup agora" Command="{Binding GerarCommand}" Classes="accent" />
         <Button Content="Atualizar lista" Command="{Binding AtualizarListaCommand}" />
         <Button Content="Excluir backup selecionado" Command="{Binding ExcluirCommand}" />
-      </StackPanel>
+        <TextBlock Text="{Binding ResumoPasta}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TxSutil}" Margin="6,0,0,0" />
+      </WrapPanel>
       <Border Name="BackupAutomatico" Classes="pilula" CornerRadius="8" Padding="12,8">
         <StackPanel Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <CheckBox Content="Backup automático todo dia (no primeiro acesso do dia, em qualquer computador)" IsChecked="{Binding AutomaticoLigado}" FontWeight="SemiBold" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding AutomaticoLigado}">
+          <WrapPanel ItemSpacing="8" LineSpacing="4" IsEnabled="{Binding AutomaticoLigado}">
             <TextBlock Text="Guardar os últimos" VerticalAlignment="Center" />
             <NumericUpDown Value="{Binding AutomaticoManter}" Minimum="1" Maximum="90" FormatString="0" Width="110" />
             <TextBlock Text="backups automáticos (os mais antigos são apagados; os feitos à mão ficam)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TxSutil}" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10">
+          </WrapPanel>
+          <WrapPanel ItemSpacing="10" LineSpacing="4">
             <Button Content="Gravar" Command="{Binding SalvarAutomaticoCommand}" />
             <TextBlock Text="{Binding UltimoAutomatico}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TxSutil}" />
-          </StackPanel>
+          </WrapPanel>
         </StackPanel>
       </Border>
     </StackPanel>

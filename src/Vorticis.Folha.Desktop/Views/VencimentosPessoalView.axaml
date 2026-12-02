@@ -15,7 +15,7 @@
         <Button Content="Mostrar" Command="{Binding GerarCommand}" Classes="accent" Margin="0,0,10,0" />
         <c:BarraExportacaoView />
       </WrapPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Contratos de experiência e a termo perto do fim e férias cujo gozo precisa começar para terminar dentro do período concessivo (depois disso, pagamento em dobro). Os vencidos aparecem em destaque." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />

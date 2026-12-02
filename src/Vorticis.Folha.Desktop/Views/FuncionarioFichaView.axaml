@@ -126,7 +126,7 @@
             <DockPanel Margin="0,8,0,0">
               <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
                 <Button Content="Adicionar dependente" Command="{Binding AdicionarDependenteCommand}" IsEnabled="{Binding EmEdicao}" />
-                <TextBlock Text="IRRF: R$ 189,59 por dependente · salário-família: menor de 14 anos ou inválido" FontSize="11" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock Text="IRRF: R$ 189,59 por dependente · salário-família: menor de 14 anos ou inválido" FontSize="11" Foreground="{DynamicResource TxSutil}" VerticalAlignment="Center" />
               </StackPanel>
               <ItemsControl ItemsSource="{Binding Dependentes}">
                 <ItemsControl.ItemTemplate>

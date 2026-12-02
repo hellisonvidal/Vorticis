@@ -4,6 +4,7 @@
   <!-- Ficha da área comum e da reserva (janela aberta pela tela Reservas de áreas comuns) -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarAreaCommand}" SalvarTexto="Gravar área" IsVisible="{Binding FichaEhArea}" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding ReservarCommand}" SalvarTexto="Reservar" IsVisible="{Binding FichaEhReserva}" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8" IsEnabled="{Binding PodeEditar}">
@@ -25,7 +26,6 @@
           <TextBlock Grid.Row="3" Classes="rotulo" Text="Observação" />
           <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Observacao}" />
         </Grid>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -8,7 +8,7 @@
     <TextBlock Grid.ColumnSpan="3" Text="{Binding Situacao}" Margin="0,0,0,8" FontWeight="SemiBold" Foreground="{DynamicResource TxRoxo}" />
     <DockPanel Grid.Row="1">
       <TextBlock DockPanel.Dock="Top" Classes="titulo" Text="Sócios da empresa" Margin="0,0,0,8" />
-      <TextBlock DockPanel.Dock="Bottom" FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,6,0,0"
+      <TextBlock DockPanel.Dock="Bottom" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Margin="0,6,0,0"
                  Text="Os sócios vêm de Cadastros › Empresas › aba Sócios (só pessoas físicas). Inclua ou corrija o sócio lá." />
       <DataGrid ItemsSource="{Binding Socios}" SelectedItem="{Binding Selecionado}" IsReadOnly="True" AutoGenerateColumns="False">
         <DataGrid.Columns>

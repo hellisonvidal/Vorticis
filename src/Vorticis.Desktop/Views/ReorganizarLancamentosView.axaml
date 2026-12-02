@@ -10,7 +10,7 @@
       <NumericUpDown Value="{Binding Ano}" Minimum="2000" Maximum="2100" FormatString="0" Width="130" />
       <Button Content="Reorganizar numeração" Command="{Binding ReorganizarCommand}" Classes="accent" IsEnabled="{Binding PodeReorganizar}" />
     </StackPanel>
-    <TextBlock TextWrapping="Wrap" Foreground="Gray" MaxWidth="640" HorizontalAlignment="Left"
+    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TxSutil}" MaxWidth="640" HorizontalAlignment="Left"
                Text="Renumera em sequência (1, 2, 3...) os lançamentos do exercício, em ordem de data e número atual, preenchendo lacunas. Bloqueado com exercício encerrado, período fechado com lançamentos ou ECD já gerada para o ano. Pede a senha de administrador e registra a operação na auditoria." />
     <c:MensagensView />
   </StackPanel>

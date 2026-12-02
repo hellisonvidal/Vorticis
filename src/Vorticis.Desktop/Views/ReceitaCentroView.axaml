@@ -24,7 +24,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Text="Receita mês a mês por centro, com a participação no total e a margem (receita − custos − despesas) de cada centro." />
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" Text="Receita mês a mês por centro, com a participação no total e a margem (receita − custos − despesas) de cada centro." />
       <c:MensagensView />
     </StackPanel>
     <c:ComparativoView DockPanel.Dock="Top" DataContext="{Binding Comparacao}" />

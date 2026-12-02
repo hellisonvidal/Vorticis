@@ -1,3 +1,24 @@
+# Vorticis 1.4.3
+
+## Novidades desta versão
+
+### Separação dos produtos e integração facilitada
+- **Três produtos independentes com instalador e versão portátil próprios:**
+  - **Vorticis Suite Empresarial** (`Setup-Vorticis-1.4.3.exe`): reúne os 4 módulos do escritório contábil (*Contábil*, *Escritório*, *Fiscal* e *Folha*).
+  - **Vorticis Gerencial** (`Setup-Vorticis-Gerencial-1.4.3.exe`): instalação independente para o cliente empresarial, com PostgreSQL embutido ou conexão em rede.
+  - **Vorticis Condomínio** (`Setup-Vorticis-Condominio-1.4.3.exe`): instalação independente para administração de condomínios, com PostgreSQL embutido ou conexão em rede.
+- **Integração em 1 clique Gerencial ↔ Fiscal:** nova tela *Vorticis Gerencial › Integrações › Exportar para a contabilidade* (gera pacote `.zip` com participantes, produtos, notas fiscais, duplicatas/baixas e estoque) e *Vorticis Fiscal › Integrações › Importar do Vorticis Gerencial* (importação idempotente, sem duplicar registros, com prévia, validação de CNPJ e geração automática do inventário / bloco H).
+
+### Melhorias em todos os módulos
+- **Cartões executivos de KPI** nas principais telas operacionais de todos os módulos: *Honorários*, *Tarefas e prazos* (Escritório), *Cobranças e recebimentos* (Condomínio), *Painel do empresário* (Gerencial), *Duplicatas*, *Consulta de documentos fiscais* (Fiscal), *Folha mensal* (Folha) e *Bens do imobilizado* (Contábil).
+- **Soma automática e cópia para Excel (`Ctrl+C`) em todas as listas:** ao marcar 2 ou mais linhas em listas com seleção múltipla, a barra mostra a quantidade marcada e a soma automática da coluna de valor; `Ctrl+C` (ou *Exportar › Copiar selecionadas*) copia o cabeçalho e as linhas visíveis prontas para colar no Excel/Calc.
+- **Produtividade e segurança:** atalhos globais `Ctrl+N` (Incluir), `Ctrl+S` (Salvar) e `Esc` (Fechar ficha); barra de progresso discreta enquanto uma operação está em andamento; confirmações em todas as ações destrutivas (exclusões e cancelamentos); mensagens de validação fixas acima do rodapé em todas as fichas; botão **Abrir pasta** e espaço ocupado em *Backup e restauração*; exportação PDF/Excel/CSV na *Prestação de contas* do Condomínio.
+- **Correções gerais e tema escuro:** preservação do flag `ModFrota` no cadastro de clientes, resets completos de formulários no Gerencial, Condomínio e Fiscal, barras responsivas (`WrapPanel`) para telas `1366×768` e substituição de cores fixas por recursos dinâmicos de tema.
+
+Para atualizar, rode o instalador correspondente (**Setup-Vorticis-1.4.3.exe**, **Setup-Vorticis-Gerencial-1.4.3.exe** ou **Setup-Vorticis-Condominio-1.4.3.exe**) por cima da versão instalada: os dados são preservados e o banco é atualizado sozinho na primeira abertura.
+
+---
+
 # Vorticis 1.4.2
 
 ## Novidades desta versão

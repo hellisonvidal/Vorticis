@@ -192,7 +192,9 @@ public abstract partial class PessoasViewModel(IContexto contexto, bool clientes
         var m = p?.Modulos ?? Vorticis.Application.Cadastros.ModulosEmpresa.Nenhum;
         (ModContabil, ModFiscal, ModFolha) = (m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Contabil), m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Fiscal),
                                               m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Folha));
-        (ModCondominio, ModGerencial) = (m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Condominio), m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Erp));
+        (ModCondominio, ModGerencial, ModFrota) = (m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Condominio),
+                                                   m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Erp),
+                                                   m.HasFlag(Vorticis.Application.Cadastros.ModulosEmpresa.Frota));
         SituacaoModulos = p?.EmpresaVinculadaId is null
             ? "Marque os módulos do contrato: ao gravar, o cliente é cadastrado como empresa nesses módulos, com o mesmo código em todos eles (só o administrador)."
             : $"Cliente já cadastrado como empresa nos módulos marcados (código {p.EmpresaVinculadaId:0000}, o mesmo em todos os módulos). Marque outros para incluí-lo neles também.";
@@ -207,6 +209,7 @@ public abstract partial class PessoasViewModel(IContexto contexto, bool clientes
         if (ModFolha) m |= Vorticis.Application.Cadastros.ModulosEmpresa.Folha;
         if (ModCondominio) m |= Vorticis.Application.Cadastros.ModulosEmpresa.Condominio;
         if (ModGerencial) m |= Vorticis.Application.Cadastros.ModulosEmpresa.Erp;
+        if (ModFrota) m |= Vorticis.Application.Cadastros.ModulosEmpresa.Frota;
         return m;
     }
 
@@ -487,14 +490,17 @@ public partial class TarefasViewModel(IContexto contexto) : ModuloViewModel(cont
     [ObservableProperty] private Opcao<int>? _prioridade = Prioridades[1];
     [ObservableProperty] private Opcao<SituacaoTarefa>? _situacao = Situacoes[0];
     [ObservableProperty] private Opcao<Recorrencia>? _recorrencia = Recorrencias[0];
+    [ObservableProperty] private string _kpiAbertas = "0";
+    [ObservableProperty] private string _kpiAtrasadas = "0";
+    [ObservableProperty] private string _kpiSemana = "0";
+    [ObservableProperty] private string _kpiConcluidas = "0";
     private bool _carregando;
 
     public bool PodeEditar => Contexto.Pode(Permissao.EscritorioTarefas);
     public void AtualizarPermissoes() => OnPropertyChanged(nameof(PodeEditar));
 
-    partial void OnFiltroClienteChanged(Opcao<long?>? value) { if (!_carregando) _ = CarregarAsync(); }
-    partial void OnSomenteAbertasChanged(bool value) => _ = CarregarAsync();
-
+    partial void OnFiltroClienteChanged(Opcao<long?>? value) { if (!_carregando) Disparar(CarregarAsync); }
+    partial void OnSomenteAbertasChanged(bool value) => Disparar(CarregarAsync);
     partial void OnSelecionadaChanged(TarefaLinha? value) => Mostrar(value);
 
     private void Mostrar(TarefaLinha? value)
@@ -536,6 +542,13 @@ public partial class TarefasViewModel(IContexto contexto) : ModuloViewModel(cont
         Responsavel ??= Responsaveis.FirstOrDefault(r => r.Valor == sessao.Id) ?? Responsaveis[0];
         Lista.Clear();
         foreach (var t in itens) Lista.Add(new TarefaLinha(t));
+        var hoje = DateOnly.FromDateTime(DateTime.Today);
+        var em7 = hoje.AddDays(7);
+        var abertas = itens.Where(t => t.Situacao != SituacaoTarefa.Concluida && t.Situacao != SituacaoTarefa.Cancelada).ToList();
+        KpiAbertas = abertas.Count.ToString();
+        KpiAtrasadas = abertas.Count(t => t.Vencimento < hoje).ToString();
+        KpiSemana = abertas.Count(t => t.Vencimento >= hoje && t.Vencimento <= em7).ToString();
+        KpiConcluidas = itens.Count(t => t.Situacao == SituacaoTarefa.Concluida).ToString();
     }
 
     [RelayCommand]
@@ -786,6 +799,10 @@ public partial class HonorariosViewModel : ModuloViewModel
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(TemSelecionada))] private CobrancaLinha? _selecionada;
     [ObservableProperty] private string _totais = "";
     [ObservableProperty] private string _clienteDoFiltro = "";
+    [ObservableProperty] private string _kpiTotal = "R$ 0,00";
+    [ObservableProperty] private string _kpiRecebido = "R$ 0,00";
+    [ObservableProperty] private string _kpiAberto = "R$ 0,00";
+    [ObservableProperty] private string _kpiVencido = "R$ 0,00";
     private IReadOnlyList<CobrancaLinha> _marcadas = [];
 
     /// <summary>As cobranças marcadas na lista (Ctrl ou Shift + clique marcam várias); Baixar e Excluir agem em todas.</summary>
@@ -799,10 +816,10 @@ public partial class HonorariosViewModel : ModuloViewModel
     public bool PodeEditar => Contexto.Pode(Permissao.EscritorioHonorarios);
     public void AtualizarPermissoes() => OnPropertyChanged(nameof(PodeEditar));
 
-    partial void OnVencimentoDeChanged(DateTime? value) => _ = CarregarAsync();
-    partial void OnVencimentoAteChanged(DateTime? value) => _ = CarregarAsync();
-    partial void OnSituacaoChanged(Opcao<FiltroSituacaoCobranca>? value) => _ = CarregarAsync();
-    partial void OnTipoChanged(Opcao<TipoCobranca?>? value) => _ = CarregarAsync();
+    partial void OnVencimentoDeChanged(DateTime? value) => Disparar(CarregarAsync);
+    partial void OnVencimentoAteChanged(DateTime? value) => Disparar(CarregarAsync);
+    partial void OnSituacaoChanged(Opcao<FiltroSituacaoCobranca>? value) => Disparar(CarregarAsync);
+    partial void OnTipoChanged(Opcao<TipoCobranca?>? value) => Disparar(CarregarAsync);
 
     public async Task CarregarAsync()
     {
@@ -833,9 +850,13 @@ public partial class HonorariosViewModel : ModuloViewModel
         foreach (var c in lista) Cobrancas.Add(new CobrancaLinha(c));
         Selecionada = Cobrancas.FirstOrDefault(c => c.C.Id == id);
         var validas = lista.Where(c => c.Situacao != SituacaoCobranca.Cancelada).ToList();
-        Totais = $"{lista.Count} cobrança(s) · total {Formato.Moeda(validas.Sum(c => c.Valor))} · recebido {Formato.Moeda(lista.Sum(c => c.ValorRecebido ?? 0))} · "
-                 + $"em aberto {Formato.Moeda(validas.Where(c => c.Situacao == SituacaoCobranca.Aberta).Sum(c => c.Valor))} · "
-                 + $"vencido {Formato.Moeda(lista.Where(c => c.Vencida(hoje)).Sum(c => c.Valor))}";
+        var vTotal = validas.Sum(c => c.Valor);
+        var vRecebido = lista.Sum(c => c.ValorRecebido ?? 0);
+        var vAberto = validas.Where(c => c.Situacao == SituacaoCobranca.Aberta).Sum(c => c.Valor);
+        var vVencido = lista.Where(c => c.Vencida(hoje)).Sum(c => c.Valor);
+        (KpiTotal, KpiRecebido, KpiAberto, KpiVencido) = ($"R$ {Formato.Moeda(vTotal)}", $"R$ {Formato.Moeda(vRecebido)}", $"R$ {Formato.Moeda(vAberto)}", $"R$ {Formato.Moeda(vVencido)}");
+        Totais = $"{lista.Count} cobrança(s) · total {Formato.Moeda(vTotal)} · recebido {Formato.Moeda(vRecebido)} · "
+                 + $"em aberto {Formato.Moeda(vAberto)} · vencido {Formato.Moeda(vVencido)}";
     }
 
     [RelayCommand]
@@ -888,6 +909,9 @@ public partial class HonorariosViewModel : ModuloViewModel
     {
         if (Selecionada?.C is not { } c) { Erros.Add("Selecione a cobrança na lista."); return; }
         if (!pode(c)) { Erros.Add(nova == SituacaoCobranca.Cancelada ? "Só cobranças em aberto podem ser canceladas." : "A cobrança já está em aberto."); return; }
+        if (nova == SituacaoCobranca.Cancelada
+            && !await Contexto.ConfirmarAsync("Cancelar cobrança", $"Cancelar a cobrança de {c.PessoaNome} ({c.Competencia:MM/yyyy}, R$ {Formato.Moeda(c.Valor)})?", "Cancelar cobrança", "Voltar"))
+            return;
         var r = await app.Escritorio().AlterarSituacaoAsync(empresa, c, nova, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();

@@ -7,6 +7,7 @@
   <!-- Ficha da forma de pagamento (janela aberta pela tela Formas de pagamento) -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="6" Margin="0,0,16,8">
         <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" IsEnabled="{Binding EmEdicao}">
@@ -31,7 +32,6 @@
         <TextBlock Text="{Binding Exemplo}" FontSize="11.5" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
         <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Informe as parcelas, o 1º vencimento e os dias entre parcelas: os prazos são montados sozinhos (ou digite os prazos à mão, ex.: 0/30/45). Os prazos contam a partir da emissão da nota." />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

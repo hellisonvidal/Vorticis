@@ -82,9 +82,11 @@ jobs:
             if (-not (Test-Path "publish/pgsql/bin/$dll")) { throw "pgsql/bin sem $dll (runtime do Visual C++)" }
           }
           if (-not (Test-Path publish/pgsql/bin/initdb.exe)) { throw "pgsql/bin sem initdb.exe" }
-          # Portáteis das suítes: os executáveis de cada produto numa pasta, com um único pgsql
+          # Portáteis dos três produtos: Vorticis Suite (escritório), Vorticis Gerencial (empresa) e Vorticis Condomínio
           $produtos = @{
-            "VorticisSuite" = "VorticisSuite", "VorticisEscritorio", "VorticisContabil", "VorticisFiscal", "VorticisFolha", "VorticisGerencial", "VorticisCondominio"
+            "VorticisSuite" = "VorticisSuite", "VorticisEscritorio", "VorticisContabil", "VorticisFiscal", "VorticisFolha"
+            "VorticisGerencial" = "VorticisGerencial"
+            "VorticisCondominio" = "VorticisCondominio"
           }
           foreach ($produto in $produtos.Keys) {
             New-Item -ItemType Directory -Path "portatil/$produto" -Force | Out-Null
@@ -92,13 +94,13 @@ jobs:
             Copy-Item publish/pgsql "portatil/$produto/pgsql" -Recurse
             Copy-Item publish/vc_redist.x64.exe "portatil/$produto"
           }
-      - name: Gerar instalador (Inno Setup)
+      - name: Gerar instaladores (Inno Setup)
         shell: pwsh
         run: |
           $versao = (Select-Xml -Path Directory.Build.props -XPath "//Version").Node.InnerText
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit 1 } }
-          foreach ($iss in "instalador/Vorticis.iss") {
+          foreach ($iss in "instalador/Vorticis.iss", "instalador/VorticisGerencial.iss", "instalador/VorticisCondominio.iss") {
             & $iscc "/DVersao=$versao" $iss
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -106,19 +108,41 @@ jobs:
       - name: Teste de instalação (Windows limpo, sem configuração)
         shell: powershell
         run: |
-          $setup = (Get-ChildItem saida/Setup-Vorticis-*.exe).FullName
+          $setup = (Get-ChildItem saida/Setup-Vorticis-[0-9]*.exe).FullName
           ./instalador/teste-instalacao.ps1 -Setup $setup
       - uses: actions/upload-artifact@v4
         with:
           retention-days: 3   # apagados sozinhos em 3 dias (o armazenamento do GitHub é limitado)
           name: Setup-Vorticis
-          path: saida/Setup-Vorticis-*.exe
+          path: saida/Setup-Vorticis-[0-9]*.exe
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 3
+          name: Setup-Vorticis-Gerencial
+          path: saida/Setup-Vorticis-Gerencial-*.exe
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 3
+          name: Setup-Vorticis-Condominio
+          path: saida/Setup-Vorticis-Condominio-*.exe
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           retention-days: 3   # apagados sozinhos em 3 dias (o armazenamento do GitHub é limitado)
           name: VorticisSuiteEmpresarial-portatil
           path: portatil/VorticisSuite/
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 3
+          name: VorticisGerencial-portatil
+          path: portatil/VorticisGerencial/
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 3
+          name: VorticisCondominio-portatil
+          path: portatil/VorticisCondominio/
       - name: Versão nova? (ainda sem Release)
         id: versao
         shell: pwsh
@@ -133,7 +157,11 @@ jobs:
           $global:LASTEXITCODE = 0
           "versao=$versao" >> $env:GITHUB_OUTPUT
           "nova=$($nova.ToString().ToLower())" >> $env:GITHUB_OUTPUT
-          if ($nova) { Compress-Archive -Path portatil/VorticisSuite/* -DestinationPath "saida/VorticisSuiteEmpresarial-portatil-$versao.zip" }
+          if ($nova) {
+            Compress-Archive -Path portatil/VorticisSuite/* -DestinationPath "saida/VorticisSuiteEmpresarial-portatil-$versao.zip"
+            Compress-Archive -Path portatil/VorticisGerencial/* -DestinationPath "saida/VorticisGerencial-portatil-$versao.zip"
+            Compress-Archive -Path portatil/VorticisCondominio/* -DestinationPath "saida/VorticisCondominio-portatil-$versao.zip"
+          }
       - name: Publicar a Release da versão
         if: github.event_name == 'push' && steps.versao.outputs.nova == 'true'
         uses: softprops/action-gh-release@v2
@@ -145,3 +173,5 @@ jobs:
           files: |
             saida/Setup-Vorticis-*.exe
             saida/VorticisSuiteEmpresarial-portatil-*.zip
+            saida/VorticisGerencial-portatil-*.zip
+            saida/VorticisCondominio-portatil-*.zip

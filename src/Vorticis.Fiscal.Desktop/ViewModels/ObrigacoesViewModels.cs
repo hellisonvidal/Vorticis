@@ -229,6 +229,7 @@ public partial class GuiasViewModel(IContexto contexto) : RelatorioFiscalViewMod
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionada is not { } s) return;
+        if (!await Contexto.ConfirmarAsync("Excluir guia", $"Excluir a guia {s.Documento} ({s.Descricao}) de R$ {s.Valor}?", "Excluir", "Cancelar")) return;
         var r = await app.Fiscal().Guias.ExcluirAsync(empresa, s.Guia.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await ConsultarAsync();

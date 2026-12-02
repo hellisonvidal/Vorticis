@@ -17,7 +17,7 @@
       <c:BarraExportacaoView />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
       <c:MensagensView />
     </StackPanel>
     <c:ComparativoView DockPanel.Dock="Top" DataContext="{Binding Comparacao}" />

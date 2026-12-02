@@ -244,11 +244,15 @@ public sealed class BarraFiltro : StackPanel
             item.Click += (_, _) => Exportar(formato);
             menu.Items.Add(item);
         }
+        menu.Items.Add(new Separator());
+        var copiar = new MenuItem { Header = "Copiar selecionadas (Ctrl+C)" };
+        copiar.Click += async (_, _) => await CopiarSelecionadasAsync();
+        menu.Items.Add(copiar);
         exportar.Flyout = menu;
         _contador = new TextBlock { Name = "ContadorFiltro", VerticalAlignment = VerticalAlignment.Center, };
         _contador.TextoRecurso("TxSutil");
 
-        var linha = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        var linha = new WrapPanel { ItemSpacing = 6, LineSpacing = 4 };
         linha.Children.Add(_busca);
         linha.Children.Add(_botaoFiltros);
         linha.Children.Add(_botaoLimpar);
@@ -269,6 +273,15 @@ public sealed class BarraFiltro : StackPanel
     {
         Grade.PropertyChanged += (_, e) => { if (e.Property == ItemsControl.ItemsSourceProperty || e.Property == DataGrid.ItemsSourceProperty) AoTrocarFonte(); };
         Grade.Columns.CollectionChanged += (_, _) => _leitores = null;
+        Grade.SelectionChanged += (_, _) => AtualizarContador();
+        Grade.KeyDown += async (_, e) =>
+        {
+            if (e.Key == Key.C && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Source is not TextBox)
+            {
+                e.Handled = true;
+                await CopiarSelecionadasAsync();
+            }
+        };
         AoTrocarFonte();
     }
 
@@ -351,10 +364,76 @@ public sealed class BarraFiltro : StackPanel
             total = lista.Count;
             mostradas = _estado.Ativo ? lista.Count(_filtro) : total;
         }
-        _contador.Text = _estado.Ativo ? $"{mostradas} de {total} {(total == 1 ? "registro" : "registros")}" : $"{total} {(total == 1 ? "registro" : "registros")}";
+        var texto = _estado.Ativo ? $"{mostradas} de {total} {(total == 1 ? "registro" : "registros")}" : $"{total} {(total == 1 ? "registro" : "registros")}";
+        var selecionados = Grade.SelectedItems;
+        if (selecionados is { Count: > 1 })
+        {
+            texto += $" · {selecionados.Count} selecionados";
+            if (SomarColunaMonetaria(selecionados) is { } resumo)
+                texto += $" ({resumo.Titulo}: R$ {Vorticis.Domain.Comum.Formato.Moeda(resumo.Soma)})";
+        }
+        _contador.Text = texto;
         _botaoLimpar.IsVisible = _estado.Ativo;
         var n = _estado.ColunasAtivas;
         _botaoFiltros.Content = n > 0 ? $"Filtros ({n})" : "Filtros";
+    }
+
+    private static readonly string[] PalavrasMonetarias =
+        ["valor", "total", "líquido", "liquido", "saldo", "preço", "preco", "pago", "recebido", "honorário", "honorario"];
+
+    private (string Titulo, decimal Soma)? SomarColunaMonetaria(IList selecionados)
+    {
+        var col = Leitores().FirstOrDefault(l =>
+            l.Visivel() && !string.IsNullOrWhiteSpace(l.Titulo)
+            && PalavrasMonetarias.Any(p => l.Titulo.Contains(p, StringComparison.OrdinalIgnoreCase)));
+        if (col is null) return null;
+        decimal soma = 0m;
+        var validos = 0;
+        foreach (var item in selecionados)
+        {
+            if (item is null) continue;
+            var bruto = col.Valor(item);
+            decimal? v = bruto switch
+            {
+                decimal d => d,
+                double d => (decimal)d,
+                float f => (decimal)f,
+                _ => Vorticis.Domain.Comum.Formato.LerValor(col.Texto(item)),
+            };
+            if (v is { } n) { soma += n; validos++; }
+        }
+        return validos > 0 ? (col.Titulo.Trim(), soma) : null;
+    }
+
+    /// <summary>Monta o texto tabular (TSV, pronto para colar no Excel) das linhas selecionadas (ou de todas as visíveis se nada estiver marcado).</summary>
+    public string MontarTsvSelecionadas()
+    {
+        var colunas = Leitores().Where(l => l.Visivel() && !string.IsNullOrWhiteSpace(l.Titulo)).ToList();
+        var selecionadas = Grade.SelectedItems is { Count: > 0 } sel
+            ? sel.Cast<object>().Where(o => o is not null).ToList()
+            : ExportacaoLista.LinhasVisiveis(Grade).ToList();
+        if (colunas.Count == 0 || selecionadas.Count == 0) return "";
+        static string Limpar(string s) => s.Replace('\t', ' ').Replace("\r", " ").Replace("\n", " ").Trim();
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(string.Join('\t', colunas.Select(c => Limpar(c.Titulo))));
+        foreach (var l in selecionadas)
+            sb.AppendLine(string.Join('\t', colunas.Select(c => Limpar(c.Texto(l)))));
+        return sb.ToString().TrimEnd();
+    }
+
+    public async Task CopiarSelecionadasAsync()
+    {
+        try
+        {
+            var tsv = MontarTsvSelecionadas();
+            if (string.IsNullOrEmpty(tsv)) { _contador.Text = "Nada para copiar."; return; }
+            var clip = TopLevel.GetTopLevel(Grade)?.Clipboard;
+            if (clip is null) return;
+            await clip.SetTextAsync(tsv);
+            var n = Grade.SelectedItems is { Count: > 0 } sel ? sel.Count : ExportacaoLista.LinhasVisiveis(Grade).Count();
+            _contador.Text = $"Copiado ({n} {(n == 1 ? "linha" : "linhas")})";
+        }
+        catch (Exception ex) { _contador.Text = $"Não foi possível copiar: {ex.Message}"; }
     }
 
     // ---- painel de filtros por coluna ----

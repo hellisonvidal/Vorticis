@@ -14,8 +14,6 @@
     <ProjectReference Include="..\Vorticis.Fiscal.Desktop\Vorticis.Fiscal.Desktop.csproj" />
     <ProjectReference Include="..\Vorticis.Folha.Desktop\Vorticis.Folha.Desktop.csproj" />
     <ProjectReference Include="..\Vorticis.Escritorio.Desktop\Vorticis.Escritorio.Desktop.csproj" />
-    <ProjectReference Include="..\Vorticis.Erp.Desktop\Vorticis.Erp.Desktop.csproj" />
-    <ProjectReference Include="..\Vorticis.Condominio.Desktop\Vorticis.Condominio.Desktop.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Vorticis.Desktop.Comum" />

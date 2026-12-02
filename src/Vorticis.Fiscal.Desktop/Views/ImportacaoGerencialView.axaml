@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Vorticis.Desktop.Comum.Views" xmlns:vm="using:Vorticis.Fiscal.Desktop.ViewModels"
+             x:Class="Vorticis.Fiscal.Desktop.Views.ImportacaoGerencialView" x:DataType="vm:ImportacaoGerencialViewModel">
+  <!-- Integrações › Importar do Vorticis Gerencial -->
+  <DockPanel Margin="12">
+    <c:MensagensView DockPanel.Dock="Bottom" />
+    <ScrollViewer>
+      <StackPanel Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
+        <TextBlock Classes="titulo" Text="Importar do Vorticis Gerencial" />
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TxSutil}"
+                   Text="Importa o pacote .zip gerado pelo cliente em Vorticis Gerencial › Integrações › Exportar para a contabilidade. Participantes, produtos, notas fiscais e baixas já existentes na empresa ativa não são duplicados." />
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="14">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <TextBlock Text="Pacote (.zip)" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding Arquivo}" Watermark="Selecione o arquivo .zip gerado pelo Vorticis Gerencial" IsReadOnly="True" />
+              <Button Grid.Column="2" Content="Selecionar arquivo..." Click="SelecionarArquivo" IsEnabled="{Binding PodeManter}" />
+            </Grid>
+            <Border Background="{DynamicResource FundoSuave}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="4" Padding="10"
+                    IsVisible="{Binding Previa, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding Previa}" TextWrapping="Wrap" FontSize="12" />
+            </Border>
+            <CheckBox Content="Importar baixas financeiras (contas a pagar e a receber pagas no Gerencial)" IsChecked="{Binding ImportarBaixas}" />
+            <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding ImportarBaixas}">
+              <TextBlock Text="Conta contábil padrão para baixas sem conta informada (opcional)" VerticalAlignment="Center" FontSize="12" />
+              <TextBox Text="{Binding ContaPadraoBaixa}" Watermark="Ex.: 1.1.01.001" Width="150" />
+            </WrapPanel>
+            <CheckBox Content="Importar posição de estoque como inventário (bloco H), se incluída no pacote" IsChecked="{Binding ImportarEstoque}" />
+            <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding ImportarEstoque}">
+              <TextBlock Text="Conta contábil do estoque para o H010 (opcional — detecta automaticamente no plano)" VerticalAlignment="Center" FontSize="12" />
+              <TextBox Text="{Binding ContaEstoque}" Watermark="Ex.: 1.1.04.01" Width="150" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+              <Button Content="Importar pacote" Classes="accent" Command="{Binding ImportarCommand}" IsEnabled="{Binding PodeImportar}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding Resultado}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Resultado, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <StackPanel Spacing="4" IsVisible="{Binding Avisos.Count}">
+          <TextBlock Text="Avisos da importação:" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding Avisos}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TxSutil}" Margin="0,1" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

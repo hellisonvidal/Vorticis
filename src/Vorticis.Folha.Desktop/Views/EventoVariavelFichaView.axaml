@@ -8,6 +8,7 @@
   <!-- Ficha do lançamento de evento variável (janela aberta pela tela Eventos variáveis) -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding LancarCommand}" SalvarTexto="Lançar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <TextBlock Text="{Binding Situacao}" Foreground="{DynamicResource TxSutil}" />
@@ -27,7 +28,6 @@
           <StackPanel Margin="0,0,10,6" Spacing="2"><TextBlock Text="Observação" FontSize="11" />
             <TextBox Text="{Binding Observacao}" Width="220" /></StackPanel>
         </WrapPanel>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

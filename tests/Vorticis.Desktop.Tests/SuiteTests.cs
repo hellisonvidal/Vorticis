@@ -28,14 +28,14 @@ public class SuiteTests(BancoDeTeste db, SessaoHeadless headless) : IClassFixtur
         var modulos = ModulosDaSuite.Criar(Path.GetTempPath());   // pasta sem executáveis: entram todos
         var suite = new SuiteViewModel(modulos);
         // em ordem alfabética em todos os layouts; o Escritório (que administra a suíte) faz o login
-        Assert.Equal(["Condomínio", "Contábil", "Escritório", "Fiscal", "Folha", "Gerencial"], suite.Modulos.Select(m => m.Nome));
-        Assert.Equal(["Condomínio", "Contábil", "Escritório", "Fiscal", "Folha", "Gerencial"], suite.Arvore.Select(n => n.Titulo));
+        Assert.Equal(["Contábil", "Escritório", "Fiscal", "Folha"], suite.Modulos.Select(m => m.Nome));
+        Assert.Equal(["Contábil", "Escritório", "Fiscal", "Folha"], suite.Arvore.Select(n => n.Titulo));
         Assert.Equal(VisualSuite.Classico, suite.Visual);             // o visual 1 (Clássico renovado, igual aos módulos separados) é o padrão
         Assert.Equal(LayoutSuite.Abas, suite.Layout);
         Assert.True(suite.EhAbas);
         Assert.Equal("Escritório", suite.Principal.Modulo.NomeCurto);
         Assert.Same(suite.Principal, suite.Ativo.Vm);                 // começa pelo Escritório
-        Assert.Equal(["CD", "C", "E", "F", "FP", "G"], suite.Modulos.Select(m => m.Sigla));
+        Assert.Equal(["C", "E", "F", "FP"], suite.Modulos.Select(m => m.Sigla));
         Assert.All(modulos, m => Assert.False(m.PerguntarAtivacaoAoEntrar));
 
         suite.Layout = LayoutSuite.Painel;                            // a escolha fica gravada para a próxima abertura
@@ -46,7 +46,7 @@ public class SuiteTests(BancoDeTeste db, SessaoHeadless headless) : IClassFixtur
         Assert.Equal(5, SuiteViewModel.Opcoes.Count);                // cinco molduras (a árvore saiu junto com o visual Área em painéis)
         Assert.DoesNotContain(LayoutSuite.Arvore, SuiteViewModel.Opcoes.Select(o => o.Valor));
 
-        Assert.Equal(6, suite.Arvore.Count);
+        Assert.Equal(4, suite.Arvore.Count);
         suite.Busca = "ferias";                                       // sem acento e sem maiúscula
         Assert.Contains(suite.Resultados, n => n.Modulo.Nome == "Folha" && n.Titulo.Contains("Férias"));
         suite.Busca = "balancete";
@@ -500,7 +500,7 @@ public class SuiteTests(BancoDeTeste db, SessaoHeadless headless) : IClassFixtur
 
             // submenu dentro do menu suspenso da faixa (quando existe): abre ao clicar e o item de dentro executa
             Button? comSub = null;
-            foreach (var mod in suite.Modulos)
+            foreach (var mod in suite.Modulos.OrderBy(m => ReferenceEquals(m, contabil) ? 1 : 0))
             {
                 suite.Trocar(mod);
                 for (var i = 0; i < 3; i++) { await Task.Delay(20, ct); Dispatcher.UIThread.RunJobs(); }

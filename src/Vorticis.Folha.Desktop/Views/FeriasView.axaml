@@ -36,7 +36,7 @@
           <CalendarDatePicker Grid.Row="4" Grid.Column="1" SelectedDate="{Binding Pagamento}" Width="160" HorizontalAlignment="Left" />
         </Grid>
         <Button Content="Calcular férias" Command="{Binding CalcularCommand}" Classes="accent" IsEnabled="{Binding PodeCalcular}" HorizontalAlignment="Left" />
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Dias de gozo + abono ≤ dias de direito (30, reduzidos pelas faltas injustificadas: 24, 18 ou 12). Valor = remuneração (salário + adicionais + média simples das variáveis dos últimos 12 meses) ÷ 30 x dias + 1/3 constitucional. O abono e seu 1/3 não têm INSS, IRRF nem FGTS. O pagamento deve ocorrer até o início do gozo." />
         <c:MensagensView />
       </StackPanel>

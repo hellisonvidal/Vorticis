@@ -290,6 +290,7 @@ public partial class ApuracaoRealViewModel(IContexto contexto) : ApuracaoTrimest
     {
         var linha = LalurSelecionada;
         if (linha is null) { Erros.Add("Selecione a linha do LALUR/LACS."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir lançamento do LALUR/LACS", $"Excluir o lançamento \"{linha.Descricao}\" ({linha.Valor:C2})?")) return;
         var r = await app.Fiscal().Lucro.ExcluirLalurAsync(empresa, linha.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await RecarregarLalurAsync(app, empresa, usuario);

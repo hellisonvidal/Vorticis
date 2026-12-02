@@ -9,7 +9,7 @@
     <TextBlock Text="Somente o administrador altera estas configurações." Classes="erro" IsVisible="{Binding !PodeAlterar}" />
     <StackPanel Spacing="8" IsVisible="{Binding PodeAlterar}">
       <TextBlock Text="Senha de administrador" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
-      <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="Gray"
+      <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TxSutil}"
                  Text="Pedida para restaurar backups e limpar o banco de dados. A senha inicial é VORTICIS — troque-a." />
       <TextBlock Classes="erro" IsVisible="{Binding SenhaPadraoEmUso}"
                  Text="A senha de administrador ainda é a padrão (VORTICIS). Recomenda-se trocá-la." />

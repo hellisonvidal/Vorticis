@@ -203,6 +203,8 @@ public static class IconesMenu
         ["erp.monitor.cobrancas"] = "BellRingOutline",
         ["erp.painel"] = "ViewDashboard",
         ["erp.comissoes"] = "AccountStarOutline",
+        ["erp.exportarcontabilidade"] = "DatabaseExportOutline",
+        ["fiscal.importargerencial"] = "DatabaseImportOutline",
         ["condominio.unidades"] = "HomeGroup",
         ["condominio.reservas"] = "CalendarStarOutline",
         ["condominio.taxas"] = "PercentCircleOutline",

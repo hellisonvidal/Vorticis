@@ -5,6 +5,7 @@ public static class Telas
 {
     public const string ImportacaoXml = "importacaoxml";
     public const string ImportarSped = "importarspedefd";
+    public const string ImportarGerencial = "fiscal.importargerencial";
     public const string ImportacaoNfse = "importacaonfse";
     public const string ImportacaoCte = "importacaocte";
     public const string ConsultaCte = "consultacte";

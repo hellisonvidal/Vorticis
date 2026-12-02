@@ -18,7 +18,7 @@
         <Button Content="Calcular" Command="{Binding GerarCommand}" Classes="accent" Margin="0,0,10,0" />
         <c:BarraExportacaoView />
       </WrapPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Entradas autorizadas de outra UF com CFOP 2551, 2552 (ativo) e 2556, 2557 (uso e consumo). Informe a alíquota interna do ICMS da sua UF (com o fundo de pobreza, se houver) e desmarque a base dupla se o seu estado usa base única." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" Margin="0,6,0,0" />

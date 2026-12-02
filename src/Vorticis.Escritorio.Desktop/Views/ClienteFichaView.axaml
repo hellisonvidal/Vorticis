@@ -5,6 +5,7 @@
   <!-- Ficha do cliente (janela aberta por cima da lista): Dados cadastrais e Contrato (honorário e módulos contratados) -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <TabControl Name="AbasCliente" Margin="12,8,12,0">
       <TabItem Header="Dados cadastrais">
         <ScrollViewer>
@@ -62,8 +63,7 @@
               <TextBox Grid.Row="15" Grid.Column="1" Text="{Binding Observacao}" />
               <CheckBox Grid.Row="16" Grid.Column="1" Content="Ativo" IsChecked="{Binding Ativo}" />
             </Grid>
-            <TextBlock Text="{Binding OrigemDados}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
-            <c:MensagensView />
+            <TextBlock Text="{Binding OrigemDados}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -80,7 +80,7 @@
             <ComboBox ItemsSource="{x:Static vm:ClientesEscritorioViewModel.PeriodicidadesHonorario}" SelectedItem="{Binding PeriodicidadeHonorario}" Width="130" />
           </WrapPanel>
           <TextBlock Text="{Binding SituacaoHonorario}" FontSize="12" TextWrapping="Wrap" />
-          <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+          <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                      Text="Mensal: cobrado todo mês. Anual: uma vez por ano, no mês em que começou. Especial: sem cobrança automática; lance as parcelas em Financeiro › Honorários. As cobranças, baixas e cobranças avulsas ficam em Financeiro › Honorários. Deixe o valor em branco para tirar o honorário do contrato." />
           <TextBlock Classes="secao" Text="Módulos contratados" FontWeight="SemiBold" Margin="0,8,0,0" />
           <TextBlock TextWrapping="Wrap" Text="{Binding SituacaoModulos}" />
@@ -93,7 +93,7 @@
           </StackPanel>
           <TextBlock Classes="secao" Text="Logo da empresa" FontWeight="SemiBold" Margin="0,8,0,0" />
           <StackPanel IsEnabled="{Binding EmEdicao}"><c:LogoEmpresaView DataContext="{Binding Logo}" /></StackPanel>
-          <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+          <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                      Text="Para cadastrar nos módulos, preencha na aba Dados cadastrais o CNPJ, o regime, a natureza jurídica, o CNAE, o município IBGE, a UF e o início das atividades (o botão Buscar na Receita traz quase tudo). Com Contabilidade marcada, o plano de contas modelo é importado. Desmarcar um módulo aqui não apaga nada no módulo." />
         </StackPanel>
         </ScrollViewer>

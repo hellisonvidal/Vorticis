@@ -26,7 +26,7 @@
       </WrapPanel>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" Spacing="2">
-      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
       <c:MensagensView />
     </StackPanel>
     <Grid RowDefinitions="3*,Auto,2*">

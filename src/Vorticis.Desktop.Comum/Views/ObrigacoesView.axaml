@@ -23,7 +23,7 @@
           <CheckBox IsChecked="{Binding VerFiscal}" Content="Fiscal" />
           <CheckBox IsChecked="{Binding VerFolha}" Content="Folha" />
           <CheckBox IsChecked="{Binding OcultarCumpridas}" Content="Ocultar cumpridas" />
-          <TextBlock Text="{Binding NomeModulo, StringFormat='Módulo atual: {0}'}" Classes="rotulo" Foreground="Gray" />
+          <TextBlock Text="{Binding NomeModulo, StringFormat='Módulo atual: {0}'}" Classes="rotulo" Foreground="{DynamicResource TxSutil}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8">
           <v:BarraExportacaoView />
@@ -56,9 +56,9 @@
         <TextBlock Text="Obrigação selecionada" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
         <StackPanel IsVisible="{Binding Selecionada, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="4" DataContext="{Binding}">
           <TextBlock Text="{Binding Selecionada.Nome}" TextWrapping="Wrap" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding Selecionada.Orgao}" FontSize="11" Foreground="Gray" />
+          <TextBlock Text="{Binding Selecionada.Orgao}" FontSize="11" Foreground="{DynamicResource TxSutil}" />
           <TextBlock Text="{Binding Selecionada.Regra, StringFormat='Regra: {0}'}" FontSize="11" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding Selecionada.Observacao}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Selecionada.Observacao}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
           <TextBlock Text="Seu perfil permite apenas consultar." Classes="erro" IsVisible="{Binding !PodeManter}" />
           <StackPanel Spacing="4" IsVisible="{Binding PodeManter}">
             <Grid ColumnDefinitions="110,*">

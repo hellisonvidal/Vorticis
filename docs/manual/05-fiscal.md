@@ -209,6 +209,17 @@ Quando a nota tem duplicatas e a empresa informou a **conta de fornecedores** (e
 
 **Erro comum:** nota sem regra aplicável ou período contábil fechado ficam sem contabilizar, com a mensagem na coluna *Situação*.
 
+## Importar do Vorticis Gerencial
+
+**Para que serve:** receber, em um clique, o movimento gerado pelo cliente no **Vorticis Gerencial** (instalado na empresa cliente): participantes, produtos, notas fiscais de entrada e saída, duplicatas, baixas financeiras e posição de estoque (inventário / bloco H).
+**Onde fica:** *Integrações › Importar do Vorticis Gerencial*.
+
+1. Selecione no topo a empresa correspondente ao CNPJ do pacote recebido.
+2. Clique em **Selecionar arquivo...** e escolha o `.zip` gerado pelo cliente em *Vorticis Gerencial › Integrações › Exportar para a contabilidade*.
+3. Confira a **prévia** exibida na tela (empresa, CNPJ, período e quantidade de registros).
+4. Escolha se deseja **Importar baixas financeiras** (informe opcionalmente uma conta contábil padrão caso alguma baixa venha sem conta bancária/caixa) e **Importar posição de estoque como inventário (bloco H)** (a conta contábil do estoque para o H010 é detectada automaticamente no plano de contas, ou pode ser informada manualmente).
+5. Clique em **Importar pacote**. A importação não duplica participantes, produtos, notas nem baixas já existentes — você pode reimportar um período com segurança sempre que o cliente enviar novas movimentações.
+
 ## Fechamento do período fiscal
 
 **Para que serve:** travar o mês depois de escriturar as notas e apurar os impostos, para que nada mude depois de entregue a apuração (empresas do **regime normal**: Lucro Presumido ou Real).

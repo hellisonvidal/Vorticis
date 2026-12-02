@@ -90,6 +90,7 @@ public partial class EventosVariaveisViewModel(IContexto contexto) : ModuloComFi
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionado is null) { Erros.Add("Selecione um evento."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir evento variável", $"Excluir o evento {Selecionado.Rubrica} de {Selecionado.Funcionario}?", "Excluir", "Cancelar")) return;
         var r = await app.Folha().Folha.ExcluirEventoAsync(empresa, FolhaExtensoes.InicioMes(Competencia), Selecionado.E.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();
@@ -129,6 +130,10 @@ public abstract partial class CalculosBaseViewModel(IContexto contexto) : Modulo
 
     [ObservableProperty] private CalculoLinha? _calculoSelecionado;
     [ObservableProperty] private string _totais = "";
+    [ObservableProperty] private string _kpiProventos = "R$ 0,00";
+    [ObservableProperty] private string _kpiDescontos = "R$ 0,00";
+    [ObservableProperty] private string _kpiLiquido = "R$ 0,00";
+    [ObservableProperty] private string _kpiFgts = "R$ 0,00";
 
     protected abstract DateOnly CompetenciaConsulta { get; }
     protected abstract TipoFolha? TipoConsulta { get; }
@@ -158,8 +163,13 @@ public abstract partial class CalculosBaseViewModel(IContexto contexto) : Modulo
         foreach (var f in lista.GroupBy(c => c.FuncionarioId).Select(g => g.First()).OrderBy(c => c.FuncionarioNome))
             FuncionariosHolerite.Add(new OpcaoFuncionarioHolerite(f.FuncionarioId, $"{f.Matricula} – {f.FuncionarioNome}"));
         FuncionarioHolerite = FuncionariosHolerite.FirstOrDefault(o => o.Id == escolhido) ?? FuncionariosHolerite[0];
+        var vProv = lista.Sum(c => c.TotalProventos);
+        var vDesc = lista.Sum(c => c.TotalDescontos);
+        var vLiq = lista.Sum(c => c.Liquido);
+        var vFgts = lista.Sum(c => c.Fgts);
+        (KpiProventos, KpiDescontos, KpiLiquido, KpiFgts) = ($"R$ {Formato.Moeda(vProv)}", $"R$ {Formato.Moeda(vDesc)}", $"R$ {Formato.Moeda(vLiq)}", $"R$ {Formato.Moeda(vFgts)}");
         Totais = lista.Count == 0 ? "Nenhum cálculo na competência."
-            : $"{lista.Count} cálculo(s) · proventos {Formato.Moeda(lista.Sum(c => c.TotalProventos))} · descontos {Formato.Moeda(lista.Sum(c => c.TotalDescontos))} · líquido {Formato.Moeda(lista.Sum(c => c.Liquido))} · FGTS {Formato.Moeda(lista.Sum(c => c.Fgts))}";
+            : $"{lista.Count} cálculo(s) · proventos {Formato.Moeda(vProv)} · descontos {Formato.Moeda(vDesc)} · líquido {Formato.Moeda(vLiq)} · FGTS {Formato.Moeda(vFgts)}";
     }
 
     [RelayCommand]
@@ -212,7 +222,7 @@ public partial class FolhaMensalViewModel(IContexto contexto) : CalculosBaseView
     public int AnoCompetencia => (Competencia ?? DateTime.Today).Year;
 
     partial void OnFechadaChanged(bool value) => AtualizarPermissoes();
-    partial void OnCompetenciaChanged(DateTime? value) => _ = CarregarAsync();
+    partial void OnCompetenciaChanged(DateTime? value) => Disparar(CarregarAsync);
 
     public void AtualizarPermissoes()
     {
@@ -348,6 +358,7 @@ public partial class FeriasViewModel(IContexto contexto) : ModuloViewModel(conte
     private Task CancelarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (RegistroSelecionado is null) { Erros.Add("Selecione as férias."); return; }
+        if (!await Contexto.ConfirmarAsync("Cancelar férias", $"Cancelar as férias de {RegistroSelecionado.Funcionario} (gozo {RegistroSelecionado.Gozo})?", "Cancelar férias", "Voltar")) return;
         var r = await app.Folha().Folha.CancelarFeriasAsync(empresa, RegistroSelecionado.F.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();
@@ -480,6 +491,7 @@ public partial class RescisoesViewModel(IContexto contexto) : ModuloViewModel(co
     private Task CancelarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionada is null) { Erros.Add("Selecione a rescisão."); return; }
+        if (!await Contexto.ConfirmarAsync("Cancelar rescisão", $"Cancelar a rescisão de {Selecionada.Funcionario} (desligamento {Selecionada.Desligamento})? O funcionário voltará à situação Ativo.", "Cancelar rescisão", "Voltar")) return;
         var r = await app.Folha().Folha.CancelarRescisaoAsync(empresa, Selecionada.R.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();

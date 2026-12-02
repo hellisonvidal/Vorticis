@@ -17,7 +17,7 @@
         <Button Content="Comprovantes (PDF)" Command="{Binding ComprovantesCommand}" Margin="0,0,10,0" />
         <c:BarraExportacaoView />
       </WrapPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Comprovante de rendimentos pagos e de imposto sobre a renda retido na fonte (IN RFB 2.060/2021), a entregar ao funcionário até o último dia útil de fevereiro. Entram os valores pagos no ano (regime de caixa), pela incidência de IRRF de cada rubrica." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />

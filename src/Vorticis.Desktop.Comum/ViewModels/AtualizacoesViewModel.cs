@@ -79,6 +79,7 @@ public partial class AtualizacoesViewModel(IContexto contexto) : ModuloViewModel
         {
             Situacao = "Baixando a versão nova...";
             var arquivo = await Atualizacoes.BaixarAsync(url, new Progress<double>(p => Progresso = p));
+            Progresso = 100;
             if (!Atualizacoes.Executar(arquivo))
             {
                 Situacao = $"Instalador baixado em {arquivo}. Feche o Vorticis e execute-o para atualizar.";

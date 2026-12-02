@@ -7,7 +7,7 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="12" Spacing="10" MaxWidth="820" HorizontalAlignment="Left">
       <TextBlock Classes="titulo" Text="{Binding Titulo}" />
-      <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="Gray" Text="{Binding Descricao}" />
+      <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TxSutil}" Text="{Binding Descricao}" />
       <TextBlock Classes="erro" IsVisible="{Binding !PodeGravar}"
                  Text="Seu perfil nesta empresa não permite alterar os parâmetros; você pode apenas consultá-los." />
       <ItemsControl ItemsSource="{Binding Grupos}">
@@ -16,7 +16,7 @@
             <Border BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,8">
               <StackPanel Spacing="6">
                 <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" />
-                <TextBlock Text="{Binding Ajuda}" TextWrapping="Wrap" FontSize="11" Foreground="Gray" />
+                <TextBlock Text="{Binding Ajuda}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TxSutil}" />
                 <ItemsControl ItemsSource="{Binding Campos}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:CampoParametro">
@@ -35,7 +35,7 @@
                             </ComboBox.ItemTemplate>
                           </ComboBox>
                         </StackPanel>
-                        <TextBlock Text="{Binding Ajuda}" TextWrapping="Wrap" FontSize="11" Foreground="Gray" IsVisible="{Binding TemAjuda}" />
+                        <TextBlock Text="{Binding Ajuda}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TxSutil}" IsVisible="{Binding TemAjuda}" />
                       </StackPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

@@ -170,6 +170,7 @@ public partial class EventosContabeisViewModel(IContexto contexto) : ModuloComFi
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionado is null) { Erros.Add("Selecione um evento."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir evento contábil", $"Excluir o evento \"{Selecionado.E.Descricao}\"? As rubricas dele voltarão a formar eventos próprios.")) return;
         var r = await app.Folha().Contabilizacao.ExcluirEventoContabilAsync(empresa, Selecionado.E.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         LimparFormulario();

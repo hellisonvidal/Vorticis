@@ -33,6 +33,32 @@
         <Button Classes="mini" Content="Cancelar duplicata" Command="{Binding CancelarDuplicataCommand}" IsEnabled="{Binding PodeManter}" VerticalAlignment="Bottom" Margin="0,0,8,4" />
         <Button Classes="mini" Content="Excluir" Command="{Binding ExcluirCommand}" IsEnabled="{Binding PodeManter}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
       </WrapPanel>
+      <UniformGrid Columns="4" Margin="0,2,0,2">
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="A pagar (em aberto)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiPagar}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="A receber (em aberto)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiReceber}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Vencidas" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiVencidas}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Total listado (válidas)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiTotal}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
       <TextBlock Text="{Binding Resumo}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
       <c:MensagensView />
 

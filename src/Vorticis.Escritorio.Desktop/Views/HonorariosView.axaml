@@ -42,6 +42,32 @@
       <Button Content="Reajustar" Command="{Binding ReajustarCommand}"
               ToolTip.Tip="Aplica o percentual ao honorário do cliente (aba Contrato), aos contratos ativos e às cobranças de honorário em aberto a partir da data." />
     </WrapPanel>
+    <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,8">
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Total válido" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiTotal}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Recebido" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiRecebido}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxVerdeEscuro}" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Em aberto" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiAberto}" FontSize="15" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+        <StackPanel Spacing="1">
+          <TextBlock Text="Vencido" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+          <TextBlock Text="{Binding KpiVencido}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
     <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,6,0,0">
       <TextBlock Text="{Binding Totais}" FontSize="12" />
       <c:MensagensView />

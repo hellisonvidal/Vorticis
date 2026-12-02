@@ -19,7 +19,7 @@
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Valores na posição da última depreciação lançada de cada bem (Imobilizado › Cálculo e lançamento da depreciação); a depreciação anterior à implantação entra no acumulado." />
       <c:MensagensView />
     </StackPanel>

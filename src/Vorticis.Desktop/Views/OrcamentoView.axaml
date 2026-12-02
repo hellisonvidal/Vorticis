@@ -30,7 +30,7 @@
       </WrapPanel>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Digite a conta de resultado (receita, custo ou despesa), o centro de custo (opcional) e o valor de cada mês. A planilha pode ter as colunas Conta, Centro de custo e Jan a Dez. Copiar e importar só preenchem a grade: confira e clique em Salvar orçamento." />
       <c:MensagensView />
     </StackPanel>

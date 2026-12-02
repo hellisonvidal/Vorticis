@@ -7,15 +7,15 @@
   <!-- Apuração › PIS e COFINS -->
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
-      <StackPanel Orientation="Horizontal" Spacing="10">
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
         <TextBlock Classes="titulo" Text="PIS e COFINS" VerticalAlignment="Center" />
         <TextBlock Text="Competência" VerticalAlignment="Center" />
         <CalendarDatePicker SelectedDate="{Binding CompetenciaData}" Width="140" />
         <ComboBox ItemsSource="{x:Static vm:ApuracaoPisCofinsViewModel.Regimes}" SelectedIndex="{Binding Regime}" Width="230" />
         <CheckBox Content="Excluir o ICMS da base (Tema 69/STF)" IsChecked="{Binding ExcluirIcms}" />
         <Button Content="Sugerir pelas notas" Command="{Binding SugerirCommand}" Classes="accent" />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="10">
+      </WrapPanel>
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
         <TextBlock Text="Receita da base" VerticalAlignment="Center" />
         <TextBox c:Mascara.Tipo="Valor" Text="{Binding ReceitaTexto}" Width="120" />
         <TextBlock Text="Base dos créditos" VerticalAlignment="Center" />
@@ -28,11 +28,11 @@
         <Button Content="Salvar apuração" Command="{Binding SalvarCommand}" IsEnabled="{Binding PodeApurar}" />
         <Button Content="Contabilizar provisão" Command="{Binding ContabilizarCommand}" IsEnabled="{Binding PodeContabilizar}" />
         <Button Content="Desfazer provisão" Command="{Binding DesfazerCommand}" IsEnabled="{Binding PodeDesfazer}" />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="10">
+      </WrapPanel>
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
         <c:BarraExportacaoView />
-        <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="Gray" VerticalAlignment="Center" />
-      </StackPanel>
+        <TextBlock Text="{Binding Situacao}" FontSize="11" Foreground="{DynamicResource TxSutil}" VerticalAlignment="Center" />
+      </WrapPanel>
       <c:MensagensView />
       <TextBlock Text="{Binding AvisosTexto}" Classes="erro" IsVisible="{Binding AvisosTexto, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>

@@ -9,6 +9,7 @@
   <!-- Ficha do histórico padrão (janela aberta pela tela Históricos padrão) -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
       <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto" RowSpacing="6">
@@ -19,7 +20,7 @@
                  Watermark="ex.: Pagamento da NF {DOCUMENTO} de {PARTICIPANTE}" MinHeight="70" AcceptsReturn="False" />
       </Grid>
       <TextBlock Text="Variáveis de preenchimento automático" FontWeight="SemiBold" Foreground="{DynamicResource TxTitulo}" Margin="0,6,0,0" />
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="No lançamento, ao escolher o histórico, cada variável é trocada pelos dados da linha. As que não puderem ser resolvidas ficam {entre chaves} para você completar. Clique para inserir no texto (em edição)." />
       <ItemsControl ItemsSource="{Binding Variaveis}">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -31,7 +32,6 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

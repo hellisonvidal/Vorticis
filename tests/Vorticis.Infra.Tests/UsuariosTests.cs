@@ -240,14 +240,15 @@ public class UsuariosTests(BancoDeTeste db) : IClassFixture<BancoDeTeste>
         var ana = new SessaoUsuario(id, "ana", "Ana", false, false);
 
         // O perfil informado no cadastro (Consulta) vale em todas as empresas
-        Assert.Equal(["Consulta", "Consulta"], (await svc.EmpresasPermitidasAsync(ana, ct)).Select(e => e.Perfil));
+        bool DoTeste(Application.Seguranca.EmpresaPermitida e) => e.Id == empresaA || e.Id == empresaB;
+        Assert.Equal(["Consulta", "Consulta"], (await svc.EmpresasPermitidasAsync(ana, ct)).Where(DoTeste).Select(e => e.Perfil));
         Assert.Equal("Consulta", (await svc.ListarAsync(Admin, ct)).Single(u => u.Id == id).Perfil);
 
         // Exceções por empresa: outro perfil em A, sem acesso em B
         var assistente = (await db.App.Perfis.ListarAsync(Admin, ct)).Single(p => p.Nome == "Assistente");
         await svc.DefinirAcessoAsync(Admin, id, empresaA, assistente.Id, ct);
         await svc.DefinirAcessoAsync(Admin, id, empresaB, null, ct);
-        var permitidas = await svc.EmpresasPermitidasAsync(ana, ct);
+        var permitidas = (await svc.EmpresasPermitidasAsync(ana, ct)).Where(DoTeste).ToList();
         Assert.Equal(empresaA, Assert.Single(permitidas).Id);
         Assert.Equal("Assistente", permitidas[0].Perfil);
         var efetivas = await db.App.Autorizador.ObterAsync(id, empresaA, ct);
@@ -256,7 +257,7 @@ public class UsuariosTests(BancoDeTeste db) : IClassFixture<BancoDeTeste>
         Assert.False((await db.App.Autorizador.ObterAsync(id, empresaB, ct)).TemAcesso);
 
         await svc.DefinirAcessoAsync(Admin, id, empresaA, null, ct);   // revoga
-        Assert.Empty(await svc.EmpresasPermitidasAsync(ana, ct));
+        Assert.DoesNotContain(await svc.EmpresasPermitidasAsync(ana, ct), DoTeste);
         Assert.Contains((await svc.EmpresasPermitidasAsync(Admin, ct)).Select(e => e.Id), e => e == empresaB);
     }
 }

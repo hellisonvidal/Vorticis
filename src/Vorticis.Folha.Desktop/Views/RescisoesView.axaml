@@ -30,7 +30,7 @@
           </StackPanel>
         </Grid>
         <Button Content="Calcular rescisão" Command="{Binding CalcularCommand}" Classes="accent" IsEnabled="{Binding PodeCalcular}" HorizontalAlignment="Left" />
-        <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+        <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                    Text="Aviso prévio proporcional (Lei 12.506): 30 dias + 3 por ano completo, até 90; no acordo do art. 484-A é pago pela metade. Saldo de salário, férias vencidas e proporcionais (+1/3), 13º proporcional e multa do FGTS (40%; 20% no acordo; 0 nos demais motivos) sobre o saldo informado. Aviso e férias indenizadas não têm INSS nem IRRF. Justa causa: só saldo de salário e férias vencidas. O funcionário passa a Desligado ao calcular." />
         <c:MensagensView />
       </StackPanel>

@@ -8,7 +8,7 @@
       <TextBox Text="{Binding Cliente}" Watermark="Filtrar por cliente" Width="220" />
       <CheckBox Content="Só vencidas" IsChecked="{Binding SomenteVencidas}" />
       <Button Content="Atualizar" Command="{Binding AtualizarCommand}" Classes="accent" />
-      <TextBlock Text="{Binding AtualizadoEm}" VerticalAlignment="Center" Foreground="Gray" FontSize="11" />
+      <TextBlock Text="{Binding AtualizadoEm}" VerticalAlignment="Center" Foreground="{DynamicResource TxSutil}" FontSize="11" />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />
     <Grid ColumnDefinitions="320,12,*" RowDefinitions="Auto,12,*">

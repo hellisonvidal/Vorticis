@@ -7,6 +7,7 @@
   <!-- Ficha do cargo, aberta em janela pela tela Cargos -->
   <DockPanel>
     <c:RodapeFichaView DockPanel.Dock="Bottom" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Margin="0,0,16,8" Spacing="6">
         <TextBlock Text="Seu perfil permite apenas consultar." Classes="erro" IsVisible="{Binding !PodeEditar}" />
@@ -20,7 +21,6 @@
           <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Cbo}" IsEnabled="{Binding EmEdicao}" MaxLength="7" Watermark="6 dígitos (ex.: 252105)" />
           <CheckBox Grid.Row="3" Grid.Column="1" Content="Ativo" IsChecked="{Binding Ativo}" IsEnabled="{Binding EmEdicao}" />
         </Grid>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

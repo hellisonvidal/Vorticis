@@ -27,7 +27,7 @@
       </WrapPanel>
       <c:MensagensView />
       <TextBlock Text="{Binding AvisosTexto}" Classes="erro" TextWrapping="Wrap" IsVisible="{Binding AvisosTexto, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <TextBlock Text="{Binding Explicacao}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" IsVisible="{Binding Explicacao, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding Explicacao}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" IsVisible="{Binding Explicacao, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>
     <ScrollViewer>
       <ItemsControl ItemsSource="{Binding Exibidas}" />

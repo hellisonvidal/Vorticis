@@ -98,6 +98,7 @@ importacaoxml=05-fiscal.md#importacao-de-xml-nf-e-nfc-e-nfs-e
 importacaonfse=05-fiscal.md#importar-nfs-e
 importacaocte=05-fiscal.md#importar-ct-e
 importarspedefd=05-fiscal.md#importar-sped-efd-icms-ipi-e-efd-contribuicoes
+fiscal.importargerencial=05-fiscal.md#importar-do-vorticis-gerencial
 consultacte=05-fiscal.md#consulta-de-ct-e
 documentosfiscais=05-fiscal.md#consulta-de-documentos
 regrascontabilizacao=05-fiscal.md#regras-de-contabilizacao
@@ -203,6 +204,7 @@ erp.monitor.notas=10-gerencial.md#monitor-de-notas-fiscais
 erp.monitor.cobrancas=10-gerencial.md#monitor-de-cobrancas
 contaspagar=10-gerencial.md#financeiro
 contasreceber=10-gerencial.md#financeiro
+erp.exportarcontabilidade=10-gerencial.md#exportar-para-a-contabilidade
 
 ; ---- Condomínio
 condominio.unidades=11-condominio.md#unidades-e-condominos

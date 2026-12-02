@@ -7,6 +7,7 @@
   <!-- Ficha da despesa, aberta em janela pela tela Despesas -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <Border Margin="0,0,16,8">
         <StackPanel Spacing="6" IsEnabled="{Binding PodeEditar}">
@@ -19,7 +20,6 @@
           <ComboBox ItemsSource="{Binding Pessoas}" SelectedItem="{Binding Fornecedor}" HorizontalAlignment="Stretch" PlaceholderText="Fornecedor" />
           <TextBox c:Mascara.Tipo="Valor" Text="{Binding Valor}" Watermark="Valor" />
           <CalendarDatePicker SelectedDate="{Binding PagoEm}" Watermark="Pago em (vazio = em aberto)" />
-          <c:MensagensView />
         </StackPanel>
       </Border>
     </ScrollViewer>

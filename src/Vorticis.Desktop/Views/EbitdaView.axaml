@@ -20,7 +20,7 @@
     </StackPanel>
     <c:ComparativoView DockPanel.Dock="Top" DataContext="{Binding Comparacao}" />
     <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" Spacing="2">
-      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Resumo}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
       <c:MensagensView />
     </StackPanel>
     <c:GradeTabelaView Tabela="{Binding TabelaExibida}" />

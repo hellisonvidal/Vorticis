@@ -16,7 +16,7 @@
         <Button Content="Prévia das provisões" Command="{Binding PreviaProvisoesCommand}" IsEnabled="{Binding PodeContabilizar}" />
         <Button Content="Contabilizar provisões" Command="{Binding ContabilizarProvisoesCommand}" Classes="accent" IsEnabled="{Binding PodeContabilizar}" />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="A folha só é contabilizada com a competência fechada; o lançamento (origem FOLHA) vai para o último dia do mês pelo mesmo serviço de lançamentos do módulo contábil (valida contas, períodos e partidas dobradas). Para corrigir a folha, desfaça a contabilização (gera estorno), reabra a competência, ajuste e contabilize de novo." />
     </StackPanel>
 
@@ -54,7 +54,7 @@
         <Button Content="Gravar regra" Command="{Binding GravarRegraCommand}" Classes="accent" />
         <Button Content="Excluir" Command="{Binding ExcluirRegraCommand}" />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Proventos: débito na despesa, crédito em salários a pagar. Descontos e retenções: débito em salários a pagar, crédito na obrigação (INSS, IRRF...). Chaves especiais: ENC_* (encargos patronais e FGTS) e PROV_* (provisões)." />
     </StackPanel>
 

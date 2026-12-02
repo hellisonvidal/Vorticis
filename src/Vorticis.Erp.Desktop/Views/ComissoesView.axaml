@@ -6,15 +6,15 @@
              x:DataType="vm:ComissoesViewModel">
   <!-- Relatórios › Comissões de vendedores -->
   <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="10" LineSpacing="6" Margin="0,0,0,8">
       <TextBlock Classes="titulo" Text="Comissões de vendedores" VerticalAlignment="Center" />
       <CalendarDatePicker SelectedDate="{Binding Inicio}" Width="140" />
       <TextBlock Text="a" VerticalAlignment="Center" />
       <CalendarDatePicker SelectedDate="{Binding Fim}" Width="140" />
       <Button Content="Gerar" Command="{Binding GerarCommand}" Classes="accent" />
-      <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
+      <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="2,4" />
       <c:BarraExportacaoView />
-    </StackPanel>
+    </WrapPanel>
     <c:MensagensView DockPanel.Dock="Bottom" Margin="0,6,0,0" />
     <ScrollViewer>
       <ItemsControl ItemsSource="{Binding Exibidas}" />

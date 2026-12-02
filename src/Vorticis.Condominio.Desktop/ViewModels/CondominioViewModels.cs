@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Vorticis.Application.Relatorios;
 using Vorticis.Desktop.Comum;
 using Vorticis.Domain.Comum;
 using Vorticis.Domain.Seguranca;
@@ -121,7 +122,7 @@ public partial class UnidadesViewModel(IContexto contexto) : CondominioBase(cont
     private void LimparFormulario()
     {
         Selecionada = null;
-        (Numero, Fracao, Area, CobrarInquilino, Ativa) = ("", "", "", false, true);
+        (Bloco, Numero, Tipo, Fracao, Area, CobrarInquilino, Ativa) = ("", "", "APARTAMENTO", "", "", false, true);
         (Proprietario, Inquilino) = (Pessoas.FirstOrDefault(), Pessoas.FirstOrDefault());
     }
 
@@ -184,7 +185,11 @@ public partial class TaxasViewModel(IContexto contexto) : CondominioBase(context
     [RelayCommand]
     private void Nova() { LimparFormulario(); AbrirFichaNova(); }
 
-    private void LimparFormulario() { Selecionada = null; (Descricao, Rateio, Valor, Fim, Ativa) = ("", Rateios[0], "", null, true); }
+    private void LimparFormulario()
+    {
+        Selecionada = null;
+        (Descricao, Rateio, Valor, Inicio, Fim, Ativa) = ("", Rateios[0], "", new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), null, true);
+    }
 
     [RelayCommand]
     private Task GravarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
@@ -224,16 +229,26 @@ public partial class CobrancasViewModel(IContexto contexto) : CondominioBase(con
     [ObservableProperty] private string _juros = "";
     [ObservableProperty] private string _desconto = "";
     [ObservableProperty] private string _totais = "";
+    [ObservableProperty] private string _kpiEmitido = "R$ 0,00";
+    [ObservableProperty] private string _kpiRecebido = "R$ 0,00";
+    [ObservableProperty] private string _kpiAberto = "R$ 0,00";
+    [ObservableProperty] private string _kpiVencido = "R$ 0,00 (0%)";
 
-    partial void OnCompetenciaChanged(DateTime? value) => _ = CarregarAsync();
-    partial void OnSomenteAbertasChanged(bool value) => _ = CarregarAsync();
-    partial void OnSelecionadaChanged(CobrancaLinha? value) => _ = CalcularEncargosAsync();
-    partial void OnDataPagamentoChanged(DateTime? value) => _ = CalcularEncargosAsync();
+    partial void OnCompetenciaChanged(DateTime? value) => Disparar(CarregarAsync);
+    partial void OnSomenteAbertasChanged(bool value) => Disparar(CarregarAsync);
+    partial void OnSelecionadaChanged(CobrancaLinha? value) => Disparar(CalcularEncargosAsync);
+    partial void OnDataPagamentoChanged(DateTime? value) => Disparar(CalcularEncargosAsync);
 
     private async Task CalcularEncargosAsync()
     {
-        if (Contexto.App is not { } app || Contexto.EmpresaId is not { } empresa || Selecionada?.C is not { Situacao: "ABERTA" } c) return;
+        if (Contexto.App is not { } app || Contexto.EmpresaId is not { } empresa || Selecionada?.C is not { Situacao: "ABERTA" } c)
+        {
+            (Multa, Juros, Desconto) = ("", "", "");
+            return;
+        }
+        var id = c.Id;
         var (m, j) = await app.Cond().EncargosAsync(empresa, c, Ext.Dia(DataPagamento));
+        if (Selecionada?.C.Id != id) return;
         (Multa, Juros, Desconto) = (Formato.Num(m), Formato.Num(j), "");
     }
 
@@ -245,8 +260,14 @@ public partial class CobrancasViewModel(IContexto contexto) : CondominioBase(con
         if (!EhAtual(g)) return;
         Lista.Clear();
         foreach (var c in itens) Lista.Add(new CobrancaLinha(c));
-        Totais = $"{itens.Count} cobrança(s) · emitido {Formato.Moeda(itens.Where(c => c.Situacao != "CANCELADA").Sum(c => c.Valor))} · "
-                 + $"recebido {Formato.Moeda(itens.Sum(c => c.ValorPago ?? 0))} · em aberto {Formato.Moeda(itens.Where(c => c.Situacao == "ABERTA").Sum(c => c.Valor))}";
+        var hoje = DateOnly.FromDateTime(DateTime.Today);
+        var emitido = itens.Where(c => c.Situacao != "CANCELADA").Sum(c => c.Valor);
+        var recebido = itens.Sum(c => c.ValorPago ?? 0);
+        var aberto = itens.Where(c => c.Situacao == "ABERTA").Sum(c => c.Valor);
+        var vencido = itens.Where(c => c.Situacao == "ABERTA" && c.Vencimento < hoje).Sum(c => c.Valor);
+        var pct = emitido > 0 ? Math.Round(vencido / emitido * 100m, 1) : 0m;
+        (KpiEmitido, KpiRecebido, KpiAberto, KpiVencido) = ($"R$ {Formato.Moeda(emitido)}", $"R$ {Formato.Moeda(recebido)}", $"R$ {Formato.Moeda(aberto)}", $"R$ {Formato.Moeda(vencido)} ({pct:0.#}%)");
+        Totais = $"{itens.Count} cobrança(s) · emitido {Formato.Moeda(emitido)} · recebido {Formato.Moeda(recebido)} · em aberto {Formato.Moeda(aberto)}";
     }
 
     [RelayCommand]
@@ -491,6 +512,7 @@ public partial class ReservasViewModel(IContexto contexto) : CondominioBase(cont
     private Task CancelarReservaAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (ReservaSelecionada?.R is not { } r0) { Erros.Add("Selecione a reserva."); return; }
+        if (!await Contexto.ConfirmarAsync("Cancelar reserva", $"Cancelar a reserva de {r0.Area} para a unidade {r0.Unidade} em {r0.Data:dd/MM/yyyy}?", "Cancelar reserva", "Voltar")) return;
         var r = await app.Cond().CancelarReservaAsync(empresa, r0.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();
@@ -552,7 +574,7 @@ public partial class OcorrenciasViewModel(IContexto contexto) : CondominioBase(c
     [RelayCommand]
     private void Nova() { LimparFormulario(); AbrirFichaNova(); }
 
-    private void LimparFormulario() { Selecionada = null; (Data, Titulo, Descricao, Resolvida) = (DateTime.Today, "", "", false); Unidade = UnidadesOpcoes.FirstOrDefault(); }
+    private void LimparFormulario() { Selecionada = null; (Data, Tipo, Titulo, Descricao, Resolvida) = (DateTime.Today, "RECLAMACAO", "", "", false); Unidade = UnidadesOpcoes.FirstOrDefault(); }
 
     [RelayCommand]
     private Task GravarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
@@ -571,21 +593,32 @@ public partial class OcorrenciasViewModel(IContexto contexto) : CondominioBase(c
 
 public sealed record LinhaValor(string Descricao, string Valor);
 
-/// <summary>Relatórios › Prestação de contas e inadimplência.</summary>
-public partial class PrestacaoViewModel(IContexto contexto) : ModuloViewModel(contexto)
+/// <summary>Relatórios › Prestação de contas e inadimplência (exporta em PDF, Excel e CSV).</summary>
+public partial class PrestacaoViewModel(IContexto contexto) : RelatorioViewModel(contexto)
 {
+    private TabelaRelatorio? _tabelaResumo;
+    private TabelaRelatorio? _tabelaInadimplentes;
+    private DateOnly _mesCarregado;
+
     public ObservableCollection<LinhaValor> Resumo { get; } = [];
     public ObservableCollection<LinhaValor> Inadimplentes { get; } = [];
     [ObservableProperty] private DateTime? _mes = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
     [ObservableProperty] private string _situacao = "";
 
-    partial void OnMesChanged(DateTime? value) => _ = CarregarAsync();
+    protected override string TituloRelatorio => "Prestação de contas do condomínio";
+    protected override string Parametros => $"Competência {_mesCarregado:MM/yyyy}";
+    protected override string NomeArquivo => $"prestacao_contas_{_mesCarregado:yyyyMM}";
+    protected override IReadOnlyList<TabelaRelatorio> Tabelas() =>
+        _tabelaResumo is null ? [] : _tabelaInadimplentes is { Linhas.Count: > 0 } ? [_tabelaResumo, _tabelaInadimplentes] : [_tabelaResumo];
+
+    partial void OnMesChanged(DateTime? value) => Disparar(CarregarAsync);
 
     public Task CarregarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         var r = await app.Cond().PrestacaoContasAsync(empresa, Ext.Dia(Mes), usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         var p = r.Valor;
+        _mesCarregado = p.Mes;
         Resumo.Clear();
         Resumo.Add(new LinhaValor($"Cobranças emitidas para {p.Mes:MM/yyyy}", Formato.Moeda(p.Emitido)));
         Resumo.Add(new LinhaValor("Arrecadado no mês (cotas)", Formato.Moeda(p.Arrecadado)));
@@ -597,11 +630,28 @@ public partial class PrestacaoViewModel(IContexto contexto) : ModuloViewModel(co
         var hoje = DateOnly.FromDateTime(DateTime.Today);
         var i = await app.Cond().InadimplenciaAsync(empresa, hoje, usuario);
         Inadimplentes.Clear();
+        var linhasInad = new List<LinhaRelatorio>();
         if (i.Sucesso)
             foreach (var (c, m, j) in i.Valor)
-                Inadimplentes.Add(new LinhaValor($"{c.Unidade} – {c.Responsavel} – {c.Competencia:MM/yyyy} (venc. {c.Vencimento:dd/MM/yyyy})",
-                                                 $"{Formato.Moeda(c.Valor)} + multa {Formato.Moeda(m)} + juros {Formato.Moeda(j)} = {Formato.Moeda(c.Valor + m + j)}"));
+            {
+                var desc = $"{c.Unidade} – {c.Responsavel} – {c.Competencia:MM/yyyy} (venc. {c.Vencimento:dd/MM/yyyy})";
+                var val = $"{Formato.Moeda(c.Valor)} + multa {Formato.Moeda(m)} + juros {Formato.Moeda(j)} = {Formato.Moeda(c.Valor + m + j)}";
+                Inadimplentes.Add(new LinhaValor(desc, val));
+                linhasInad.Add(new LinhaRelatorio([c.Unidade, c.Responsavel ?? "", c.Competencia.ToString("MM/yyyy"), c.Vencimento, c.Valor, m + j, c.Valor + m + j]));
+            }
         Situacao = i.Sucesso ? $"{i.Valor.Count} cobrança(s) vencida(s) em aberto hoje; total atualizado {Formato.Moeda(i.Valor.Sum(x => x.C.Valor + x.Multa + x.Juros))}." : "";
+
+        _tabelaResumo = new TabelaRelatorio(
+            $"Resumo financeiro ({p.Mes:MM/yyyy})",
+            [new("Descrição", TipoColuna.Texto, 3.5), new("Valor (R$)", TipoColuna.Texto, 1.5)],
+            Resumo.Select(x => new LinhaRelatorio([x.Descricao, x.Valor], Destaque: x.Descricao == "SALDO DO MÊS")).ToList());
+        _tabelaInadimplentes = new TabelaRelatorio(
+            $"Inadimplência em aberto ({hoje:dd/MM/yyyy})",
+            [new("Unidade", TipoColuna.Texto, 0.9), new("Responsável", TipoColuna.Texto, 2.0), new("Comp.", TipoColuna.Texto, 0.8),
+             new("Vencimento", TipoColuna.Data, 1.0), new("Valor", TipoColuna.Valor, 1.0), new("Encargos", TipoColuna.Valor, 1.0), new("Total", TipoColuna.Valor, 1.1)],
+            linhasInad, Situacao);
+        TemDados = true;
+        AtualizarPermissoesExportacao();
     }, Permissao.CondominioRelatorios);
 }
 
@@ -770,6 +820,7 @@ public partial class AtasAssembleiaViewModel(IContexto contexto) : CondominioBas
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Selecionada?.A is not { } a) { Erros.Add("Selecione a assembleia na lista."); return; }
+        if (!await Contexto.ConfirmarAsync("Excluir assembleia", $"Excluir a assembleia nº {a.Numero} ({a.Data:dd/MM/yyyy})?", "Excluir", "Cancelar")) return;
         var r = await app.Cond().ExcluirAssembleiaAsync(empresa, a.Id, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         LimparFormulario();

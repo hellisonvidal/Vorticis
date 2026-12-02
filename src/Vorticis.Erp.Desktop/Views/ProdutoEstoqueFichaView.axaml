@@ -4,6 +4,7 @@
   <!-- Ficha do produto em estoque (janela aberta pela tela Estoque): preço, mínimo e ajuste de inventário -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarParametrosCommand}" SalvarTexto="Gravar preço e mínimo" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="6" Margin="0,0,16,8" IsEnabled="{Binding PodeEditar}">
         <TextBlock Text="Preço e estoque mínimo do produto selecionado" FontWeight="SemiBold" />
@@ -19,7 +20,6 @@
         </StackPanel>
         <TextBox Text="{Binding MotivoAjuste}" Watermark="Motivo (ex.: contagem física)" />
         <Button Content="Registrar ajuste" Classes="accent" Command="{Binding AjustarCommand}" />
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

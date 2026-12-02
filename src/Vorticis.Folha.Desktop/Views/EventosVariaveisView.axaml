@@ -18,7 +18,7 @@
         <Button Name="NovoLancamento" Content="Novo lançamento" Command="{Binding NovoLancamentoCommand}" IsEnabled="{Binding PodeLancar}" />
         <Button Content="Excluir selecionado" Command="{Binding ExcluirCommand}" IsEnabled="{Binding PodeLancar}" />
       </StackPanel>
-      <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+      <TextBlock FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
                  Text="Horas extras 50%/100%, adicional noturno e faltas são lançados por quantidade; comissões, adiantamentos, vale-transporte, pensão alimentícia e outros por valor. O DSR, as faltas sobre o DSR, a insalubridade/periculosidade e o salário-família são calculados sozinhos. Depois de lançar, recalcule a folha mensal." />
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />

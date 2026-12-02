@@ -22,6 +22,7 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
     [ObservableProperty] private bool _automaticoLigado = true;
     [ObservableProperty] private decimal? _automaticoManter = BackupAutomatico.ManterPadrao;
     [ObservableProperty] private string _ultimoAutomatico = "";
+    [ObservableProperty] private string _resumoPasta = "";
 
     private void MostrarAutomatico(BackupAutomatico b)
     {
@@ -42,6 +43,20 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
 
     [RelayCommand]
     private void AtualizarLista() => Atualizar();
+
+    [RelayCommand]
+    private void AbrirPasta()
+    {
+        Erros.Clear();
+        Mensagem = null;
+        try
+        {
+            var dir = string.IsNullOrWhiteSpace(Pasta) ? ServicoBackup.PastaPadrao : Pasta.Trim();
+            Directory.CreateDirectory(dir);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Erros.Add($"Não foi possível abrir a pasta: {ex.Message}"); }
+    }
 
     /// <summary>Ao abrir: a pasta escolhida (ou a padrão, no diretório de instalação).</summary>
     public async Task CarregarAsync()
@@ -96,7 +111,11 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
     public void Atualizar()
     {
         Arquivos.Clear();
-        foreach (var a in ServicoBackup.Listar(Pasta)) Arquivos.Add(new BackupLinha(a));
+        var lista = ServicoBackup.Listar(Pasta);
+        foreach (var a in lista) Arquivos.Add(new BackupLinha(a));
+        var totalBytes = lista.Sum(a => a.Bytes);
+        var tam = totalBytes >= 1_048_576 ? $"{totalBytes / 1_048_576.0:N1} MB" : $"{totalBytes / 1024.0:N0} KB";
+        ResumoPasta = lista.Count == 0 ? "Nenhum backup encontrado nesta pasta." : $"{lista.Count} {(lista.Count == 1 ? "backup" : "backups")} · {tam} ocupados";
     }
 
     [RelayCommand]

@@ -1,6 +1,6 @@
 # Condomínio
 
-Módulo **Vorticis Condomínio** (ícone vermelho-rubi): administração de condomínios. A empresa escolhida no topo é o **condomínio** (cadastre-o em *Cadastros › Condomínios* com o CNPJ do condomínio e marque o módulo **Condomínio**). Proprietários, inquilinos e fornecedores são cadastrados em *Cadastros › Clientes* e *Fornecedores* (cadastro comum a todos os módulos).
+Programa **Vorticis Condomínio** (ícone vermelho-rubi, instalado de forma independente pelo `Setup-Vorticis-Condominio` ou versão portátil): administração de condomínios. Pode rodar com banco de dados local próprio ou conectado ao mesmo servidor PostgreSQL da **Vorticis Suite Empresarial** na rede. A empresa escolhida no topo é o **condomínio** (cadastre-o em *Cadastros › Condomínios* com o CNPJ do condomínio e marque o módulo **Condomínio**). Proprietários, inquilinos e fornecedores são cadastrados em *Cadastros › Clientes* e *Fornecedores* (cadastro comum a todos os módulos).
 
 Veja também [Filtros nas listas](01-primeiros-passos.md#filtros-nas-listas): toda lista deste módulo tem busca rápida e filtros por coluna.
 
@@ -84,7 +84,7 @@ Registre reclamações, manutenções, advertências, multas, avisos e convocaç
 
 **Onde fica:** *Relatórios › Prestação de contas e inadimplência*.
 
-Escolha o **Mês**. O quadro mostra o que foi emitido, o arrecadado (cotas pagas no mês), as multas e juros recebidos, as despesas pagas por categoria, o **saldo do mês** e a inadimplência acumulada. Abaixo, a lista dos inadimplentes de hoje, com multa e juros atualizados.
+Escolha o **Mês**. O quadro mostra o que foi emitido, o arrecadado (cotas pagas no mês), as multas e juros recebidos, as despesas pagas por categoria, o **saldo do mês** e a inadimplência acumulada. Abaixo, a lista dos inadimplentes de hoje, com multa e juros atualizados. Use **Exportar** no topo para gerar o demonstrativo em **PDF**, **Excel (.xlsx)** ou **CSV**.
 
 ## Atas de Assembleia
 

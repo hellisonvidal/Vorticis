@@ -21,7 +21,7 @@
         <Button Content="Desfazer selecionados" Command="{Binding DesfazerCommand}" IsEnabled="{Binding PodeContabilizar}" />
         <TextBlock Text="{Binding Total}" VerticalAlignment="Center" FontWeight="SemiBold" />
       </StackPanel>
-      <TextBlock Text="{Binding Modo}" FontSize="11" Foreground="Gray" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Modo}" FontSize="11" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
     </StackPanel>
     <DataGrid Grid.Row="1" ItemsSource="{Binding Eventos}" SelectedItem="{Binding Selecionado}" AutoGenerateColumns="False" CanUserSortColumns="False">
       <DataGrid.Columns>

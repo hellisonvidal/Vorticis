@@ -40,6 +40,10 @@ public partial class BensViewModel(IContexto contexto) : CadastroViewModel(conte
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(TemSelecionado))] private BemLinha? _selecionado;
     [ObservableProperty] private string _filtro = "";
     [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private string _kpiAtivos = "0";
+    [ObservableProperty] private string _kpiCusto = "R$ 0,00";
+    [ObservableProperty] private string _kpiAcumulada = "R$ 0,00";
+    [ObservableProperty] private string _kpiValorContabil = "R$ 0,00";
 
     [ObservableProperty] private string _codigo = "";
     [ObservableProperty] private string _descricao = "";
@@ -103,8 +107,12 @@ public partial class BensViewModel(IContexto contexto) : CadastroViewModel(conte
         _todos = bens;
         Filtrar();
         var ativos = bens.Where(b => b.DataBaixa is null).ToList();
-        Resumo = $"{ativos.Count} bem(ns) ativo(s) · custo {Formato.Moeda(ativos.Sum(b => b.Valor))} · depreciação acumulada {Formato.Moeda(ativos.Sum(b => b.Acumulada))}" +
-                 $" · valor contábil {Formato.Moeda(ativos.Sum(b => b.ValorContabil))}";
+        var vCusto = ativos.Sum(b => b.Valor);
+        var vAcum = ativos.Sum(b => b.Acumulada);
+        var vCont = ativos.Sum(b => b.ValorContabil);
+        (KpiAtivos, KpiCusto, KpiAcumulada, KpiValorContabil) = ($"{ativos.Count} de {bens.Count}", $"R$ {Formato.Moeda(vCusto)}", $"R$ {Formato.Moeda(vAcum)}", $"R$ {Formato.Moeda(vCont)}");
+        Resumo = $"{ativos.Count} bem(ns) ativo(s) · custo {Formato.Moeda(vCusto)} · depreciação acumulada {Formato.Moeda(vAcum)}" +
+                 $" · valor contábil {Formato.Moeda(vCont)}";
         if (BensDasNotas.Retirar(Contexto) is { Count: > 0 } entregues) await IniciarPelasNotasAsync(entregues);
     }
 

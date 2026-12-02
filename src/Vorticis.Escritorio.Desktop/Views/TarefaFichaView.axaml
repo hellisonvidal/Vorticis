@@ -3,14 +3,15 @@
              x:Class="Vorticis.Escritorio.Desktop.Views.TarefaFichaView" x:DataType="vm:TarefasViewModel">
   <!-- Ficha da tarefa (janela aberta pela tela Tarefas e prazos) -->
   <DockPanel>
-    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Linha}" Padding="16,10">
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource FundoJanela}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Linha}" Padding="16,10">
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-        <Button Name="FichaGravar" Content="Gravar" Classes="accent" MinWidth="96" Command="{Binding GravarCommand}" IsEnabled="{Binding PodeEditar}" />
+        <Button Name="FichaGravar" Content="Gravar" Classes="accent" MinWidth="96" Command="{Binding GravarCommand}" IsEnabled="{Binding PodeEditar}" HotKey="Ctrl+S" ToolTip.Tip="Gravar (Ctrl+S)" />
         <Button Content="Concluir" MinWidth="96" Command="{Binding ConcluirCommand}" IsEnabled="{Binding PodeEditar}" IsVisible="{Binding TarefaGravada}" />
         <Button Content="Excluir" MinWidth="96" Command="{Binding ExcluirCommand}" IsEnabled="{Binding PodeEditar}" IsVisible="{Binding TarefaGravada}" />
-        <Button Name="FichaFechar" Content="Fechar" MinWidth="96" Command="{Binding FecharFichaCommand}" />
+        <Button Name="FichaFechar" Content="Fechar" MinWidth="96" Command="{Binding FecharFichaCommand}" ToolTip.Tip="Fechar (Esc)" />
       </StackPanel>
     </Border>
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,12">
       <StackPanel Spacing="8">
         <TextBlock Text="Seu perfil permite apenas consultar." Classes="erro" IsVisible="{Binding !PodeEditar}" />
@@ -32,7 +33,6 @@
           <TextBlock Grid.Row="7" Classes="rotulo" Text="Detalhes" />
           <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Descricao}" AcceptsReturn="True" Height="110" TextWrapping="Wrap" />
         </Grid>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

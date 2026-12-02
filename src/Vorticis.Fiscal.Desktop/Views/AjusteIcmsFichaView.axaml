@@ -8,6 +8,7 @@
   <!-- Ficha do ajuste da apuração, aberta em janela pela tela Ajustes -->
   <DockPanel>
     <c:RodapeFichaSimplesView DockPanel.Dock="Bottom" SalvarCommand="{Binding GravarCommand}" SalvarTexto="Gravar" />
+    <c:MensagensView DockPanel.Dock="Bottom" Margin="16,0,16,4" />
     <ScrollViewer Padding="16,10">
       <StackPanel Spacing="8" Margin="0,0,16,8">
         <WrapPanel IsEnabled="{Binding PodeManter}">
@@ -49,7 +50,6 @@
             <StackPanel Margin="0,0,10,6" Spacing="2"><TextBlock Text="Data" FontSize="12" /><CalendarDatePicker SelectedDate="{Binding DocData}" Width="140" /></StackPanel>
           </WrapPanel>
         </Expander>
-        <c:MensagensView />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>
