@@ -138,9 +138,9 @@ public sealed partial class SuiteViewModel : ObservableObject
     {
         Nome = nome;
         if (modulos.Count == 0) throw new ArgumentException("A Suite precisa de pelo menos um módulo.", nameof(modulos));
-        // Em ordem alfabética em todos os layouts (abas, barra lateral, árvore, painel, faixa e Ctrl+1, Ctrl+2...)
+        // Escritório (módulo que administra a suíte) primeiro à esquerda, seguido dos demais em ordem alfabética (Contábil, Fiscal, Folha)
         var ordem = StringComparer.Create(Domain.Comum.Formato.PtBr, ignoreCase: true);
-        Modulos = [.. modulos.Select(m => new ModuloSuite(m)).OrderBy(m => m.Nome, ordem)];
+        Modulos = [.. modulos.Select(m => new ModuloSuite(m)).OrderBy(m => m.Vm.Modulo.GerenciaSistema ? 0 : 1).ThenBy(m => m.Nome, ordem)];
         // Quem conecta e faz o login: o módulo que administra a suíte (Escritório), senão o primeiro da lista
         _principal = Modulos.FirstOrDefault(m => principal is not null && m.Vm.Modulo.NomeExecutavel == principal)
                      ?? Modulos.FirstOrDefault(m => m.Vm.Modulo.GerenciaSistema) ?? Modulos[0];

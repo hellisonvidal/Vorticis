@@ -27,15 +27,15 @@ public class SuiteTests(BancoDeTeste db, SessaoHeadless headless) : IClassFixtur
         SuiteViewModel.ArquivoLayout = ArquivoTemporario();
         var modulos = ModulosDaSuite.Criar(Path.GetTempPath());   // pasta sem executáveis: entram todos
         var suite = new SuiteViewModel(modulos);
-        // em ordem alfabética em todos os layouts; o Escritório (que administra a suíte) faz o login
-        Assert.Equal(["Contábil", "Escritório", "Fiscal", "Folha"], suite.Modulos.Select(m => m.Nome));
-        Assert.Equal(["Contábil", "Escritório", "Fiscal", "Folha"], suite.Arvore.Select(n => n.Titulo));
+        // Escritório primeiro à esquerda, seguido por Contábil, Fiscal e Folha; o Escritório faz o login
+        Assert.Equal(["Escritório", "Contábil", "Fiscal", "Folha"], suite.Modulos.Select(m => m.Nome));
+        Assert.Equal(["Escritório", "Contábil", "Fiscal", "Folha"], suite.Arvore.Select(n => n.Titulo));
         Assert.Equal(VisualSuite.Classico, suite.Visual);             // o visual 1 (Clássico renovado, igual aos módulos separados) é o padrão
         Assert.Equal(LayoutSuite.Abas, suite.Layout);
         Assert.True(suite.EhAbas);
         Assert.Equal("Escritório", suite.Principal.Modulo.NomeCurto);
         Assert.Same(suite.Principal, suite.Ativo.Vm);                 // começa pelo Escritório
-        Assert.Equal(["C", "E", "F", "FP"], suite.Modulos.Select(m => m.Sigla));
+        Assert.Equal(["E", "C", "F", "FP"], suite.Modulos.Select(m => m.Sigla));
         Assert.All(modulos, m => Assert.False(m.PerguntarAtivacaoAoEntrar));
 
         suite.Layout = LayoutSuite.Painel;                            // a escolha fica gravada para a próxima abertura
