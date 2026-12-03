@@ -7,7 +7,7 @@
   <!-- Apuração › IBS e CBS (reforma tributária) -->
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
-      <StackPanel Orientation="Horizontal" Spacing="10">
+      <WrapPanel ItemSpacing="10" LineSpacing="6">
         <TextBlock Classes="titulo" Text="IBS e CBS (reforma tributária)" VerticalAlignment="Center" />
         <TextBlock Text="Competência" VerticalAlignment="Center" />
         <c:SeletorCompetencia Competencia="{Binding Competencia}" />
@@ -17,11 +17,39 @@
         <CheckBox Content="Contabilizar a compensação" IsChecked="{Binding Contabilizar}" VerticalAlignment="Center"
                   ToolTip.Tip="Lança D IBS/CBS a recolher e C IBS/CBS a recuperar pelo valor compensado (contas em Regras de contabilização › Provisões de impostos)." />
         <Button Content="Reabrir" Command="{Binding ReabrirCommand}" IsEnabled="{Binding PodeReabrir}" />
-        <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
+        <Button Content="Gerar guias" Command="{Binding GerarGuiasCommand}" IsEnabled="{Binding PodeGerarGuias}"
+                ToolTip.Tip="Gera as guias de IBS, CBS e Imposto Seletivo a recolher em Obrigações › Guias de recolhimento." />
+        <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="2,4" />
         <c:BarraExportacaoView />
-      </StackPanel>
+      </WrapPanel>
+      <UniformGrid Columns="4">
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="IBS (saldo do mês)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiIbs}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="CBS (saldo do mês)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiCbs}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Imposto Seletivo (IS)" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiIs}" FontSize="15" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Total a recolher" FontSize="11" Foreground="{DynamicResource TxSutil}" />
+            <TextBlock Text="{Binding KpiTotalRecolher}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TxErro}" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
       <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TxSutil}"
-                 Text="Soma o IBS, a CBS e o Imposto Seletivo destacados nos itens das notas (importadas ou digitadas): débitos das saídas menos créditos das entradas (só dos itens que creditam) menos o saldo credor do mês anterior. Em 2026 é informativa; de 2027 em diante pode ser encerrada." />
+                 Text="Soma o IBS, a CBS e o Imposto Seletivo destacados nos itens das notas (importadas ou digitadas): débitos das saídas menos créditos das entradas (só dos itens que creditam) menos o saldo credor do mês anterior. Em 2026 é informativa; de 2027 em diante pode ser encerrada e gerar guias." />
       <c:MensagensView />
       <TextBlock Text="{Binding AvisosTexto}" Classes="erro" TextWrapping="Wrap" IsVisible="{Binding AvisosTexto, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
     </StackPanel>

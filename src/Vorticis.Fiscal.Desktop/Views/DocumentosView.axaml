@@ -66,6 +66,9 @@
           <DataGridTextColumn Header="Valor" Binding="{ReflectionBinding Valor}" Width="110" />
           <DataGridTextColumn Header="ICMS" Binding="{ReflectionBinding Icms}" Width="95" />
           <DataGridTextColumn Header="ISS" Binding="{ReflectionBinding Iss}" Width="85" />
+          <DataGridTextColumn Header="IBS" Binding="{ReflectionBinding Ibs}" Width="85" />
+          <DataGridTextColumn Header="CBS" Binding="{ReflectionBinding Cbs}" Width="85" />
+          <DataGridTextColumn Header="IS" Binding="{ReflectionBinding ImpostoSeletivo}" Width="75" />
           <DataGridTextColumn Header="Situação" Binding="{ReflectionBinding Situacao}" Width="90" />
           <DataGridTextColumn Header="Contab." Binding="{ReflectionBinding Contabilizado}" Width="70" />
           <DataGridTextColumn Header="Chave de acesso" Binding="{ReflectionBinding Chave}" Width="330" />
@@ -85,6 +88,9 @@
           <DataGridTextColumn Header="PIS" Binding="{ReflectionBinding Pis}" Width="80" />
           <DataGridTextColumn Header="COFINS" Binding="{ReflectionBinding Cofins}" Width="85" />
           <DataGridTextColumn Header="ISS" Binding="{ReflectionBinding Iss}" Width="80" />
+          <DataGridTextColumn Header="IBS" Binding="{ReflectionBinding Ibs}" Width="80" />
+          <DataGridTextColumn Header="CBS" Binding="{ReflectionBinding Cbs}" Width="80" />
+          <DataGridTextColumn Header="IS" Binding="{ReflectionBinding ImpostoSeletivo}" Width="75" />
         </DataGrid.Columns>
       </DataGrid>
     </Grid>

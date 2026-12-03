@@ -102,6 +102,22 @@ public static class GeradorGuias
         }
     }
 
+    /// <summary>Gera guias de recolhimento da apuração encerrada de IBS, CBS e Imposto Seletivo (a partir de 2027).</summary>
+    public static IEnumerable<NovaGuia> DaReforma(Reforma.ApuracaoReformaEncerrada a)
+    {
+        var comp = new DateOnly(a.Competencia.Year, a.Competencia.Month, 1);
+        var venc = Calendario.ProximoDiaUtil(Calendario.DiaDoMesSeguinte(comp, 20));
+        if (a.RecolherCbs > 0)
+            yield return new NovaGuia("CBS", $"CBS · {comp:MM/yyyy}", comp, venc, a.RecolherCbs, null, DocumentoGuia.Darf, "REFORMA",
+                $"REFORMA:{comp:yyyy-MM}:CBS", "Contribuição sobre Bens e Serviços (reforma tributária).");
+        if (a.RecolherIbs > 0)
+            yield return new NovaGuia("IBS", $"IBS · {comp:MM/yyyy}", comp, venc, a.RecolherIbs, null, DocumentoGuia.Darf, "REFORMA",
+                $"REFORMA:{comp:yyyy-MM}:IBS", "Imposto sobre Bens e Serviços — Comitê Gestor (reforma tributária).");
+        if (a.ImpostoSeletivo > 0)
+            yield return new NovaGuia("IS", $"Imposto Seletivo · {comp:MM/yyyy}", comp, venc, a.ImpostoSeletivo, null, DocumentoGuia.Darf, "REFORMA",
+                $"REFORMA:{comp:yyyy-MM}:IS", "Imposto Seletivo sobre saídas (reforma tributária).");
+    }
+
     private static string GrupoGuia(Retencao r) => r.Tributo switch
     {
         TributoRetido.IRRF => "IRRF",

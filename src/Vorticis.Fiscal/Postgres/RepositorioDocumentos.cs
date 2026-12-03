@@ -345,7 +345,10 @@ public sealed class RepositorioDocumentos(NpgsqlDataSource ds) : IRepositorioDoc
         d.vl_bc_icms, d.vl_icms, d.vl_bc_icms_st, d.vl_icms_st, d.vl_ipi, d.vl_pis, d.vl_cofins, d.vl_iss, d.iss_retido,
         d.vl_ret_pis, d.vl_ret_cofins, d.vl_ret_csll, d.vl_irrf, d.vl_ret_prev,
         d.lancamento_id, COALESCE(l.status = 'EFETIVADO', FALSE), d.origem, d.centro_custo_id, ccd.codigo, d.observacoes, d.conta_debito, d.conta_credito,
-        EXISTS (SELECT 1 FROM fiscal.documento_item xi WHERE xi.documento_id = d.id AND xi.sem_regra)
+        EXISTS (SELECT 1 FROM fiscal.documento_item xi WHERE xi.documento_id = d.id AND xi.sem_regra),
+        COALESCE((SELECT SUM(xi.vl_ibs_uf + xi.vl_ibs_mun) FROM fiscal.documento_item xi WHERE xi.documento_id = d.id), 0),
+        COALESCE((SELECT SUM(xi.vl_cbs) FROM fiscal.documento_item xi WHERE xi.documento_id = d.id), 0),
+        COALESCE((SELECT SUM(xi.vl_is) FROM fiscal.documento_item xi WHERE xi.documento_id = d.id), 0)
         """;
 
     public async Task<IReadOnlyList<DocumentoFiscal>> ListarAsync(long empresaId, FiltroDocumentos f, CancellationToken ct)
@@ -421,7 +424,8 @@ public sealed class RepositorioDocumentos(NpgsqlDataSource ds) : IRepositorioDoc
         {
             var totais = new TotaisDocumento(r.GetDecimal(18), r.GetDecimal(19), r.GetDecimal(20), r.GetDecimal(21), r.GetDecimal(22), r.GetDecimal(23),
                 r.GetDecimal(24), r.GetDecimal(25), r.GetDecimal(26), r.GetDecimal(27), r.GetDecimal(28), r.GetDecimal(29), r.GetDecimal(30),
-                r.GetDecimal(31), r.GetBoolean(32), r.GetDecimal(33), r.GetDecimal(34), r.GetDecimal(35), r.GetDecimal(36), r.GetDecimal(37));
+                r.GetDecimal(31), r.GetBoolean(32), r.GetDecimal(33), r.GetDecimal(34), r.GetDecimal(35), r.GetDecimal(36), r.GetDecimal(37),
+                r.GetDecimal(47), r.GetDecimal(48), r.GetDecimal(49));
             res.Add(new DocumentoFiscal(r.GetInt64(0), ModelosExtensions.ModeloDe(r.GetString(1)), r.GetString(2), ModelosExtensions.OperacaoDe(r.GetString(3)),
                 r.GetString(4), r.GetString(5), r.GetFieldValue<DateOnly>(6), r.GetFieldValue<DateOnly>(7), r.Texto(8), ModelosExtensions.SituacaoDe(r.GetString(9)),
                 new ParteDocumento(r.Texto(10), r.Texto(11), r.Texto(12)),

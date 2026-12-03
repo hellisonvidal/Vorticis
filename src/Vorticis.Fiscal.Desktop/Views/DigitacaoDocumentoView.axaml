@@ -72,6 +72,9 @@
         <DataGridTextColumn Header="Valor" Binding="{ReflectionBinding Valor}" Width="115" />
         <DataGridTextColumn Header="ICMS" Binding="{ReflectionBinding Icms}" Width="100" />
         <DataGridTextColumn Header="ISS" Binding="{ReflectionBinding Iss}" Width="90" />
+        <DataGridTextColumn Header="IBS" Binding="{ReflectionBinding Ibs}" Width="85" />
+        <DataGridTextColumn Header="CBS" Binding="{ReflectionBinding Cbs}" Width="85" />
+        <DataGridTextColumn Header="IS" Binding="{ReflectionBinding ImpostoSeletivo}" Width="75" />
         <DataGridTextColumn Header="Origem" Binding="{ReflectionBinding Origem}" Width="80" />
         <DataGridTextColumn Header="Regra fiscal" Binding="{ReflectionBinding Regra}" Width="95" />
         <DataGridTextColumn Header="Situação" Binding="{ReflectionBinding Situacao}" Width="100" />

@@ -128,7 +128,7 @@ Clique em **Importar arquivos...** e escolha os .xml ou um .zip.
 **Para que serve:** trazer só as notas de serviço (NFS-e).
 **Onde fica:** *Integrações › Importar NFS-e*.
 Funciona como a [importação de XML em lote](#importacao-de-xml-nf-e-nfc-e-nfs-e) (arquivos, .zip ou pasta), mas só aceita NFS-e; arquivos de outro tipo aparecem como *Ignorado* e podem ser importados em *Integrações › Importação de XML em lote*. Serviço prestado pela empresa é **saída**; serviço tomado é **entrada**.
-**Layouts aceitos:** padrão nacional (ADN) e o layout **ABRASF básico** (arquivos com CompNfse/Nfse: prestador, tomador, valor do serviço, ISS e retenções). A nota ABRASF não tem chave de acesso: o sistema usa o CNPJ do prestador, o número e o código de verificação para não importar a mesma nota duas vezes. Se o município usa outro layout, digite a nota em *Lançamentos › Documentos fiscais*.
+**Layouts aceitos:** padrão nacional (ADN — inclusive com o grupo **IBS/CBS** da reforma tributária e eventos de cancelamento `e101101`, `e101103` e `e105102`) e o layout **ABRASF básico** (arquivos com CompNfse/Nfse: prestador, tomador, valor do serviço, ISS e retenções). A nota ABRASF não tem chave de acesso: o sistema usa o CNPJ do prestador, o número e o código de verificação para não importar a mesma nota duas vezes. Se o município usa outro layout, digite a nota em *Lançamentos › Documentos fiscais*.
 
 ## Importar CT-e
 
@@ -339,13 +339,14 @@ A *Parte B* mostra o razão dos prejuízos e da base negativa. O **código da EC
 **Para que serve:** apurar o **IBS** (estados e municípios), a **CBS** (União) e o **Imposto Seletivo (IS)** destacados nas notas fiscais, levar o saldo credor de um mês para o outro e lançar a compensação na contabilidade.
 **Onde fica:** *Apuração › IBS e CBS (reforma tributária)*.
 
-A partir de 2026 a NF-e traz, em cada item, o grupo **IBS/CBS**: o CST e a classificação tributária, a base de cálculo, o IBS da UF, o IBS do município e a CBS (e, de 2027 em diante, o Imposto Seletivo dos produtos prejudiciais à saúde ou ao meio ambiente). Ao importar o XML, ou ao digitar a nota, o Fiscal guarda esses valores junto com o item.
+A partir de 2026 a NF-e e a NFS-e padrão nacional trazem o grupo **IBS/CBS**: o CST e a classificação tributária, a base de cálculo, o IBS da UF, o IBS do município e a CBS (e, de 2027 em diante, o Imposto Seletivo dos produtos prejudiciais à saúde ou ao meio ambiente). Ao importar o XML, ou ao digitar a nota, o Fiscal guarda esses valores junto com o item e os exibe também nas grades de *Lançamentos de Entrada/Saída*, *Consulta de documentos*, *Livros de Entradas e Saídas* e *Resumo por CFOP*.
 
 1. Abra *Apuração › IBS e CBS (reforma tributária)*.
-2. Escolha a **Competência** e clique em **Apurar**. A tabela mostra os **débitos** das saídas, os **créditos** das entradas (só dos itens que creditam), o **saldo credor do mês anterior**, o **saldo a recolher** e o **saldo credor para o mês seguinte** de CBS e de IBS (UF, município e total), e o **Imposto Seletivo** das saídas (que não gera crédito).
+2. Escolha a **Competência** e clique em **Apurar**. Os cartões no topo e a tabela mostram os **débitos** das saídas, os **créditos** das entradas (só dos itens que creditam), o **saldo credor do mês anterior**, o **saldo a recolher** e o **saldo credor para o mês seguinte** de CBS e de IBS (UF, município e total), e o **Imposto Seletivo** das saídas (que não gera crédito).
 3. Os avisos apontam as notas sem o grupo IBS/CBS (as de entrada não geram crédito), os itens marcados para não creditar e a CBS destacada diferente da esperada pela alíquota do ano.
 4. De **2027** em diante, clique em **Encerrar** para fechar o mês: os saldos ficam gravados e o saldo credor passa para o mês seguinte. Com **Contabilizar a compensação** marcado, o sistema lança na contabilidade a parte dos débitos quitada com os créditos (débito em IBS/CBS a recolher e crédito em IBS/CBS a recuperar). Os meses são encerrados em ordem.
-5. **Reabrir** desfaz o encerramento do último mês encerrado. Se a compensação foi contabilizada, estorne o lançamento na contabilidade.
+5. Depois de encerrar, clique em **Gerar guias** (ou use *Obrigações › Guias de recolhimento › Gerar guias*) para lançar as guias a pagar de **IBS**, **CBS** e **IS** da competência.
+6. **Reabrir** desfaz o encerramento do último mês encerrado. Se a compensação foi contabilizada, estorne o lançamento na contabilidade.
 
 **Contas contábeis:** em *Cadastros › Regras de contabilização*, aba **Provisões de impostos**, cadastre os tributos **IBS** e **CBS** (a conta de despesa é a do **crédito a recuperar**, no ativo, e a de passivo, a do tributo **a recolher**) e o **IS** (despesa e a recolher). De 2027 em diante, ao contabilizar as notas, o IBS e a CBS entram em partidas próprias: na venda, o cliente é debitado pelo valor da nota mais o IBS/CBS (cobrados "por fora") e o IBS/CBS vão para a conta a recolher; na compra, o crédito dos itens que creditam vai para a conta a recuperar e o fornecedor é creditado pelo total; o Imposto Seletivo da venda vai para a despesa e para a conta a recolher.
 

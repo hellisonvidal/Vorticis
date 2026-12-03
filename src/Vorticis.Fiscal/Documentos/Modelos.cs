@@ -69,7 +69,8 @@ public sealed record TributosReforma(string? Cst, string? ClassTrib, decimal Bas
 public sealed record TotaisDocumento(
     decimal Produtos, decimal Desconto, decimal Frete, decimal Seguro, decimal Outras, decimal Total,
     decimal BcIcms, decimal Icms, decimal BcIcmsSt, decimal IcmsSt, decimal Ipi, decimal Pis, decimal Cofins, decimal Iss, bool IssRetido,
-    decimal RetPis, decimal RetCofins, decimal RetCsll, decimal Irrf, decimal RetPrev);
+    decimal RetPis, decimal RetCofins, decimal RetCsll, decimal Irrf, decimal RetPrev,
+    decimal Ibs = 0, decimal Cbs = 0, decimal ImpostoSeletivo = 0);
 
 /// <summary>
 /// Dados próprios do CT-e (modelo 57, procCTe): partes da prestação, percurso, tipo e o valor a receber. No documento, o emitente é a transportadora e

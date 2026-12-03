@@ -269,4 +269,21 @@ public sealed class ServicoReformaTributaria(NpgsqlDataSource ds, IParametrosFis
             if (await cmd.ExecuteNonQueryAsync(ct) == 0) return Resultado.Falha($"A apuração de {mes:MM/yyyy} não está encerrada.");
         return Resultado.Ok();
     }
+
+    /// <summary>Lista as apurações de IBS/CBS/IS encerradas no intervalo de competências (usado na geração de guias).</summary>
+    public async Task<IReadOnlyList<ApuracaoReformaEncerrada>> ListarEncerradasAsync(long empresa, DateOnly inicio, DateOnly fim, CancellationToken ct = default)
+    {
+        var res = new List<ApuracaoReformaEncerrada>();
+        await using var cmd = ds.CreateCommand("""
+            SELECT id, competencia, recolher_cbs, recolher_ibs, saldo_credor_cbs, saldo_credor_ibs, imposto_seletivo, lancamento_id, encerrada_em
+              FROM fiscal.apuracao_reforma
+             WHERE empresa_id = @e AND competencia >= @ini AND competencia <= @fim
+             ORDER BY competencia
+            """).Com("e", empresa).Com("ini", new DateOnly(inicio.Year, inicio.Month, 1)).Com("fim", new DateOnly(fim.Year, fim.Month, 1));
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            res.Add(new ApuracaoReformaEncerrada(r.GetInt64(0), r.GetFieldValue<DateOnly>(1), r.GetDecimal(2), r.GetDecimal(3),
+                r.GetDecimal(4), r.GetDecimal(5), r.GetDecimal(6), r.IsDBNull(7) ? null : r.GetInt64(7), r.GetDateTime(8)));
+        return res;
+    }
 }

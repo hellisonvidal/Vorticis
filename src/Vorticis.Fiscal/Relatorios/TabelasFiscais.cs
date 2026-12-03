@@ -50,17 +50,40 @@ public static class TabelasFiscais
     public static TabelaRelatorio Livro(TipoOperacao operacao, IReadOnlyList<LinhaLivro> linhas)
     {
         var titulo = operacao == TipoOperacao.Entrada ? "Livro de Registro de Entradas" : "Livro de Registro de Saídas";
+        var temReforma = linhas.Any(l => l.Ibs > 0 || l.Cbs > 0 || l.ImpostoSeletivo > 0);
         var colunas = new List<ColunaRelatorio>
         {
             new(operacao == TipoOperacao.Entrada ? "Entrada" : "Saída", TipoColuna.Data), new("Mod.", LarguraCm: 1.1), new("Sér.", LarguraCm: 0.9), new("Número", LarguraCm: 1.5),
             new("Emissão", TipoColuna.Data), new(operacao == TipoOperacao.Entrada ? "Fornecedor" : "Cliente"), new("CNPJ/CPF", LarguraCm: 3.2), new("UF", LarguraCm: 0.8),
             new("CFOP", LarguraCm: 1.2), new("Valor contábil", TipoColuna.Valor), new("BC ICMS", TipoColuna.Valor), new("Alíq.", TipoColuna.Valor, 1.2), new("ICMS", TipoColuna.Valor),
-            new("ICMS-ST", TipoColuna.Valor), new("IPI", TipoColuna.Valor), new("PIS", TipoColuna.Valor), new("COFINS", TipoColuna.Valor), new("ISS", TipoColuna.Valor), new("Obs.", LarguraCm: 2),
+            new("ICMS-ST", TipoColuna.Valor), new("IPI", TipoColuna.Valor), new("PIS", TipoColuna.Valor), new("COFINS", TipoColuna.Valor), new("ISS", TipoColuna.Valor),
         };
-        var rows = linhas.Select(l => L(false, l.DataLivro, l.Modelo.Codigo() == "NFSE" ? "NFS" : l.Modelo.Codigo(), l.Serie, l.Numero, l.Emissao, l.Participante ?? "", l.Documento ?? "",
-            l.Uf ?? "", l.Cfop, l.ValorContabil, l.BcIcms, l.AliqIcms, l.Icms, l.IcmsSt, l.Ipi, l.Pis, l.Cofins, l.Iss, l.Observacao)).ToList();
-        rows.Add(L(true, null, "", "", "TOTAL", null, "", "", "", "", linhas.Sum(l => l.ValorContabil), linhas.Sum(l => l.BcIcms), null, linhas.Sum(l => l.Icms), linhas.Sum(l => l.IcmsSt),
-            linhas.Sum(l => l.Ipi), linhas.Sum(l => l.Pis), linhas.Sum(l => l.Cofins), linhas.Sum(l => l.Iss), ""));
+        if (temReforma)
+        {
+            colunas.Add(new("IBS", TipoColuna.Valor));
+            colunas.Add(new("CBS", TipoColuna.Valor));
+            colunas.Add(new("IS", TipoColuna.Valor));
+        }
+        colunas.Add(new("Obs.", LarguraCm: 2));
+        var rows = linhas.Select(l =>
+        {
+            var vals = new List<object?>
+            {
+                l.DataLivro, l.Modelo.Codigo() == "NFSE" ? "NFS" : l.Modelo.Codigo(), l.Serie, l.Numero, l.Emissao, l.Participante ?? "", l.Documento ?? "",
+                l.Uf ?? "", l.Cfop, l.ValorContabil, l.BcIcms, l.AliqIcms, l.Icms, l.IcmsSt, l.Ipi, l.Pis, l.Cofins, l.Iss
+            };
+            if (temReforma) { vals.Add(l.Ibs); vals.Add(l.Cbs); vals.Add(l.ImpostoSeletivo); }
+            vals.Add(l.Observacao);
+            return new LinhaRelatorio(vals, false);
+        }).ToList();
+        var totais = new List<object?>
+        {
+            null, "", "", "TOTAL", null, "", "", "", "", linhas.Sum(l => l.ValorContabil), linhas.Sum(l => l.BcIcms), null, linhas.Sum(l => l.Icms), linhas.Sum(l => l.IcmsSt),
+            linhas.Sum(l => l.Ipi), linhas.Sum(l => l.Pis), linhas.Sum(l => l.Cofins), linhas.Sum(l => l.Iss)
+        };
+        if (temReforma) { totais.Add(linhas.Sum(l => l.Ibs)); totais.Add(linhas.Sum(l => l.Cbs)); totais.Add(linhas.Sum(l => l.ImpostoSeletivo)); }
+        totais.Add("");
+        rows.Add(new LinhaRelatorio(totais, true));
         return new TabelaRelatorio(titulo, colunas, rows, $"{linhas.Select(l => l.DocumentoId).Distinct().Count()} documento(s), {linhas.Count} linha(s) por CFOP. Cancelados e denegados aparecem sem valores.");
     }
 
@@ -303,14 +326,29 @@ public static class TabelasFiscais
 
     public static TabelaRelatorio ResumoCfop(IReadOnlyList<ResumoCfop> resumo)
     {
-        var rows = resumo.Select(r => L(false, r.Cfop, Cfop.Ambito(r.Cfop), r.Documentos, r.ValorContabil, r.BcIcms, r.Icms, r.IcmsSt, r.Ipi, r.Pis, r.Cofins, r.Iss)).ToList();
-        var t = LivrosFiscais.Total(resumo);
-        rows.Add(L(true, "TOTAL", "", t.Documentos, t.ValorContabil, t.BcIcms, t.Icms, t.IcmsSt, t.Ipi, t.Pis, t.Cofins, t.Iss));
-        return new TabelaRelatorio("Resumo por CFOP",
-        [
+        var temReforma = resumo.Any(r => r.Ibs > 0 || r.Cbs > 0 || r.ImpostoSeletivo > 0);
+        var colunas = new List<ColunaRelatorio>
+        {
             new("CFOP", LarguraCm: 1.8), new("Âmbito", LarguraCm: 3.5), new("Docs.", TipoColuna.Inteiro), new("Valor contábil", TipoColuna.Valor), new("BC ICMS", TipoColuna.Valor),
             new("ICMS", TipoColuna.Valor), new("ICMS-ST", TipoColuna.Valor), new("IPI", TipoColuna.Valor), new("PIS", TipoColuna.Valor), new("COFINS", TipoColuna.Valor), new("ISS", TipoColuna.Valor),
-        ], rows);
+        };
+        if (temReforma)
+        {
+            colunas.Add(new("IBS", TipoColuna.Valor));
+            colunas.Add(new("CBS", TipoColuna.Valor));
+            colunas.Add(new("IS", TipoColuna.Valor));
+        }
+        var rows = resumo.Select(r =>
+        {
+            var vals = new List<object?> { r.Cfop, Cfop.Ambito(r.Cfop), r.Documentos, r.ValorContabil, r.BcIcms, r.Icms, r.IcmsSt, r.Ipi, r.Pis, r.Cofins, r.Iss };
+            if (temReforma) { vals.Add(r.Ibs); vals.Add(r.Cbs); vals.Add(r.ImpostoSeletivo); }
+            return new LinhaRelatorio(vals, false);
+        }).ToList();
+        var t = LivrosFiscais.Total(resumo);
+        var tot = new List<object?> { "TOTAL", "", t.Documentos, t.ValorContabil, t.BcIcms, t.Icms, t.IcmsSt, t.Ipi, t.Pis, t.Cofins, t.Iss };
+        if (temReforma) { tot.Add(t.Ibs); tot.Add(t.Cbs); tot.Add(t.ImpostoSeletivo); }
+        rows.Add(new LinhaRelatorio(tot, true));
+        return new TabelaRelatorio("Resumo por CFOP", colunas, rows);
     }
 
     public static IReadOnlyList<TabelaRelatorio> Simples(ResultadoSimples r)

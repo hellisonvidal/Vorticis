@@ -1,3 +1,23 @@
+# Vorticis 1.4.4
+
+## Novidades desta versão
+
+### Fiscal: IBS, CBS e Imposto Seletivo de ponta a ponta
+- **Lançamentos de entrada e saída e Consulta de documentos:** novas colunas **IBS**, **CBS** e **IS** nas grades de documentos (e de itens na consulta), além da totalização automática no resumo da tela.
+- **Livros fiscais e Resumo por CFOP:** `Livro de Entradas`, `Livro de Saídas` e `Resumo por CFOP` incluem automaticamente as colunas e totais de **IBS**, **CBS** e **IS** nos relatórios (PDF, Excel e CSV) sempre que houver tributos da Reforma Tributária nos documentos do período.
+- **Apuração de IBS/CBS e geração automática de guias:** cartões executivos de KPI no topo da tela *Apuração › IBS e CBS* (IBS a recolher, CBS a recolher, IS a recolher e Total a recolher), barra responsiva e botão **Gerar guias** integrado à central de guias (gera automaticamente as guias de CBS, IBS e IS a partir das apurações encerradas, com vencimento no dia 20 do mês seguinte e sem duplicidade).
+
+### Fiscal: Importação de NFS-e Padrão Nacional (ADN)
+- **Leitura completa do XML da NFS-e Nacional:** suporte ao bloco `<IBSCBS>` (NT 004/2025 ADN em `<infNFSe>`/`<infDPS>` e `<gIBSCBS>`) e `<IS>`, preenchimento automático dos campos da Reforma Tributária por item e nos totais do documento, variantes de capitalização de PIS/COFINS e envelopes ADN.
+- **Eventos de cancelamento do ADN:** reconhecimento automático de eventos `e101101` (cancelamento), `e101103` (cancelamento por substituição) e `e105102` (cancelamento de ofício) ao importar pastas/ZIPs de XML.
+
+### Suite Empresarial
+- **Ordem dos módulos:** **Escritório** passa a aparecer como primeiro módulo (à esquerda), seguido por **Contábil**, **Fiscal** e **Folha**, em todos os estilos de navegação.
+
+Para atualizar, rode o instalador correspondente (**Setup-Vorticis-1.4.4.exe**, **Setup-Vorticis-Gerencial-1.4.4.exe** ou **Setup-Vorticis-Condominio-1.4.4.exe**) por cima da versão instalada: os dados são preservados e o banco é atualizado sozinho na primeira abertura.
+
+---
+
 # Vorticis 1.4.3
 
 ## Novidades desta versão

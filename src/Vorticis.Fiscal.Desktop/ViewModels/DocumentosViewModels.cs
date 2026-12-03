@@ -209,6 +209,9 @@ public sealed record DocumentoLinha(DocumentoFiscal Documento)
     public string Valor => Numeros.Moeda(Documento.Totais.Total);
     public string Icms => Numeros.MoedaOuVazio(Documento.Totais.Icms);
     public string Iss => Numeros.MoedaOuVazio(Documento.Totais.Iss);
+    public string Ibs => Numeros.MoedaOuVazio(Documento.Totais.Ibs);
+    public string Cbs => Numeros.MoedaOuVazio(Documento.Totais.Cbs);
+    public string ImpostoSeletivo => Numeros.MoedaOuVazio(Documento.Totais.ImpostoSeletivo);
     public string Situacao => Documento.Situacao.Rotulo();
     public string Contabilizado => Documento.Contabilizado ? "Sim" : "Não";
     public string Chave => Documento.Chave;
@@ -230,6 +233,9 @@ public sealed record ItemDocumentoLinha(ItemFiscal Item)
     public string Pis => Numeros.MoedaOuVazio(Item.Pis);
     public string Cofins => Numeros.MoedaOuVazio(Item.Cofins);
     public string Iss => Numeros.MoedaOuVazio(Item.Iss);
+    public string Ibs => Numeros.MoedaOuVazio(Item.Reforma?.Ibs ?? 0);
+    public string Cbs => Numeros.MoedaOuVazio(Item.Reforma?.Cbs ?? 0);
+    public string ImpostoSeletivo => Numeros.MoedaOuVazio(Item.Reforma?.ImpostoSeletivo ?? 0);
 }
 
 /// <summary>Documentos fiscais › Consulta de documentos, com filtros, itens (CFOP, NCM, CST e tributos) e exclusão de importados.</summary>
@@ -290,10 +296,16 @@ public partial class DocumentosViewModel(IContexto contexto) : ModuloViewModel(c
         var vTotal = ativos.Sum(d => d.Totais.Total);
         var vIcms = ativos.Sum(d => d.Totais.Icms);
         var vIss = ativos.Sum(d => d.Totais.Iss);
+        var vIbs = ativos.Sum(d => d.Totais.Ibs);
+        var vCbs = ativos.Sum(d => d.Totais.Cbs);
+        var vIs = ativos.Sum(d => d.Totais.ImpostoSeletivo);
         var pendentes = ativos.Count(d => !d.Contabilizado);
         (KpiTotal, KpiIcms, KpiIss, KpiPendentes) = ($"R$ {Numeros.Moeda(vTotal)}", $"R$ {Numeros.Moeda(vIcms)}", $"R$ {Numeros.Moeda(vIss)}", $"{pendentes} de {ativos.Count}");
+        var reforma = vIbs > 0 || vCbs > 0 || vIs > 0
+            ? $" · IBS {Numeros.Moeda(vIbs)} · CBS {Numeros.Moeda(vCbs)}" + (vIs > 0 ? $" · IS {Numeros.Moeda(vIs)}" : "")
+            : "";
         Resumo = $"{r.Valor.Count} documento(s) · total (autorizados) {Numeros.Moeda(vTotal)} · ICMS {Numeros.Moeda(vIcms)} · " +
-                 $"ISS {Numeros.Moeda(vIss)}" + (r.Valor.Count >= f.Limite ? $" · limitado a {f.Limite} documentos: refine o filtro" : "");
+                 $"ISS {Numeros.Moeda(vIss)}{reforma}" + (r.Valor.Count >= f.Limite ? $" · limitado a {f.Limite} documentos: refine o filtro" : "");
         Mensagem = r.Valor.Count == 0 ? "Nenhum documento encontrado." : null;
     }, Permissao.FiscalDocumentosConsultar);
 

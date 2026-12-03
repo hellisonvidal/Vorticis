@@ -11,11 +11,13 @@ public sealed record LinhaItemFiscal(
 public sealed record LinhaLivro(
     DateOnly DataLivro, ModeloDocumento Modelo, string Serie, string Numero, DateOnly Emissao, string? Participante, string? Documento,
     string? Uf, string Cfop, decimal ValorContabil, decimal BcIcms, decimal AliqIcms, decimal Icms, decimal IcmsSt, decimal Ipi, decimal Pis,
-    decimal Cofins, decimal Iss, string Observacao, long DocumentoId);
+    decimal Cofins, decimal Iss, string Observacao, long DocumentoId,
+    decimal Ibs = 0, decimal Cbs = 0, decimal ImpostoSeletivo = 0);
 
 /// <summary>Resumo por CFOP (e por tributo) de um período.</summary>
 public sealed record ResumoCfop(string Cfop, int Documentos, decimal ValorContabil, decimal BcIcms, decimal Icms, decimal IcmsSt, decimal Ipi,
-                                decimal Pis, decimal Cofins, decimal Iss);
+                                decimal Pis, decimal Cofins, decimal Iss,
+                                decimal Ibs = 0, decimal Cbs = 0, decimal ImpostoSeletivo = 0);
 
 /// <summary>Montagem dos livros fiscais a partir dos itens: regras puras, testáveis sem banco.</summary>
 public static class LivrosFiscais
@@ -40,7 +42,8 @@ public static class LivrosFiscais
             var icms = g.Sum(i => i.Item.Icms);
             linhas.Add(new LinhaLivro(p.DataLivro, p.Modelo, p.Serie, p.Numero, p.Emissao, p.ParticipanteNome, p.ParticipanteDocumento, p.Uf,
                 g.Key.Cfop, g.Sum(i => i.Item.ValorContabil), bc, bc > 0 ? Math.Round(icms / bc * 100, 2) : 0, icms, g.Sum(i => i.Item.IcmsSt),
-                g.Sum(i => i.Item.Ipi), g.Sum(i => i.Item.Pis), g.Sum(i => i.Item.Cofins), g.Sum(i => i.Item.Iss), "", p.DocumentoId));
+                g.Sum(i => i.Item.Ipi), g.Sum(i => i.Item.Pis), g.Sum(i => i.Item.Cofins), g.Sum(i => i.Item.Iss), "", p.DocumentoId,
+                g.Sum(i => i.Item.Reforma?.Ibs ?? 0), g.Sum(i => i.Item.Reforma?.Cbs ?? 0), g.Sum(i => i.Item.Reforma?.ImpostoSeletivo ?? 0)));
         }
         return linhas.OrderBy(l => l.DataLivro).ThenBy(l => l.Serie, StringComparer.Ordinal)
                      .ThenBy(l => l.Numero.Length).ThenBy(l => l.Numero, StringComparer.Ordinal).ThenBy(l => l.Cfop, StringComparer.Ordinal).ToList();
@@ -53,12 +56,14 @@ public static class LivrosFiscais
                 .OrderBy(g => g.Key, StringComparer.Ordinal)
                 .Select(g => new ResumoCfop(g.Key, g.Select(i => i.DocumentoId).Distinct().Count(), g.Sum(i => i.Item.ValorContabil),
                     g.Sum(i => i.Item.BcIcms), g.Sum(i => i.Item.Icms), g.Sum(i => i.Item.IcmsSt), g.Sum(i => i.Item.Ipi),
-                    g.Sum(i => i.Item.Pis), g.Sum(i => i.Item.Cofins), g.Sum(i => i.Item.Iss)))
+                    g.Sum(i => i.Item.Pis), g.Sum(i => i.Item.Cofins), g.Sum(i => i.Item.Iss),
+                    g.Sum(i => i.Item.Reforma?.Ibs ?? 0), g.Sum(i => i.Item.Reforma?.Cbs ?? 0), g.Sum(i => i.Item.Reforma?.ImpostoSeletivo ?? 0)))
                 .ToList();
 
     public static ResumoCfop Total(IReadOnlyList<ResumoCfop> linhas, string rotulo = "TOTAL") =>
         new(rotulo, linhas.Sum(l => l.Documentos), linhas.Sum(l => l.ValorContabil), linhas.Sum(l => l.BcIcms), linhas.Sum(l => l.Icms),
-            linhas.Sum(l => l.IcmsSt), linhas.Sum(l => l.Ipi), linhas.Sum(l => l.Pis), linhas.Sum(l => l.Cofins), linhas.Sum(l => l.Iss));
+            linhas.Sum(l => l.IcmsSt), linhas.Sum(l => l.Ipi), linhas.Sum(l => l.Pis), linhas.Sum(l => l.Cofins), linhas.Sum(l => l.Iss),
+            linhas.Sum(l => l.Ibs), linhas.Sum(l => l.Cbs), linhas.Sum(l => l.ImpostoSeletivo));
 
     /// <summary>Soma da receita bruta de saída (CFOP de venda/serviço) menos as devoluções de venda recebidas, de documentos autorizados.</summary>
     public static decimal ReceitaLiquida(IEnumerable<LinhaItemFiscal> itens)

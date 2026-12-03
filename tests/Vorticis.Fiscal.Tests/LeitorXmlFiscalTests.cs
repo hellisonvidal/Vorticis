@@ -127,4 +127,86 @@ public class LeitorXmlFiscalTests
         var xml = XmlsDeTeste.Nfe(XmlsDeTeste.CnpjEmpresa, XmlsDeTeste.CnpjCliente, 1, 90, Data, [new ItemNfe("5102", 10m)], modelo: "57");
         Assert.Contains("57", Assert.IsType<LeituraInvalida>(LeitorXmlFiscal.Ler(XmlsDeTeste.Bytes(xml))).Motivo);
     }
+
+    [Fact]
+    public void Nfse_nacional_le_ibscbs_nt_reforma_e_eventos_cancelamento_adn()
+    {
+        var chave = new string('2', 50);
+        var xml = $"""
+            <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+              <infNFSe Id="NFS{chave}">
+                <nNFSe>42</nNFSe>
+                <dhProc>2027-02-15T10:30:00-03:00</dhProc>
+                <cStat>100</cStat>
+                <xTribNac>Consultoria em TI</xTribNac>
+                <emit><CNPJ>{XmlsDeTeste.CnpjEmpresa}</CNPJ><xNome>Prestadora Ltda</xNome><enderNac><cMun>3550308</cMun><UF>SP</UF></enderNac></emit>
+                <valores><vBC>10000.00</vBC><pAliqAplic>5.00</pAliqAplic><vISSQN>500.00</vISSQN><vLiq>9500.00</vLiq></valores>
+                <IBSCBS>
+                  <valores>
+                    <vBC>10000.00</vBC>
+                    <uf><pIBSUF>0.05</pIBSUF><pAliqEfetUF>0.05</pAliqEfetUF></uf>
+                    <mun><pIBSMun>0.05</pIBSMun><pAliqEfetMun>0.05</pAliqEfetMun></mun>
+                    <fed><pCBS>11.20</pCBS><pAliqEfetCBS>11.20</pAliqEfetCBS></fed>
+                  </valores>
+                  <totCIBS>
+                    <gIBS><gIBSUFTot><vIBSUF>5.00</vIBSUF></gIBSUFTot><gIBSMunTot><vIBSMun>5.00</vIBSMun></gIBSMunTot><vIBSTot>10.00</vIBSTot></gIBS>
+                    <gCBS><vCBS>1120.00</vCBS></gCBS>
+                  </totCIBS>
+                </IBSCBS>
+                <DPS versao="1.01">
+                  <infDPS Id="DPS123">
+                    <dhEmi>2027-02-15T10:00:00-03:00</dhEmi>
+                    <serie>1</serie>
+                    <nDPS>42</nDPS>
+                    <dCompet>2027-02-01</dCompet>
+                    <toma><CNPJ>{XmlsDeTeste.CnpjCliente}</CNPJ><xNome>Tomadora SA</xNome><end><endNac><cMun>3550308</cMun></endNac></end></toma>
+                    <serv><cServ><cTribNac>010701</cTribNac><xDescServ>Consultoria</xDescServ></cServ></serv>
+                    <valores><vServPrest><vServ>10000.00</vServ></vServPrest><trib><tribMun><tpRetISSQN>1</tpRetISSQN></tribMun></trib></valores>
+                    <IBSCBS><valores><trib><gIBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib></gIBSCBS></trib></valores></IBSCBS>
+                  </infDPS>
+                </DPS>
+              </infNFSe>
+            </NFSe>
+            """;
+
+        var d = Documento(xml);
+        Assert.Equal(ModeloDocumento.NFSe, d.Modelo);
+        Assert.Equal((10m, 1120m, 0m), (d.Totais.Ibs, d.Totais.Cbs, d.Totais.ImpostoSeletivo));
+        var rf = Assert.IsType<TributosReforma>(Assert.Single(d.Itens).Reforma);
+        Assert.Equal(("000", "000001", 10_000m, 5m, 5m, 1120m), (rf.Cst, rf.ClassTrib, rf.Base, rf.IbsUf, rf.IbsMun, rf.Cbs));
+
+        // Cancelamento por substituição (e101103) e por ofício (e105102)
+        var evSubst = $"""<evento xmlns="http://www.sped.fazenda.gov.br/nfse"><infPedReg><chNFSe>{chave}</chNFSe><e101103 /></infPedReg></evento>""";
+        var evOficio = $"""<evento xmlns="http://www.sped.fazenda.gov.br/nfse"><infPedReg><chNFSe>{chave}</chNFSe><e105102 /></infPedReg></evento>""";
+        Assert.Equal(chave, Assert.IsType<LeituraCancelamento>(LeitorXmlFiscal.Ler(Encoding.UTF8.GetBytes(evSubst))).Chave);
+        Assert.Equal(chave, Assert.IsType<LeituraCancelamento>(LeitorXmlFiscal.Ler(Encoding.UTF8.GetBytes(evOficio))).Chave);
+    }
+
+    [Fact]
+    public void Livros_resumo_cfop_e_guias_incluem_ibs_cbs_e_is()
+    {
+        var rf = new TributosReforma("000", "000001", 1000m, 0.05m, 0.50m, 0.05m, 0.50m, 11.2m, 112m, 0, "001", "100", 5m, 50m);
+        var item = new ItemFiscal(1, "P1", "Prod", "12345678", null, "5102", "UN", 1, 1000m, 1000m, 0, 0, 0, 0, 1000m,
+            "00", "0", 1000m, 18m, 180m, 0, 0, null, 0, 0, 0, null, 0, 0, 0, null, 0, 0, 0, 0, 0, 0, Reforma: rf);
+        var linhaItem = new LinhaItemFiscal(1, ModeloDocumento.NFe55, TipoOperacao.Saida, "100", "1", new DateOnly(2027, 2, 10), new DateOnly(2027, 2, 10),
+            SituacaoDocumento.Autorizada, "Cliente", XmlsDeTeste.CnpjCliente, "SP", XmlsDeTeste.Chave(55), false, item);
+
+        var livro = LivrosFiscais.Montar([linhaItem], TipoOperacao.Saida);
+        Assert.Equal((1m, 112m, 50m), (livro[0].Ibs, livro[0].Cbs, livro[0].ImpostoSeletivo));
+        var tabLivro = Vorticis.Fiscal.Relatorios.TabelasFiscais.Livro(TipoOperacao.Saida, livro);
+        Assert.Contains(tabLivro.Colunas, c => c.Titulo == "IBS");
+        Assert.Contains(tabLivro.Colunas, c => c.Titulo == "CBS");
+        Assert.Contains(tabLivro.Colunas, c => c.Titulo == "IS");
+
+        var cfop = LivrosFiscais.ResumirPorCfop([linhaItem]);
+        Assert.Equal((1m, 112m, 50m), (cfop[0].Ibs, cfop[0].Cbs, cfop[0].ImpostoSeletivo));
+        var tabCfop = Vorticis.Fiscal.Relatorios.TabelasFiscais.ResumoCfop(cfop);
+        Assert.Contains(tabCfop.Colunas, c => c.Titulo == "IBS");
+        Assert.Contains(tabCfop.Colunas, c => c.Titulo == "CBS");
+
+        var enc = new Vorticis.Fiscal.Reforma.ApuracaoReformaEncerrada(1, new DateOnly(2027, 2, 1), 112m, 1m, 0m, 0m, 50m, null, DateTime.UtcNow);
+        var guias = Vorticis.Fiscal.Guias.GeradorGuias.DaReforma(enc).ToList();
+        Assert.Equal(3, guias.Count);
+        Assert.Equal(["CBS", "IBS", "IS"], guias.Select(g => g.Tributo));
+    }
 }

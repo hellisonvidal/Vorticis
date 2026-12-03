@@ -43,6 +43,7 @@ public static class LeitorXmlFiscal
                 "cteProc" or "CTe" => LerCte(raiz, xml),
                 "NFSe" => LerNfse(raiz, xml),
                 "CompNfse" or "Nfse" or "InfNfse" or "ConsultarNfseResposta" or "GerarNfseResposta" => LerNfseAbrasf(raiz, xml),
+                _ when Desc(raiz, "infNFSe") is not null && Desc(raiz, "infDPS") is not null => LerNfse(raiz, xml),
                 _ => LerEvento(raiz),
             };
         }
@@ -58,7 +59,10 @@ public static class LeitorXmlFiscal
     {
         var tipo = Valor(raiz, "tpEvento");
         var chave = Valor(raiz, "chNFe") ?? Valor(raiz, "chCTe") ?? Valor(raiz, "chNFSe");
-        var cancelamento = tipo == "110111" || Desc(raiz, "e101101") is not null;
+        var cancelamento = tipo == "110111"
+                           || Desc(raiz, "e101101") is not null   // Cancelamento de NFS-e (ADN)
+                           || Desc(raiz, "e101103") is not null   // Cancelamento por substituição (ADN)
+                           || Desc(raiz, "e105102") is not null;  // Cancelamento por ofício (ADN)
         if (chave is not null && cancelamento) return new LeituraCancelamento(chave.Trim());
         if (chave is not null) return new LeituraInvalida($"Evento {tipo ?? "desconhecido"} ignorado (só cancelamento altera o documento).");
         return new LeituraInvalida($"Arquivo não reconhecido como NF-e, NFC-e, CT-e ou NFS-e nacional (elemento raiz \"{raiz.Name.LocalName}\").");
@@ -99,7 +103,8 @@ public static class LeitorXmlFiscal
             Num(Valor(totais, "vOutro")), vNf,
             Num(Valor(totais, "vBC")), Num(Valor(totais, "vICMS")), Num(Valor(totais, "vBCST")), Num(Valor(totais, "vST")),
             Num(Valor(totais, "vIPI")), Num(Valor(totais, "vPIS")), Num(Valor(totais, "vCOFINS")), 0m, false,
-            Num(Valor(ret, "vRetPIS")), Num(Valor(ret, "vRetCOFINS")), Num(Valor(ret, "vRetCSLL")), Num(Valor(ret, "vIRRF")), Num(Valor(ret, "vRetPrev")));
+            Num(Valor(ret, "vRetPIS")), Num(Valor(ret, "vRetCOFINS")), Num(Valor(ret, "vRetCSLL")), Num(Valor(ret, "vIRRF")), Num(Valor(ret, "vRetPrev")),
+            itens.Sum(i => i.Reforma?.Ibs ?? 0), itens.Sum(i => i.Reforma?.Cbs ?? 0), itens.Sum(i => i.Reforma?.ImpostoSeletivo ?? 0));
 
         return new LeituraDocumento(new DocumentoLido(
             modelo, chave, (Valor(ide, "nNF") ?? "").Trim(), (Valor(ide, "serie") ?? "").Trim(), emissao,
@@ -257,9 +262,14 @@ public static class LeitorXmlFiscal
         var aliqIss = Num(Valor(valoresNfse, "pAliqAplic"), 4);
         if (aliqIss == 0) aliqIss = Num(Valor(tribMun, "pAliq"), 4);
         var issRetido = Valor(tribMun, "tpRetISSQN") is "2" or "3";
-        var vPis = Num(Valor(pisCofins, "vPis"));
-        var vCofins = Num(Valor(pisCofins, "vCofins"));
-        var pisCofinsRetido = Valor(pisCofins, "tpRetPisCofins") == "1";
+        var vPis = Num(Valor(pisCofins, "vPis") ?? Valor(pisCofins, "vPIS"));
+        var vCofins = Num(Valor(pisCofins, "vCofins") ?? Valor(pisCofins, "vCOFINS"));
+        var bcPisCofins = Num(Valor(pisCofins, "vBCPisCofins") ?? Valor(pisCofins, "vBCPISCOFINS"));
+        var aliqPis = Num(Valor(pisCofins, "pAliqPis") ?? Valor(pisCofins, "pAliqPIS"), 4);
+        var aliqCofins = Num(Valor(pisCofins, "pAliqCofins") ?? Valor(pisCofins, "pAliqCOFINS"), 4);
+        var pisCofinsRetido = Valor(pisCofins, "tpRetPisCofins") is "1" or "3";
+
+        var reforma = LerReformaNfse(inf, dps);
 
         var servico = Filho(dps, "serv");
         var cServ = Filho(servico, "cServ");
@@ -270,13 +280,14 @@ public static class LeitorXmlFiscal
         var item = new ItemFiscal(1, Valor(cServ, "cTribNac"), Valor(cServ, "xDescServ"), Valor(cServ, "cNBS"), null, Cfop.Servico, null, 1, vServ,
             vServ, desconto, 0, 0, 0, Math.Round(vServ - desconto, 2),
             null, null, 0, 0, 0, 0, 0, null, 0, 0, 0,
-            Valor(pisCofins, "CST"), Num(Valor(pisCofins, "vBCPisCofins")), Num(Valor(pisCofins, "pAliqPis"), 4), vPis,
-            Valor(pisCofins, "CST"), Num(Valor(pisCofins, "vBCPisCofins")), Num(Valor(pisCofins, "pAliqCofins"), 4), vCofins,
-            bcIss, aliqIss, iss);
+            Valor(pisCofins, "CST"), bcPisCofins, aliqPis, vPis,
+            Valor(pisCofins, "CST"), bcPisCofins, aliqCofins, vCofins,
+            bcIss, aliqIss, iss, Reforma: reforma);
 
         var totais = new TotaisDocumento(vServ, desconto, 0, 0, 0, vServ, 0, 0, 0, 0, 0, vPis, vCofins, iss, issRetido,
             pisCofinsRetido ? vPis : 0, pisCofinsRetido ? vCofins : 0, Num(Valor(tribFed, "vRetCSLL")), Num(Valor(tribFed, "vRetIRRF")),
-            Num(Valor(tribFed, "vRetCP")));
+            Num(Valor(tribFed, "vRetCP")),
+            reforma?.Ibs ?? 0, reforma?.Cbs ?? 0, reforma?.ImpostoSeletivo ?? 0);
 
         var prestador = ParteNfse(emit, "enderNac");
         var tomador = toma is null ? null : ParteNfse(toma, "end");
@@ -285,6 +296,46 @@ public static class LeitorXmlFiscal
             competencia, Valor(inf, "xTribNac") ?? Valor(cServ, "xDescServ"),
             situacaoCStat is "101" or "135" ? SituacaoDocumento.Cancelada : SituacaoDocumento.Autorizada, null,
             prestador, tomador, totais, [item], xml));
+    }
+
+    /// <summary>
+    /// Lê o bloco IBSCBS (e IS, se houver) da NFS-e padrão nacional (NT 004/2025 ADN: grupos IBSCBS em infNFSe e infDPS, ou formato gIBSCBS).
+    /// </summary>
+    private static TributosReforma? LerReformaNfse(XElement inf, XElement dps)
+    {
+        var ibsNfse = Filho(inf, "IBSCBS");
+        var ibsDps = Filho(dps, "IBSCBS") ?? Desc(Filho(dps, "valores"), "IBSCBS");
+        var seletivo = Filho(inf, "IS") ?? Filho(dps, "IS");
+        if (ibsNfse is null && ibsDps is null && seletivo is null) return null;
+
+        var gIbsCbsDps = Desc(ibsDps, "gIBSCBS");
+        var gIbsCbsNfse = Desc(ibsNfse, "gIBSCBS");
+        var valNfse = Filho(ibsNfse, "valores");
+        var totCibs = Filho(ibsNfse, "totCIBS");
+        var gIbsTot = Filho(totCibs, "gIBS");
+        var gCbsTot = Filho(totCibs, "gCBS");
+
+        var cst = Valor(gIbsCbsDps, "CST") ?? Valor(ibsDps, "CST") ?? Valor(ibsNfse, "CST") ?? Valor(gIbsCbsNfse, "CST");
+        var classTrib = Valor(gIbsCbsDps, "cClassTrib") ?? Valor(ibsDps, "cClassTrib") ?? Valor(ibsNfse, "cClassTrib") ?? Valor(gIbsCbsNfse, "cClassTrib");
+
+        var bc = Num(Valor(valNfse, "vBC") ?? Valor(gIbsCbsNfse, "vBC") ?? Valor(gIbsCbsDps, "vBC"));
+        var uf = Filho(valNfse, "uf") ?? Filho(gIbsCbsNfse, "gIBSUF") ?? Filho(gIbsCbsDps, "gIBSUF");
+        var mun = Filho(valNfse, "mun") ?? Filho(gIbsCbsNfse, "gIBSMun") ?? Filho(gIbsCbsDps, "gIBSMun");
+        var fed = Filho(valNfse, "fed") ?? Filho(gIbsCbsNfse, "gCBS") ?? Filho(gIbsCbsDps, "gCBS");
+
+        var aliqUf = Num(Valor(uf, "pAliqEfetUF") ?? Valor(uf, "pIBSUF"), 4);
+        var aliqMun = Num(Valor(mun, "pAliqEfetMun") ?? Valor(mun, "pIBSMun"), 4);
+        var aliqCbs = Num(Valor(fed, "pAliqEfetCBS") ?? Valor(fed, "pCBS"), 4);
+        var red = Num(Valor(fed, "pRedAliqCBS") ?? Valor(uf, "pRedAliqUF") ?? Valor(Filho(fed, "gRed"), "pRedAliq"), 4);
+
+        var vIbsUf = Num(Valor(Filho(gIbsTot, "gIBSUFTot"), "vIBSUF") ?? Valor(uf, "vIBSUF"));
+        var vIbsMun = Num(Valor(Filho(gIbsTot, "gIBSMunTot"), "vIBSMun") ?? Valor(mun, "vIBSMun"));
+        if (vIbsUf == 0 && vIbsMun == 0)
+            vIbsUf = Num(Valor(gIbsTot, "vIBSTot"));
+        var vCbs = Num(Valor(gCbsTot, "vCBS") ?? Valor(fed, "vCBS"));
+
+        return new TributosReforma(cst, classTrib, bc, aliqUf, vIbsUf, aliqMun, vIbsMun, aliqCbs, vCbs, red,
+            Valor(seletivo, "CSTIS"), Valor(seletivo, "cClassTribIS"), Num(Valor(seletivo, "pIS"), 4), Num(Valor(seletivo, "vIS")));
     }
 
     /// <summary>

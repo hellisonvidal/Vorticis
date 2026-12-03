@@ -55,13 +55,13 @@ public sealed class ServicosFiscais
         Simples = new ServicoSimplesNacional(repoSimples, repoDocumentos, Parametros, autorizador, Opcao);
         Retencoes = new ServicoRetencoes(repoRetencoes, repoDocumentos, Parametros, autorizador);
         Lucro = new ServicoLucro(repoLucro, repoDocumentos, repoRetencoes, Parametros, autorizador);
+        Reforma = new Reforma.ServicoReformaTributaria(ds, Parametros, autorizador, Opcao);
         var repoGuias = new RepositorioGuias(ds);
-        Guias = new ServicoGuias(repoGuias, repoSimples, repoLucro, repoRetencoes, Retencoes, autorizador);
+        Guias = new ServicoGuias(repoGuias, repoSimples, repoLucro, repoRetencoes, Retencoes, autorizador, Reforma.ListarEncerradasAsync);
         ImportacaoChave = new Sefaz.ServicoImportacaoChave(ds, Documentos, autorizador);
         Efd = new ServicoEfd(new RepositorioEfd(ds), autorizador, app.AssinadorSped);
         Fechamento = new Fechamento.ServicoFechamentoFiscal(ds, autorizador);
         NotasPorCentro = new ServicoNotasPorCentro(ds, autorizador);
-        Reforma = new Reforma.ServicoReformaTributaria(ds, Parametros, autorizador, Opcao);
         Classificacoes = new Reforma.ServicoClassificacaoTributaria(ds, Parametros, autorizador);
         Tabelas = new ServicoTabelasFiscais(Parametros);
         SimplesReforma = new Reforma.ServicoSimplesReforma(Simples, Reforma, repoSimples, repoDocumentos, Parametros, autorizador, Opcao);

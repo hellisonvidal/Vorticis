@@ -23,12 +23,13 @@ public interface IRepositorioGuias
     Task<bool> ExcluirAsync(long empresaId, long id, CancellationToken ct);
 }
 
-/// <summary>Guias a pagar por competência e vencimento: DAS, DARF com código de receita, GPS/DCTFWeb (informativo) e ISS.</summary>
+/// <summary>Guias a pagar por competência e vencimento: DAS, DARF com código de receita, GPS/DCTFWeb (informativo), ISS e IBS/CBS/IS.</summary>
 public sealed class ServicoGuias(IRepositorioGuias repositorio, IRepositorioSimples simples, IRepositorioLucro lucro, IRepositorioRetencoes retencoes,
-                                 ServicoRetencoes servicoRetencoes, Autorizador autorizador)
+                                 ServicoRetencoes servicoRetencoes, Autorizador autorizador,
+                                 Func<long, DateOnly, DateOnly, CancellationToken, Task<IReadOnlyList<Reforma.ApuracaoReformaEncerrada>>>? listarReforma = null)
 {
     /// <summary>
-    /// Gera as guias das competências do intervalo a partir das apurações salvas (Simples, Lucro Presumido/Real, PIS/COFINS) e das retenções
+    /// Gera as guias das competências do intervalo a partir das apurações salvas (Simples, Lucro Presumido/Real, PIS/COFINS, IBS/CBS/IS) e das retenções
     /// efetuadas. Pode ser repetida: guias abertas são refeitas, as pagas ficam como estão.
     /// </summary>
     public async Task<Resultado<int>> GerarAsync(long empresaId, DateOnly competenciaInicio, DateOnly competenciaFim, long usuarioId, CancellationToken ct = default)
@@ -48,6 +49,8 @@ public sealed class ServicoGuias(IRepositorioGuias repositorio, IRepositorioSimp
             guias.AddRange((await lucro.ListarApuracoesAsync(empresaId, ano, ct))
                 .Where(a => new DateOnly(a.Resultado.Fim.Year, a.Resultado.Fim.Month, 1) is var comp && comp >= ini && comp <= fim).SelectMany(a => GeradorGuias.DoLucro(a, p)));
         }
+        if (listarReforma is not null)
+            guias.AddRange((await listarReforma(empresaId, ini, fim, ct)).SelectMany(GeradorGuias.DaReforma));
         var retidas = await retencoes.ListarAsync(empresaId, ini, fim.AddMonths(1).AddDays(-1), SentidoRetencao.Efetuada, null, ct);
         guias.AddRange(GeradorGuias.DasRetencoes(retidas, p));
         return Resultado<int>.Ok(await repositorio.SubstituirGeradasAsync(empresaId, ini, fim, guias, usuarioId, ct));

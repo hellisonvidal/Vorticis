@@ -12,13 +12,18 @@ public partial class ApuracaoIbsCbsViewModel(IContexto contexto) : RelatorioFisc
 {
     [ObservableProperty] private DateTime? _competencia = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
     [ObservableProperty] private string _avisosTexto = "";
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(PodeEncerrar), nameof(PodeReabrir))] private ApuracaoReforma? _apuracao;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(PodeEncerrar), nameof(PodeReabrir), nameof(PodeGerarGuias))] private ApuracaoReforma? _apuracao;
     /// <summary>Encerrar também lança na contabilidade a compensação dos créditos com os débitos.</summary>
     [ObservableProperty] private bool _contabilizar = true;
+    [ObservableProperty] private string _kpiIbs = "R$ 0,00";
+    [ObservableProperty] private string _kpiCbs = "R$ 0,00";
+    [ObservableProperty] private string _kpiIs = "R$ 0,00";
+    [ObservableProperty] private string _kpiTotalRecolher = "R$ 0,00";
     private DateOnly _apurada;
 
     public bool PodeEncerrar => Apuracao is { Informativa: false, Encerrada: null };
     public bool PodeReabrir => Apuracao?.Encerrada is not null;
+    public bool PodeGerarGuias => Apuracao?.Encerrada is { } e && (e.RecolherIbs + e.RecolherCbs + e.ImpostoSeletivo) > 0;
 
     protected override string TituloRelatorio => "Apuração de IBS e CBS";
     protected override string Parametros => $"Competência {_apurada:MM/yyyy}";
@@ -33,6 +38,10 @@ public partial class ApuracaoIbsCbsViewModel(IContexto contexto) : RelatorioFisc
         Apuracao = a;
         Mostrar(a.Tabela());
         AvisosTexto = string.Join(Environment.NewLine, a.Avisos());
+        KpiIbs = a.IbsAPagar > 0 ? $"R$ {Numeros.Moeda(a.IbsAPagar)}" : a.IbsCredor > 0 ? $"Credor R$ {Numeros.Moeda(a.IbsCredor)}" : "R$ 0,00";
+        KpiCbs = a.CbsAPagar > 0 ? $"R$ {Numeros.Moeda(a.CbsAPagar)}" : a.CbsCredor > 0 ? $"Credor R$ {Numeros.Moeda(a.CbsCredor)}" : "R$ 0,00";
+        KpiIs = $"R$ {Numeros.Moeda(a.ImpostoSeletivo)}";
+        KpiTotalRecolher = $"R$ {Numeros.Moeda(a.IbsAPagar + a.CbsAPagar + a.ImpostoSeletivo)}";
     }
 
     [RelayCommand]
@@ -67,5 +76,14 @@ public partial class ApuracaoIbsCbsViewModel(IContexto contexto) : RelatorioFisc
         var a = await app.Fiscal().Reforma.ApurarAsync(empresa, c, usuario);
         if (a.Sucesso) Exibir(a.Valor!, c);
         Mensagem = $"Apuração de {c:MM/yyyy} reaberta.";
+    });
+
+    [RelayCommand]
+    private Task GerarGuiasAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    {
+        var c = Mes();
+        var r = await app.Fiscal().Guias.GerarAsync(empresa, c, c, usuario);
+        if (!r.Sucesso) { MostrarResultado(r, ""); return; }
+        Mensagem = $"Guias da competência {c:MM/yyyy} atualizadas ({r.Valor} guia(s) em Obrigações › Guias de recolhimento).";
     });
 }

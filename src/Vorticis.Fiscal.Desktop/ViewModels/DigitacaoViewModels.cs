@@ -556,9 +556,13 @@ public abstract partial class DigitacaoDocumentoViewModel(IContexto contexto) : 
         Lista.Clear();
         foreach (var d in linhas) Lista.Add(new DocumentoLinha(d));
         var vivas = linhas.Where(d => d.Situacao != SitDoc.Cancelada).ToList();
+        var (vIbs, vCbs, vIs) = (vivas.Sum(d => d.Totais.Ibs), vivas.Sum(d => d.Totais.Cbs), vivas.Sum(d => d.Totais.ImpostoSeletivo));
+        var reforma = vIbs > 0 || vCbs > 0 || vIs > 0
+            ? $" · IBS {Numeros.Moeda(vIbs)} · CBS {Numeros.Moeda(vCbs)}" + (vIs > 0 ? $" · IS {Numeros.Moeda(vIs)}" : "")
+            : "";
         TotaisLista = $"{linhas.Count} nota(s) · Valor total {Numeros.Moeda(vivas.Sum(d => d.Totais.Total))} · ICMS {Numeros.Moeda(vivas.Sum(d => d.Totais.Icms))} · " +
                       $"IPI {Numeros.Moeda(vivas.Sum(d => d.Totais.Ipi))} · PIS {Numeros.Moeda(vivas.Sum(d => d.Totais.Pis))} · COFINS {Numeros.Moeda(vivas.Sum(d => d.Totais.Cofins))} · " +
-                      $"ISS {Numeros.Moeda(vivas.Sum(d => d.Totais.Iss))}" + (linhas.Count > vivas.Count ? $" (sem as {linhas.Count - vivas.Count} cancelada(s))" : "");
+                      $"ISS {Numeros.Moeda(vivas.Sum(d => d.Totais.Iss))}{reforma}" + (linhas.Count > vivas.Count ? $" (sem as {linhas.Count - vivas.Count} cancelada(s))" : "");
     }
 
     /// <summary>Seleciona a linha na grade sem recarregar a nota nos campos (o que está na tela já é o que acabou de ser gravado).</summary>
