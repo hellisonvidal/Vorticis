@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 using Vorticis.Application.Sistema;
 using Vorticis.Desktop.Comum.ViewModels;
 using Vorticis.Domain.Seguranca;
+using Vorticis.Folha.Esocial;
+using Vorticis.Folha.Regras;
 using Vorticis.Folha.Servicos;
 
 namespace Vorticis.Folha.Desktop.ViewModels;
@@ -24,9 +26,10 @@ public sealed class EtapaEsocialLinha(EtapaEsocial e)
 }
 
 /// <summary>
-/// Obrigações › eSocial › Assistente de configuração: confere, etapa por etapa, o que falta para gerar e transmitir os eventos
-/// da competência (empregador, responsável, ambiente, rubricas, lotações, trabalhadores, folha e certificado digital) e leva à
-/// tela onde cada pendência se corrige. No fim, gera os eventos e abre a transmissão.
+/// Obrigações › eSocial › Assistente de geração e envio: confere, etapa por etapa, o que falta para gerar e transmitir os eventos
+/// da competência (empregador, responsável, ambiente, rubricas, lotações, trabalhadores, folha e certificado digital), inclui
+/// opção de Simples Nacional Serviços (Anexo III com 28% Fator R × Anexo V) com cálculo automático de pró-labore e permite
+/// gerar e enviar os eventos diretamente.
 /// </summary>
 public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloViewModel(contexto)
 {
@@ -36,6 +39,20 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(TemSelecionada), nameof(Pendencias), nameof(PodeCorrigir), nameof(TextoCorrigir), nameof(EhUltima))]
     private EtapaEsocialLinha? _selecionada;
     [ObservableProperty] private string _resumo = "Clique em Verificar para conferir a empresa etapa por etapa.";
+
+    // Simples Nacional — Serviços (Fator R 28% Anexo III × Anexo V)
+    [ObservableProperty] private bool _simplesAnexoIII = true;
+    [ObservableProperty] private bool _simplesAnexoV;
+    [ObservableProperty] private decimal? _faturamentoMes;
+    [ObservableProperty] private decimal? _rbt12;
+    [ObservableProperty] private decimal? _folha11Meses;
+    [ObservableProperty] private decimal? _aliquotaAnexoIII = 6m;
+    [ObservableProperty] private decimal? _aliquotaAnexoV = 15.5m;
+    [ObservableProperty] private string _resumoFatorR = "Informe o faturamento do mês e clique em Calcular comparativo (Anexo III 28% × Anexo V).";
+    private ResultadoFatorR? _ultimoFatorR;
+
+    partial void OnSimplesAnexoIIIChanged(bool value) { if (value) SimplesAnexoV = false; }
+    partial void OnSimplesAnexoVChanged(bool value) { if (value) SimplesAnexoIII = false; }
 
     public bool TemSelecionada => Selecionada is not null;
     public IReadOnlyList<string> Pendencias => Selecionada?.E.Pendencias ?? [];
@@ -125,6 +142,65 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
         if (tela is not null) Contexto.AbrirTela(tela);
     }
 
+    /// <summary>Calcula o comparativo Anexo III (Fator R 28% sobre faturamento) × Anexo V para empresas de serviços do Simples Nacional.</summary>
+    [RelayCommand]
+    private Task CalcularFatorRAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    {
+        var fat = FaturamentoMes ?? 0m;
+        if (fat <= 0m) { Erros.Add("Informe o faturamento do mês (maior que zero) para calcular o Fator R."); return; }
+        var comp = FolhaExtensoes.InicioMes(Competencia);
+        var legais = await app.Folha().Cadastros.ListarTabelasLegaisAsync(empresa, usuario);
+        var tabelas = TabelasLegais.Em(comp, legais);
+        var pProLabore = ParametrosProLabore.Em(comp, legais);
+        var calculosFolha = await app.Folha().Folha.ListarCalculosAsync(empresa, comp, null, usuario);
+        var folhaAtualMes = calculosFolha.Sum(c => c.TotalProventos);
+        var opcao = SimplesAnexoV ? OpcaoAnexoSimplesServicos.AnexoV : OpcaoAnexoSimplesServicos.AnexoIII_FatorR;
+
+        var entrada = new EntradaFatorR(fat, Rbt12 ?? 0m, folhaAtualMes, Folha11Meses ?? 0m, opcao,
+            AliquotaAnexoIII ?? 6m, AliquotaAnexoV ?? 15.5m);
+        _ultimoFatorR = CalculadoraFatorR.Calcular(entrada, tabelas, pProLabore);
+        ResumoFatorR = _ultimoFatorR.Resumo;
+        Mensagem = _ultimoFatorR.Resumo;
+    }, Permissao.FolhaESocial);
+
+    /// <summary>
+    /// Simples Nacional (Serviços): aplica a opção escolhida (Anexo III com 28% ou Anexo V), calcula o pró-labore quando
+    /// necessário para atingir 28%, gera todos os eventos do eSocial da competência e envia automaticamente.
+    /// </summary>
+    [RelayCommand]
+    private Task AplicarFatorRGerarEnviarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    {
+        if (_ultimoFatorR is null)
+        {
+            await CalcularFatorRAsync();
+            if (_ultimoFatorR is null) return;
+        }
+        var comp = FolhaExtensoes.InicioMes(Competencia);
+        var detalhes = new List<string>();
+
+        if (_ultimoFatorR.Opcao == OpcaoAnexoSimplesServicos.AnexoIII_FatorR && _ultimoFatorR.ProLaboreSugeridoMes > 0)
+        {
+            var socios = await app.Folha().ProLabore.ListarAsync(empresa, usuario);
+            var socio = socios.FirstOrDefault(s => s.Retira) ?? socios.FirstOrDefault();
+            if (socio is null)
+            {
+                Erros.Add("Cadastre ao menos um sócio em Cadastros › Empresas (aba Sócios) para lançar o pró-labore de 28% automaticamente.");
+                return;
+            }
+            var grav = await app.Folha().ProLabore.GravarAsync(empresa, socio with { Retira = true, Valor = _ultimoFatorR.ProLaboreSugeridoMes, Inicio = socio.Inicio ?? comp }, usuario);
+            if (!grav.Sucesso) { MostrarResultado(grav, ""); return; }
+            var calc = await app.Folha().ProLabore.CalcularAsync(empresa, comp, usuario);
+            if (!calc.Sucesso) { MostrarResultado(calc, ""); return; }
+            detalhes.Add($"Pró-labore ajustado para {Vorticis.Domain.Comum.Formato.Moeda(_ultimoFatorR.ProLaboreSugeridoMes)} ({socio.Nome}) e calculado");
+        }
+        else if (_ultimoFatorR.Opcao == OpcaoAnexoSimplesServicos.AnexoV)
+        {
+            detalhes.Add("Opção Anexo V (sem exigência de 28% de folha)");
+        }
+
+        await GerarEEnviarInternoAsync(app, empresa, usuario, comp, detalhes);
+    }, Permissao.FolhaESocial);
+
     /// <summary>Última etapa: gera todos os eventos da competência (os já enviados não são regerados).</summary>
     [RelayCommand]
     private Task GerarEventosAsync() => ExecutarAsync(async (app, empresa, usuario) =>
@@ -134,8 +210,53 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
         foreach (var a in r.Valor.Avisos) Erros.Add(a);
         await VerificarAsync();
         Mensagem = $"{r.Valor.Gerados} evento(s) gerado(s)" + (r.Valor.Ignorados > 0 ? $"; {r.Valor.Ignorados} já enviado(s) mantido(s)" : "") +
-                   ". Agora use Abrir Transmissão para assinar e enviar (comece pela produção restrita).";
+                   ". Agora use Gerar e enviar agora ou Abrir Transmissão.";
     }, Permissao.FolhaESocial);
+
+    /// <summary>Gera todos os eventos da competência e transmite automaticamente usando o certificado padrão configurado.</summary>
+    [RelayCommand]
+    private Task GerarEEnviarEventosAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+        await GerarEEnviarInternoAsync(app, empresa, usuario, FolhaExtensoes.InicioMes(Competencia), []), Permissao.FolhaESocial);
+
+    private async Task GerarEEnviarInternoAsync(Vorticis.Infra.VorticisApp app, long empresa, long usuario, DateOnly comp, List<string> prefixos)
+    {
+        var ger = await app.Folha().ESocial.GerarAsync(empresa, comp, [.. EventosEsocial.Todos.Select(t => t.Tipo)], usuario);
+        if (!ger.Sucesso) { MostrarResultado(ger, ""); return; }
+        foreach (var a in ger.Valor.Avisos) Erros.Add(a);
+        prefixos.Add($"{ger.Valor.Gerados} evento(s) gerado(s)");
+
+        var pendentes = (await app.Folha().ESocial.ListarAsync(empresa, comp, usuario))
+            .Where(e => e.Status is "GERADO" or "ASSINADO" or "EXPORTADO" || (e.Status == "ERRO" && e.CodigoResposta is null))
+            .Select(e => e.Id).ToList();
+
+        if (pendentes.Count == 0)
+        {
+            await VerificarAsync();
+            Mensagem = string.Join(" · ", prefixos) + ". Nenhum evento pendente de transmissão.";
+            return;
+        }
+
+        var cfg = await app.Folha().Cadastros.ObterConfiguracaoAsync(empresa, usuario);
+        var papelAssinatura = cfg.TransmissorEsocial switch { "PROCURADOR" => PapelAssinatura.Procurador, "CONTADOR" => PapelAssinatura.Contador, _ => PapelAssinatura.Responsavel };
+        var papelTransmissor = cfg.TransmissorEsocial switch { "PROCURADOR" => PapelTransmissor.Procurador, "CONTADOR" => PapelTransmissor.Contador, _ => PapelTransmissor.Empregador };
+        var ambiente = cfg.AmbienteEsocial == 1 ? AmbienteEsocial.Producao : AmbienteEsocial.ProducaoRestrita;
+
+        var cert = await CertificadosPadrao.AbrirParaEsocialAsync(Contexto, papelAssinatura);
+        if (!cert.Sucesso)
+        {
+            await VerificarAsync();
+            foreach (var e in cert.Erros) Erros.Add(e);
+            Mensagem = string.Join(" · ", prefixos) + ". Eventos prontos, mas não foi possível abrir o certificado para envio automático (use Abrir Transmissão).";
+            return;
+        }
+
+        using var certificado = cert.Valor;
+        var envio = await app.Folha().Transmissao.AssinarEEnviarAsync(empresa, comp, pendentes, ambiente, papelTransmissor, certificado, usuario, ambiente == AmbienteEsocial.Producao);
+        if (!envio.Sucesso) { MostrarResultado(envio, ""); await VerificarAsync(); return; }
+        foreach (var a in envio.Valor.Avisos) Erros.Add(a);
+        await VerificarAsync();
+        Mensagem = string.Join(" · ", prefixos) + $" · {envio.Valor.Assinados} assinado(s) e {envio.Valor.Enviados} enviado(s) em {envio.Valor.Lotes} lote(s) ({(ambiente == AmbienteEsocial.Producao ? "Produção" : "Produção restrita")}).";
+    }
 
     [RelayCommand]
     private void AbrirTransmissao() => Contexto.AbrirTela(FolhaTelas.Transmissao);

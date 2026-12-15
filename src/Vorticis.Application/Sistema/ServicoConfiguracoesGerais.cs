@@ -11,6 +11,12 @@ public sealed record BackupAutomatico(bool Ligado = true, int Manter = BackupAut
     public const int ManterPadrao = 7, ManterMaximo = 90;
 }
 
+/// <summary>Cópia automática dos backups para uma pasta sincronizada (Google Drive para Desktop ou OneDrive).</summary>
+public sealed record BackupNuvem(bool Ligado = false, string? Pasta = null, int Manter = BackupNuvem.ManterPadrao)
+{
+    public const int ManterPadrao = 14, ManterMaximo = 90;
+}
+
 /// <summary>Configurações › Configurações gerais (valem para todos os usuários e empresas).</summary>
 public sealed class ServicoConfiguracoesGerais(IRepositorioConfiguracao repositorio)
 {
@@ -59,6 +65,37 @@ public sealed class ServicoConfiguracoesGerais(IRepositorioConfiguracao reposito
     /// <summary>Marca o dia do backup automático (antes de gerar: outro computador que entrar em seguida não repete).</summary>
     public Task MarcarBackupAutomaticoAsync(DateTimeOffset quando, CancellationToken ct = default)
         => repositorio.GravarAsync(new Dictionary<string, string?> { [ChaveBackupUltimo] = quando.ToUniversalTime().ToString("O") }, null, ct);
+
+    private const string ChaveNuvemLigado = "backup_nuvem_ligado", ChaveNuvemPasta = "backup_nuvem_pasta", ChaveNuvemManter = "backup_nuvem_manter";
+
+    /// <summary>Configuração da cópia automática para pasta sincronizada (Google Drive / OneDrive).</summary>
+    public async Task<BackupNuvem> BackupNuvemAsync(CancellationToken ct = default)
+    {
+        var v = await repositorio.LerAsync([ChaveNuvemLigado, ChaveNuvemPasta, ChaveNuvemManter], ct);
+        string? L(string k) => v.TryGetValue(k, out var x) && x.Valor.Length > 0 ? x.Valor : null;
+        return new BackupNuvem(L(ChaveNuvemLigado) == "1",
+                               L(ChaveNuvemPasta),
+                               int.TryParse(L(ChaveNuvemManter), out var m) ? Math.Clamp(m, 1, BackupNuvem.ManterMaximo) : BackupNuvem.ManterPadrao);
+    }
+
+    public async Task<Resultado> SalvarBackupNuvemAsync(SessaoUsuario admin, bool ligado, string? pasta, int manter, CancellationToken ct = default)
+    {
+        if (!admin.Administrador) return Resultado.Falha("Somente o administrador configura o backup na nuvem.");
+        if (manter is < 1 or > BackupNuvem.ManterMaximo) return Resultado.Falha($"Guarde de 1 a {BackupNuvem.ManterMaximo} backups na nuvem.");
+        var p = string.IsNullOrWhiteSpace(pasta) ? "" : pasta.Trim();
+        if (ligado)
+        {
+            if (p.Length == 0) return Resultado.Falha("Informe a pasta sincronizada do Google Drive ou OneDrive.");
+            if (!ServicoBackup.PodeGravar(p)) return Resultado.Falha($"Não é possível gravar na pasta {p}.");
+        }
+        await repositorio.GravarAsync(new Dictionary<string, string?>
+        {
+            [ChaveNuvemLigado] = ligado ? "1" : "0",
+            [ChaveNuvemPasta] = p,
+            [ChaveNuvemManter] = manter.ToString(),
+        }, admin.Id, ct);
+        return Resultado.Ok();
+    }
 
     public const string TextoConfirmacaoLimpeza = "LIMPAR";
 

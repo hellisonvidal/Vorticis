@@ -219,8 +219,8 @@ public sealed class ServicoErp(VorticisApp app)
                 VALUES (@e, @p, @d, @t, @q, @c, @ped, @o, @u)
                 """, ct, ("e", empresa), ("p", i.ProdutoId), ("d", data), ("t", venda ? "SAIDA" : "ENTRADA"), ("q", venda ? -i.Quantidade : i.Quantidade),
                 ("c", venda ? 0m : Math.Round(i.Total / i.Quantidade, 4)), ("ped", p.Id), ("o", $"Nota {numeroNota.Trim()}"), ("u", usuario));
-        await _db.ExecutarAsync("UPDATE erp.pedido SET situacao = 'CONCLUIDO', documento_id = @d, concluido_em = @dt WHERE id = @id",
-                                ct, ("d", gravada.Valor), ("dt", data), ("id", p.Id));
+        await _db.ExecutarAsync("UPDATE erp.pedido SET situacao = 'CONCLUIDO', documento_id = @d, concluido_em = @dt WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTO'",
+                                ct, ("d", gravada.Valor), ("dt", data), ("id", p.Id), ("e", empresa));
         return gravada;
     }
 

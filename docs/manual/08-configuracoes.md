@@ -20,6 +20,12 @@ O sistema faz sozinho **um backup por dia**: no primeiro acesso do dia, em qualq
 3. Os automáticos têm o nome começando por *automatico_*; os mais antigos que passarem do limite são apagados. Os backups feitos com **Fazer backup agora** nunca são apagados sozinhos.
 4. Embaixo aparece a data do **último backup automático**.
 
+### Cópia na nuvem (Google Drive / OneDrive)
+1. Marque **Copiar backups para pasta sincronizada (Google Drive / OneDrive)**.
+2. Clique em **Detectar Drive / OneDrive** para preencher automaticamente a pasta sincronizada do computador, ou use **Escolher pasta...** para indicar outra pasta.
+3. Em **Guardar os últimos**, informe quantos backups manter na nuvem (padrão **14**, de 1 a 90) e clique em **Gravar nuvem**.
+4. A partir daí, todo backup feito à mão (**Fazer backup agora**) ou pelo **backup automático diário** é copiado automaticamente para a pasta sincronizada, que o Google Drive para Desktop ou o OneDrive envia à nuvem.
+
 ### Restaurar
 1. Selecione o arquivo e clique em **Restaurar backup selecionado...**.
 2. Informe a **senha de administrador** (padrão `VORTICIS`, alterável em *Senha do administrador e limpeza do banco*).

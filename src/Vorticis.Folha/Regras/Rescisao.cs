@@ -180,18 +180,22 @@ public static class CalculadoraRescisao
                 itens.Add(Novo(RubricasPadrao.TercoFeriasProporcionais, avosFerias, Dinheiro.Arredondar(valor) / 3m, "1/3 constitucional sobre as férias proporcionais"));
             }
 
-            var avos13 = CalculadoraDecimoTerceiro.Avos(f.Admissao, dataProjetada, dataProjetada.Year);
+            var avos13 = dataProjetada.Year > s.DataDesligamento.Year
+                ? CalculadoraDecimoTerceiro.Avos(f.Admissao, new DateOnly(s.DataDesligamento.Year, 12, 31), s.DataDesligamento.Year)
+                  + CalculadoraDecimoTerceiro.Avos(f.Admissao, dataProjetada, dataProjetada.Year)
+                : CalculadoraDecimoTerceiro.Avos(f.Admissao, dataProjetada, s.DataDesligamento.Year);
             if (avos13 > 0)
             {
                 itens.Add(Novo(RubricasPadrao.DecimoProporcional, avos13, remuneracao / 12m * avos13,
-                    $"{avos13}/12 avos de {dataProjetada.Year} x {memoRem}" + (dataProjetada != s.DataDesligamento ? "; inclui a projeção do aviso prévio" : "")));
+                    $"{avos13}/12 avos de {s.DataDesligamento.Year}" + (dataProjetada.Year > s.DataDesligamento.Year ? $"/{dataProjetada.Year}" : "") +
+                    $" x {memoRem}" + (dataProjetada != s.DataDesligamento ? "; inclui a projeção do aviso prévio" : "")));
                 if (s.DecimoPrimeiraParcelaPaga > 0)
                     itens.Add(Novo(RubricasPadrao.AdiantamentoDecimo, 0, s.DecimoPrimeiraParcelaPaga, "1ª parcela do 13º já paga"));
             }
         }
 
         // INSS/IRRF/FGTS: o fechamento comum trata o saldo de salário (mensal); o 13º tem tributação exclusiva à parte
-        var resultado = CalculadoraFolhaMensal.Fechar(f, itens, ctx with { Acumulado = AcumuladoMes.Nenhum }, Novo);
+        var resultado = CalculadoraFolhaMensal.Fechar(f, itens, ctx, Novo);
         var extra = new List<ItemCalculo>();
         decimal inss13 = 0, irrf13 = 0;
         var memInss = resultado.MemoriaInss;

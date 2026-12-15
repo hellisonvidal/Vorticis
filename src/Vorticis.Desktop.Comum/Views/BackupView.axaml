@@ -40,6 +40,29 @@
           </WrapPanel>
         </StackPanel>
       </Border>
+      <Border Name="BackupNuvem" Classes="pilula" CornerRadius="8" Padding="12,8">
+        <StackPanel Spacing="6">
+          <CheckBox Content="Copiar backups para pasta sincronizada (Google Drive / OneDrive)" IsChecked="{Binding NuvemLigado}" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsEnabled="{Binding NuvemLigado}">
+            <TextBlock Text="Pasta nuvem" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Text="{Binding PastaNuvem}" Watermark="Ex.: C:\Users\...\OneDrive\Backups Vorticis ou G:\Meu Drive\Backups Vorticis" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button Content="Escolher pasta..." Click="EscolherPastaNuvem" />
+              <Button Content="Detectar Drive / OneDrive" Command="{Binding DetectarNuvemCommand}" />
+              <Button Content="Abrir pasta" Command="{Binding AbrirPastaNuvemCommand}" />
+            </StackPanel>
+          </Grid>
+          <WrapPanel ItemSpacing="8" LineSpacing="4" IsEnabled="{Binding NuvemLigado}">
+            <TextBlock Text="Guardar os últimos" VerticalAlignment="Center" />
+            <NumericUpDown Value="{Binding NuvemManter}" Minimum="1" Maximum="90" FormatString="0" Width="110" />
+            <TextBlock Text="backups na nuvem (os mais antigos são apagados automaticamente)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TxSutil}" />
+          </WrapPanel>
+          <WrapPanel ItemSpacing="10" LineSpacing="4">
+            <Button Content="Gravar nuvem" Command="{Binding SalvarNuvemCommand}" />
+            <TextBlock Text="{Binding ResumoNuvem}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TxSutil}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
     </StackPanel>
     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,8,0,0">
       <StackPanel Spacing="6">

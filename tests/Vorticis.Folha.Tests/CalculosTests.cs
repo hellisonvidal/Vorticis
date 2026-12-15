@@ -309,7 +309,7 @@ public class InformeRendimentosTests
         var a = r.Single(i => i.FuncionarioId == 1);
         Assert.Equal(3000m + 3000m - 100m, a.Rendimentos);
         Assert.Equal((490m, 70m, 300m), (a.Previdencia, a.Irrf, a.Pensao));
-        Assert.Equal((2700m, 25m), (a.Decimo, a.IrrfDecimo));
+        Assert.Equal((2675m, 25m), (a.Decimo, a.IrrfDecimo));
         Assert.Equal(265m, a.OutrosIsentos);
         Assert.Contains(a.DetalheOutros, d => d.Descricao == "Rubrica 7777" && d.Valor == 200m);
         var b = r.Single(i => i.FuncionarioId == 2);

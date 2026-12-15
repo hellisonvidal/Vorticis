@@ -149,7 +149,7 @@ public class GeradorGuiasTests
         var irrf = guias.Single(g => g.Tributo == "IRRF");
         Assert.Equal((200m, "1708", new DateOnly(2026, 4, 20)), (irrf.Valor, irrf.CodigoReceita, irrf.Vencimento));   // sofrida não entra
         var csrf = guias.Single(g => g.Tributo == "CSRF");
-        Assert.Equal((465m, "5952", new DateOnly(2026, 4, 30)), (csrf.Valor, csrf.CodigoReceita, csrf.Vencimento));   // 4,65% de 10.000
+        Assert.Equal((465m, "5952", new DateOnly(2026, 4, 20)), (csrf.Valor, csrf.CodigoReceita, csrf.Vencimento));   // 4,65% de 10.000; venc. dia 20 (Lei 13.137/2015)
         var inss = guias.Single(g => g.Tributo == "INSS");
         Assert.Equal((DocumentoGuia.DctfWeb, "2631", new DateOnly(2026, 4, 20)), (inss.Documento, inss.CodigoReceita, inss.Vencimento));
         Assert.Equal((DocumentoGuia.Iss, new DateOnly(2026, 4, 10)), (guias.Single(g => g.Tributo == "ISS").Documento, guias.Single(g => g.Tributo == "ISS").Vencimento));

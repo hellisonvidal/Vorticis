@@ -204,7 +204,15 @@ As etapas:
 6. **Trabalhadores (S-2200):** o cadastro de cada funcionário ativo na competência. Quem tiver dado faltando aparece com a matrícula, o nome e o campo a corrigir (por exemplo, o CNPJ do sindicato).
 7. **Folha da competência (S-1200, S-1210 e S-1299):** a folha precisa estar calculada; o ideal é fechar a competência antes de transmitir.
 8. **Certificado digital:** o certificado padrão de quem transmite, dentro da validade (em *Configurações › Certificados digitais*; só o administrador vê).
-9. **Gerar e transmitir:** mostra os eventos já gerados ou enviados na competência. **Gerar todos os eventos** gera tudo de uma vez (os já enviados não são gerados de novo) e **Abrir Transmissão** leva à assinatura e ao envio. Se houver evento **rejeitado**, a etapa fica pendente: veja o motivo na Transmissão, corrija e gere de novo.
+9. **Gerar e transmitir:** mostra os eventos já gerados ou enviados na competência. **Gerar todos os eventos** gera tudo de uma vez (os já enviados não são gerados de novo), **Gerar e enviar agora** já assina e transmite usando o certificado padrão configurado, e **Abrir Transmissão** leva à tela completa de assinatura e consulta de retorno. Se houver evento **rejeitado**, a etapa fica pendente: veja o motivo na Transmissão, corrija e gere de novo.
+
+### Simples Nacional (Serviços) — Anexo III (Fator R 28%) × Anexo V
+No topo do assistente, empresas de serviços do Simples Nacional sujeitas ao Fator R podem escolher entre:
+- **Anexo III (Fator R ≥ 28% sobre o faturamento):** calcula o pró-labore mínimo necessário no mês para atingir 28% (considerando a folha do mês e, se informados, a RBT12 e a folha dos 11 meses anteriores), compara o custo total (DAS + INSS/IRRF do pró-labore) com o Anexo V e mostra a economia estimada.
+- **Anexo V (sem exigência de 28%):** compara o DAS do Anexo V com o custo do Anexo III.
+
+1. Escolha a opção (**Anexo III** ou **Anexo V**), informe o **Faturamento mês (R$)** (e, se quiser, **RBT12** e **Folha 11 meses ant.**) e clique em **Calcular Anexo III × V**.
+2. Clique em **Aplicar cálculo, gerar e enviar eSocial**: no Anexo III, o sistema ajusta e calcula o pró-labore do sócio automaticamente, gera os eventos do eSocial da competência e envia usando o certificado padrão.
 
 ## eSocial: geração dos eventos
 

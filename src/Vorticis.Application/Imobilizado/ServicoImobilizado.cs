@@ -298,8 +298,9 @@ public sealed class ServicoImobilizado(IRepositorioImobilizado repositorio, IRep
         if (await autorizador.NegarAsync<LancamentoEfetivado>(usuarioId, empresaId, Permissao.LancamentoIncluir, ct) is { } negado) return negado;
         var calc = await CalcularAsync(empresaId, competencia, usuarioId, ct);
         if (!calc.Sucesso) return Resultado<LancamentoEfetivado>.Falha(calc.Erros);
-        var itens = calc.Valor.Where(i => i.Quota is { Contabil: > 0 }).ToList();
-        if (itens.Count == 0) return Resultado<LancamentoEfetivado>.Falha($"Nenhuma depreciação a lançar em {competencia:MM/yyyy}.");
+        var todasQuotas = calc.Valor.Where(i => i.Quota is not null).ToList();
+        var itens = todasQuotas.Where(i => i.Quota!.Contabil > 0).ToList();
+        if (itens.Count == 0) return Resultado<LancamentoEfetivado>.Falha($"Nenhuma depreciação contábil a lançar em {competencia:MM/yyyy}.");
         var semConta = itens.Where(i => i.Bem.ContaAcumulada is null || i.Bem.ContaDespesa is null).Select(i => i.Bem.Codigo).ToList();
         if (semConta.Count > 0)
             return Resultado<LancamentoEfetivado>.Falha($"Informe as contas de depreciação acumulada e de despesa dos bens: {string.Join(", ", semConta)}.");
@@ -320,7 +321,7 @@ public sealed class ServicoImobilizado(IRepositorioImobilizado repositorio, IRep
         if (!validacao.Sucesso) return Resultado<LancamentoEfetivado>.Falha(validacao.Erros);
         try
         {
-            return Resultado<LancamentoEfetivado>.Ok(await repositorio.LancarDepreciacaoAsync(validacao.Valor, itens.Select(i => i.Quota!).ToList(), usuarioId, ct));
+            return Resultado<LancamentoEfetivado>.Ok(await repositorio.LancarDepreciacaoAsync(validacao.Valor, todasQuotas.Select(i => i.Quota!).ToList(), usuarioId, ct));
         }
         catch (ViolacaoRegraException ex) { return Resultado<LancamentoEfetivado>.Falha(ex.Message); }
     }

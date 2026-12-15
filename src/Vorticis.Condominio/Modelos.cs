@@ -63,6 +63,7 @@ public static class RegrasCondominio
                 return res;
             default:
                 var soma = ativas.Sum(u => u.FracaoIdeal);
+                if (soma <= 0) return res;
                 foreach (var u in ativas) res[u.Id] = Dinheiro.Arredondar(taxa.Valor * u.FracaoIdeal / soma);
                 var maior = ativas.OrderByDescending(u => u.FracaoIdeal).First();
                 res[maior.Id] += taxa.Valor - res.Values.Sum();
@@ -129,7 +130,7 @@ public static class AtaAssembleia
         if (string.IsNullOrWhiteSpace(a.Local)) erros.Add("Informe o local da assembleia.");
         if (string.IsNullOrWhiteSpace(a.Presidente) || string.IsNullOrWhiteSpace(a.Secretario)) erros.Add("Informe o presidente e o secretário da mesa.");
         if (string.IsNullOrWhiteSpace(a.Pauta)) erros.Add("Informe a pauta (ordem do dia).");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(a.Horario ?? "", @"^[0-2]\d:[0-5]\d$")) erros.Add("Horário no formato HH:MM (ex.: 19:30).");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(a.Horario ?? "", @"^([01]\d|2[0-3]):[0-5]\d$")) erros.Add("Horário no formato HH:MM (ex.: 19:30).");
         if (a.Convocacao is not (1 or 2)) erros.Add("Convocação: primeira ou segunda.");
         if (a.UnidadesPresentes < 0) erros.Add("Unidades presentes não pode ser negativo.");
         return erros;

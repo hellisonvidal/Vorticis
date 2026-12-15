@@ -42,8 +42,12 @@ public static class ApuracaoInformeRendimentos
             {
                 if (c.Tipo == TipoFolha.Decimo2)
                 {
-                    decimo += c.BaseIrrf;
-                    irrfDecimo += c.Itens.Where(i => i.Codigo is RubricasPadrao.IrrfDecimo or RubricasPadrao.Irrf).Sum(i => i.Valor);
+                    var bruto13 = c.Itens.Where(i => i.Tipo == 'P').Sum(i => i.Valor);
+                    if (bruto13 <= 0m) bruto13 = c.BaseIrrf;
+                    var inss13 = c.Itens.Where(i => i.Codigo is RubricasPadrao.InssDecimo or RubricasPadrao.Inss).Sum(i => i.Valor);
+                    var irrf13 = c.Itens.Where(i => i.Codigo is RubricasPadrao.IrrfDecimo or RubricasPadrao.Irrf).Sum(i => i.Valor);
+                    decimo += Math.Max(0m, bruto13 - inss13 - irrf13);
+                    irrfDecimo += irrf13;
                     continue;
                 }
                 foreach (var i in c.Itens.Where(i => i.Tipo is 'P' or 'D'))

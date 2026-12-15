@@ -45,13 +45,16 @@ public sealed class ServicoCondominio(VorticisApp app)
             SELECT valor::text FROM core.parametro_legal WHERE chave = 'CONDOMINIO_ENCARGOS' AND vigencia_inicio <= @d AND (vigencia_fim IS NULL OR vigencia_fim >= @d)
              ORDER BY vigencia_inicio DESC LIMIT 1
             """, ct, ("d", data));
-        return json is null ? 2m : JsonDocument.Parse(json).RootElement.GetProperty("multaMaxima").GetDecimal();
+        if (json is null) return 2m;
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.GetProperty("multaMaxima").GetDecimal();
     }
 
     public async Task<Resultado> GravarConfiguracaoAsync(long empresa, ConfiguracaoCondominio c, long usuario, CancellationToken ct = default)
     {
         if (await Negar(usuario, empresa, P.CondominioFinanceiro, ct) is { } n) return Resultado.Falha(n);
         var max = await MultaMaximaAsync(DateOnly.FromDateTime(DateTime.Today), ct);
+        if (c.MultaPercentual < 0) return Resultado.Falha("A multa por atraso não pode ser negativa.");
         if (c.MultaPercentual > max) return Resultado.Falha($"A multa por atraso não pode passar de {Formato.Num(max)}% (Código Civil, art. 1.336, § 1º).");
         if (c.DiaVencimento is < 1 or > 28) return Resultado.Falha("Dia de vencimento: de 1 a 28.");
         if (c.JurosMensal < 0) return Resultado.Falha("Os juros não podem ser negativos.");

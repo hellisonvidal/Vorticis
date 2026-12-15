@@ -87,7 +87,7 @@ public sealed class ServicoConciliacao(IRepositorioConciliacao repositorio, IRep
         foreach (var g in abertas.GroupBy(p => (p.ContaId, Doc: Normalizar(p.Documento!))))
         {
             var lista = g.ToList();
-            if (lista.Count >= 2 && lista.Any(p => p.DC == IndicadorDC.D) && lista.Any(p => p.DC == IndicadorDC.C) && lista.Sum(p => p.ValorComSinal) == 0)
+            if (g.Key.Doc.Length > 0 && lista.Count >= 2 && lista.Any(p => p.DC == IndicadorDC.D) && lista.Any(p => p.DC == IndicadorDC.C) && lista.Sum(p => p.ValorComSinal) == 0)
             {
                 await repositorio.CriarAsync(empresaId, g.Key.ContaId, lista[0].Documento!.Trim(), true, lista.Select(p => p.PartidaId).ToList(), usuarioId, ct);
                 conciliacoes++;

@@ -121,9 +121,9 @@ public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IReposi
                     if (tipos.Contains("S-1200"))
                         await Gravar("S-1200", competencia, ind == 1 ? f.Matricula : f.Matricula + "/13", id => GeradoresEsocial.S1200(id, empresa, f, competencia, ind, lista, Lotacao(f), Ambiente));
                 }
-            // S-1210: um evento por trabalhador no mês, com todos os pagamentos (folha, férias, rescisão e 13º).
+            // S-1210: um evento por trabalhador no mês, com todos os pagamentos que possuem S-1200 correspondente (exclui 1ª parcela do 13º).
             if (tipos.Contains("S-1210"))
-                foreach (var g in calculos.GroupBy(c => c.FuncionarioId))
+                foreach (var g in calculos.Where(c => c.Tipo != TipoFolha.Decimo1).GroupBy(c => c.FuncionarioId))
                 {
                     var f = funcionarios[g.Key];
                     var lista = g.OrderBy(c => c.Tipo).ThenBy(c => c.OrigemId).ToList();

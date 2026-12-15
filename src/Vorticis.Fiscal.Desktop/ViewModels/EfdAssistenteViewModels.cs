@@ -461,7 +461,7 @@ public sealed partial class EfdContribuicoesAssistenteViewModel(IContexto contex
     {
         var r = await app.Fiscal().Efd.ConfiguracaoAsync(empresa, usuario);
         if (!r.Sucesso) return;
-        (Natureza, Atividade) = (int.Parse(r.Valor.ContribNaturezaPj), Math.Max(0, Array.IndexOf(CodigosAtividade, r.Valor.ContribIndicadorAtividade)));
+        (Natureza, Atividade) = (int.TryParse(r.Valor.ContribNaturezaPj, out var nat) ? nat : 0, Math.Max(0, Array.IndexOf(CodigosAtividade, r.Valor.ContribIndicadorAtividade)));
     }
 
     [RelayCommand]

@@ -378,7 +378,7 @@ public static class LeitorXmlFiscal
         var item = new ItemFiscal(1, Valor(servico, "ItemListaServico") ?? Valor(servico, "CodigoTributacaoMunicipio"), Valor(servico, "Discriminacao"), null, null,
             Cfop.Servico, null, 1, vServ, vServ, desconto, 0, 0, 0, Math.Round(vServ - desconto, 2),
             null, null, 0, 0, 0, 0, 0, null, 0, 0, 0, null, 0, 0, pis, null, 0, 0, cofins, bc, aliq, iss);
-        var totais = new TotaisDocumento(vServ, desconto, 0, 0, 0, vServ, 0, 0, 0, 0, 0, pis, cofins, iss, retido, 0, 0, Num(Valor(valores, "ValorCsll")),
+        var totais = new TotaisDocumento(vServ, desconto, 0, 0, 0, vServ, 0, 0, 0, 0, 0, pis, cofins, iss, retido, pis, cofins, Num(Valor(valores, "ValorCsll")),
             Num(Valor(valores, "ValorIr")), Num(Valor(valores, "ValorInss")));
         var cancelada = Desc(raiz, "NfseCancelamento") is not null || Desc(raiz, "InfPedidoCancelamento") is not null;
         return new LeituraDocumento(new DocumentoLido(ModeloDocumento.NFSe, chave, numero, "", emissao, Data(Valor(inf, "Competencia")), Valor(servico, "Discriminacao"),

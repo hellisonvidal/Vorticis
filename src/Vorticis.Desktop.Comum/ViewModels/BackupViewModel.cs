@@ -16,6 +16,7 @@ public sealed record BackupLinha(ArquivoBackup Arquivo)
 public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(main)
 {
     public ObservableCollection<BackupLinha> Arquivos { get; } = [];
+    public ObservableCollection<PastaNuvemDetectada> PastasNuvemDetectadas { get; } = [];
 
     [ObservableProperty] private string _pasta = ServicoBackup.PastaPadrao;
     [ObservableProperty] private BackupLinha? _selecionado;
@@ -23,11 +24,80 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
     [ObservableProperty] private decimal? _automaticoManter = BackupAutomatico.ManterPadrao;
     [ObservableProperty] private string _ultimoAutomatico = "";
     [ObservableProperty] private string _resumoPasta = "";
+    [ObservableProperty] private bool _nuvemLigado;
+    [ObservableProperty] private string _pastaNuvem = "";
+    [ObservableProperty] private decimal? _nuvemManter = BackupNuvem.ManterPadrao;
+    [ObservableProperty] private string _resumoNuvem = "";
+    [ObservableProperty] private PastaNuvemDetectada? _nuvemDetectadaSelecionada;
+
+    partial void OnNuvemDetectadaSelecionadaChanged(PastaNuvemDetectada? value)
+    {
+        if (value is not null)
+        {
+            PastaNuvem = value.Caminho;
+            NuvemLigado = true;
+        }
+    }
 
     private void MostrarAutomatico(BackupAutomatico b)
     {
         (AutomaticoLigado, AutomaticoManter) = (b.Ligado, b.Manter);
         UltimoAutomatico = b.Ultimo is { } u ? $"Último backup automático: {u.ToLocalTime():dd/MM/yyyy HH:mm}" : "Ainda não houve backup automático.";
+    }
+
+    private void MostrarNuvem(BackupNuvem n)
+    {
+        NuvemLigado = n.Ligado;
+        PastaNuvem = n.Pasta ?? "";
+        NuvemManter = n.Manter;
+        ResumoNuvem = n.Ligado && !string.IsNullOrWhiteSpace(n.Pasta)
+            ? $"Cópia na nuvem ativa: guarda os últimos {n.Manter} backups em {n.Pasta}."
+            : "Cópia para pasta sincronizada (Google Drive / OneDrive) desligada.";
+    }
+
+    [RelayCommand]
+    private void DetectarNuvem()
+    {
+        Erros.Clear();
+        Mensagem = null;
+        PastasNuvemDetectadas.Clear();
+        foreach (var p in ServicoBackup.DetectarPastasNuvem()) PastasNuvemDetectadas.Add(p);
+        if (PastasNuvemDetectadas.Count == 0)
+            Mensagem = "Nenhuma pasta sincronizada do Google Drive ou OneDrive foi detectada automaticamente. Você pode escolher a pasta manualmente.";
+        else
+        {
+            NuvemDetectadaSelecionada = PastasNuvemDetectadas[0];
+            Mensagem = $"{PastasNuvemDetectadas.Count} pasta(s) sincronizada(s) encontrada(s). Clique em Gravar para ativar.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SalvarNuvemAsync()
+    {
+        Erros.Clear();
+        Mensagem = null;
+        if (main.App is not { } app || main.Sessao is not { } sessao) return;
+        var manter = (int)(NuvemManter ?? BackupNuvem.ManterPadrao);
+        var r = await app.ConfiguracoesGerais.SalvarBackupNuvemAsync(sessao, NuvemLigado, PastaNuvem, manter);
+        MostrarResultado(r, NuvemLigado
+            ? $"Cópia para nuvem ativada em {PastaNuvem.Trim()} (guarda os últimos {manter})."
+            : "Cópia para pasta sincronizada na nuvem desligada.");
+        if (r.Sucesso) MostrarNuvem(await app.ConfiguracoesGerais.BackupNuvemAsync());
+    }
+
+    [RelayCommand]
+    private void AbrirPastaNuvem()
+    {
+        Erros.Clear();
+        Mensagem = null;
+        if (string.IsNullOrWhiteSpace(PastaNuvem)) { Erros.Add("Informe a pasta sincronizada do Google Drive ou OneDrive."); return; }
+        try
+        {
+            var dir = PastaNuvem.Trim();
+            Directory.CreateDirectory(dir);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Erros.Add($"Não foi possível abrir a pasta da nuvem: {ex.Message}"); }
     }
 
     [RelayCommand]
@@ -62,13 +132,17 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
     public async Task CarregarAsync()
     {
         var g = NovaGeracao();
+        PastasNuvemDetectadas.Clear();
+        foreach (var p in ServicoBackup.DetectarPastasNuvem()) PastasNuvemDetectadas.Add(p);
         if (main.App is { } app)
         {
             var pasta = await app.ConfiguracoesGerais.PastaBackupAsync();
             var automatico = await app.ConfiguracoesGerais.BackupAutomaticoAsync();
+            var nuvem = await app.ConfiguracoesGerais.BackupNuvemAsync();
             if (!EhAtual(g)) return;                       // pasta escolhida enquanto carregava: não sobrescreve
             Pasta = pasta;
             MostrarAutomatico(automatico);
+            MostrarNuvem(nuvem);
         }
         Atualizar();
     }
@@ -127,8 +201,11 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
         try
         {
             Ocupado = true;
-            var r = await app.Backup.GerarAsync(sessao, Pasta);
-            MostrarResultado(r, r.Sucesso ? $"Backup gerado: {r.Valor}" : "");
+            var nuvem = await app.ConfiguracoesGerais.BackupNuvemAsync();
+            var r = await app.Backup.GerarAsync(sessao, Pasta, nuvem);
+            var sufixoNuvem = r.Sucesso && nuvem.Ligado && !string.IsNullOrWhiteSpace(nuvem.Pasta)
+                ? $" (copiado também para {nuvem.Pasta})" : "";
+            MostrarResultado(r, r.Sucesso ? $"Backup gerado: {r.Valor}{sufixoNuvem}" : "");
             Atualizar();
         }
         finally
@@ -147,9 +224,9 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
         Erros.Clear();
         Mensagem = null;
         if (main.App is not { } app || main.Sessao is not { } sessao) return;
-        if (Selecionado is null) { Erros.Add("Selecione o backup a restaurar."); return; }
+        if (Selecionado is not { } sel) { Erros.Add("Selecione o backup a restaurar."); return; }
         var senha = await main.SolicitarSenhaAsync("Restaurar backup",
-            $"ATENÇÃO: todo o conteúdo atual do banco será SUBSTITUÍDO pelo backup {Selecionado.Nome} ({Selecionado.Data}). " +
+            $"ATENÇÃO: todo o conteúdo atual do banco será SUBSTITUÍDO pelo backup {sel.Nome} ({sel.Data}). " +
             "Antes, o sistema gera automaticamente uma cópia de segurança do estado atual. Ao final, todos os usuários precisam entrar novamente.\n\n" +
             "Para confirmar, informe a senha de administrador:", "Restaurar", "Cancelar");
         if (senha is null) return;
@@ -157,7 +234,7 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
         try
         {
             Ocupado = true;
-            var origem = Selecionado.Arquivo.Caminho;
+            var origem = sel.Arquivo.Caminho;
             var r = await app.Backup.RestaurarAsync(sessao, origem, Pasta);
             if (!r.Sucesso) { MostrarResultado(r, ""); return; }
             // Reconecta (reaplica migrações, se o backup for de versão anterior) e volta ao login.

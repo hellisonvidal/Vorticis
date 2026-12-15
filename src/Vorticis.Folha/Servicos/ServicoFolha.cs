@@ -232,6 +232,7 @@ public sealed class ServicoFolha(IRepositorioCadastrosFolha cadastros, IReposito
         if (await autorizador.NegarAsync<long>(usuarioId, empresaId, Permissao.FolhaCalcular, ct) is { } negado) return negado;
         var competencia = Mes(pagamento);
         if (await CompetenciaFechadaAsync(empresaId, competencia, ct) is { } fechada) return Resultado<long>.Falha(fechada);
+        if (await ContabilizadaAsync(empresaId, competencia, ct) is { } contab) return Resultado<long>.Falha(contab);
         var f = await cadastros.ObterFuncionarioAsync(empresaId, funcionarioId, ct);
         if (f is null) return Resultado<long>.Falha("Funcionário não encontrado.");
         if (f.Situacao == "DESLIGADO") return Resultado<long>.Falha("O funcionário está desligado.");
@@ -356,7 +357,8 @@ public sealed class ServicoFolha(IRepositorioCadastrosFolha cadastros, IReposito
         var solicitacao = rascunho with { Vencidas = vencidas };
         try
         {
-            var r = CalculadoraRescisao.Calcular(calc, solicitacao, Contexto(competencia, b));
+            var acumulado = await AcumuladoFeriasAsync(empresaId, funcionarioId, competencia, null, ct);
+            var r = CalculadoraRescisao.Calcular(calc, solicitacao, Contexto(competencia, b, acumulado));
             var enc = CalculoEncargos.Calcular(r.BaseInss + r.Itens.Where(i => i.Codigo == RubricasPadrao.DecimoProporcional).Sum(i => i.Valor), r.Fgts, b.Encargos, !calc.Estagiario);
             var dias = r.Itens.Where(i => i.Codigo == RubricasPadrao.AvisoPrevioIndenizado).Select(i => (int)i.Referencia).FirstOrDefault();
             var id = await movimento.GravarRescisaoAsync(empresaId, funcionarioId, solicitacao, dias, pagamento, ct);

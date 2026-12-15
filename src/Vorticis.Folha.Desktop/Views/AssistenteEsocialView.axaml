@@ -5,12 +5,49 @@
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
       <StackPanel Orientation="Horizontal" Spacing="10">
-        <TextBlock Classes="titulo" Text="Assistente de configuração do eSocial" VerticalAlignment="Center" />
+        <TextBlock Classes="titulo" Text="Assistente de geração e envio do eSocial" VerticalAlignment="Center" />
         <TextBlock Text="Competência" VerticalAlignment="Center" />
         <c:SeletorCompetencia Competencia="{Binding Competencia}" />
         <Button Content="Verificar" Classes="accent" Command="{Binding VerificarCommand}" IsEnabled="{Binding PodeUsar}" />
+        <Button Content="Gerar e enviar agora" Command="{Binding GerarEEnviarEventosCommand}" IsEnabled="{Binding PodeUsar}" />
       </StackPanel>
       <TextBlock Text="{Binding Resumo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <Border Name="SimplesFatorR" Classes="pilula" CornerRadius="8" Padding="12,8">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Simples Nacional (Serviços) — Opção Anexo III (Fator R 28%) × Anexo V" FontWeight="SemiBold" />
+          <WrapPanel ItemSpacing="14" LineSpacing="6">
+            <RadioButton GroupName="AnexoSimples" Content="Anexo III (Fator R ≥ 28% sobre o faturamento)" IsChecked="{Binding SimplesAnexoIII}" />
+            <RadioButton GroupName="AnexoSimples" Content="Anexo V (sem exigência de 28%)" IsChecked="{Binding SimplesAnexoV}" />
+          </WrapPanel>
+          <WrapPanel ItemSpacing="10" LineSpacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Faturamento mês (R$)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding FaturamentoMes}" Minimum="0" FormatString="N2" Width="130" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="RBT12 (opcional)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Rbt12}" Minimum="0" FormatString="N2" Width="130" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Folha 11 meses ant." VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Folha11Meses}" Minimum="0" FormatString="N2" Width="130" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Alíq. III (%)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding AliquotaAnexoIII}" Minimum="0" Maximum="40" FormatString="N2" Width="90" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Alíq. V (%)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding AliquotaAnexoV}" Minimum="0" Maximum="40" FormatString="N2" Width="90" />
+            </StackPanel>
+          </WrapPanel>
+          <WrapPanel ItemSpacing="8" LineSpacing="4">
+            <Button Content="Calcular Anexo III × V" Command="{Binding CalcularFatorRCommand}" IsEnabled="{Binding PodeUsar}" />
+            <Button Content="Aplicar cálculo, gerar e enviar eSocial" Classes="accent" Command="{Binding AplicarFatorRGerarEnviarCommand}" IsEnabled="{Binding PodeUsar}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding ResumoFatorR}" FontSize="12" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
     </StackPanel>
     <c:MensagensView DockPanel.Dock="Bottom" />
     <Grid ColumnDefinitions="360,14,*">
@@ -33,7 +70,8 @@
             <Button Content="‹ Etapa anterior" Command="{Binding AnteriorCommand}" />
             <Button Content="Próxima etapa ›" Command="{Binding ProximaCommand}" />
             <Button Content="{Binding TextoCorrigir}" Command="{Binding CorrigirCommand}" IsVisible="{Binding PodeCorrigir}" />
-            <Button Content="Gerar todos os eventos" Classes="accent" Command="{Binding GerarEventosCommand}" IsVisible="{Binding EhUltima}" IsEnabled="{Binding PodeUsar}" />
+            <Button Content="Gerar todos os eventos" Command="{Binding GerarEventosCommand}" IsVisible="{Binding EhUltima}" IsEnabled="{Binding PodeUsar}" />
+            <Button Content="Gerar e enviar agora" Classes="accent" Command="{Binding GerarEEnviarEventosCommand}" IsVisible="{Binding EhUltima}" IsEnabled="{Binding PodeUsar}" />
             <Button Content="Abrir Transmissão" Command="{Binding AbrirTransmissaoCommand}" IsVisible="{Binding EhUltima}" />
           </StackPanel>
           <StackPanel Spacing="10">

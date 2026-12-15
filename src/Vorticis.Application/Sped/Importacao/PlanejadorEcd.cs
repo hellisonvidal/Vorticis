@@ -202,6 +202,21 @@ public static class PlanejadorEcd
         var codigosArquivo = contasValidas.Select(c => c.Codigo).ToHashSet(StringComparer.Ordinal);
         foreach (var c in contasValidas.Where(c => c.CodigoSuperior is not null && !codigosArquivo.Contains(c.CodigoSuperior)))
             oc.Add(OcorrenciaImportacao.Erro(c.Linha, "I050", $"A conta {c.Codigo} aponta para a conta superior {c.CodigoSuperior}, que não existe no arquivo."));
+        var mapaSuperior = contasValidas.ToDictionary(c => c.Codigo, c => c.CodigoSuperior, StringComparer.Ordinal);
+        foreach (var c in contasValidas)
+        {
+            var visitados = new HashSet<string>(StringComparer.Ordinal) { c.Codigo };
+            var atual = c.CodigoSuperior;
+            while (atual is not null && mapaSuperior.TryGetValue(atual, out var prox))
+            {
+                if (!visitados.Add(atual))
+                {
+                    oc.Add(OcorrenciaImportacao.Erro(c.Linha, "I050", $"A conta {c.Codigo} forma um ciclo na hierarquia de contas superiores."));
+                    break;
+                }
+                atual = prox;
+            }
+        }
         if (oc.Any(o => o.Gravidade == GravidadeOcorrencia.Erro && o.Registro == "I050"))
             return Vazio(ecd, oc, op, substituir);
         foreach (var c in contasValidas.Where(c => !new[] { "01", "02", "03", "04", "05", "09" }.Contains(c.CodNat)))

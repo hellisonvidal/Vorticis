@@ -87,7 +87,7 @@ public static class GeradorGuias
                             porCodigo.Sum(r => r.Valor), porCodigo.Key, DocumentoGuia.Darf, "RETENCAO", $"{referencia}:{porCodigo.Key}", Minimo(porCodigo.Sum(r => r.Valor), p));
                     break;
                 case "CSRF":
-                    yield return new NovaGuia("CSRF", $"CSRF (PIS/COFINS/CSLL retidos) · {comp:MM/yyyy}", comp, Calendario.UltimoDiaUtilDoMes(mesSeguinte.Year, mesSeguinte.Month), valor,
+                    yield return new NovaGuia("CSRF", $"CSRF (PIS/COFINS/CSLL retidos) · {comp:MM/yyyy}", comp, Calendario.DiaUtilAnterior(Calendario.DiaDoMesSeguinte(comp, 20)), valor,
                         p.CodigoCsrf, DocumentoGuia.Darf, "RETENCAO", referencia, Minimo(valor, p));
                     break;
                 case "INSS":

@@ -8,6 +8,12 @@ public sealed record ArquivoBackup(string Caminho, DateTimeOffset CriadoEm, long
     public string Nome => Path.GetFileName(Caminho);
 }
 
+/// <summary>Pasta sincronizada de nuvem detectada na máquina (Google Drive para Desktop ou OneDrive).</summary>
+public sealed record PastaNuvemDetectada(string Provedor, string Caminho)
+{
+    public string Rotulo => $"{Provedor} ({Caminho})";
+}
+
 /// <summary>Cópia de segurança do banco inteiro (todas as empresas).</summary>
 public interface IBackupBanco
 {
@@ -84,12 +90,22 @@ public sealed class ServicoBackup(IBackupBanco backup)
             : [];
 
     public async Task<Resultado<string>> GerarAsync(SessaoUsuario sessao, string pasta, CancellationToken ct = default)
+        => await GerarAsync(sessao, pasta, null, ct);
+
+    public async Task<Resultado<string>> GerarAsync(SessaoUsuario sessao, string pasta, BackupNuvem? nuvem, CancellationToken ct = default)
     {
         if (!sessao.Administrador) return Resultado<string>.Falha("Somente administradores fazem backup.");
         try
         {
             Directory.CreateDirectory(pasta);
-            return Resultado<string>.Ok(await backup.GerarAsync(pasta, "vorticis", ct));
+            var arquivo = await backup.GerarAsync(pasta, "vorticis", ct);
+            if (nuvem is { Ligado: true })
+            {
+                var copia = EspelharParaNuvem(arquivo, nuvem);
+                if (!copia.Sucesso)
+                    return Resultado<string>.Falha($"Backup local gerado ({arquivo}), mas não foi possível copiar para a nuvem: {string.Join(" ", copia.Erros)}");
+            }
+            return Resultado<string>.Ok(arquivo);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -98,10 +114,12 @@ public sealed class ServicoBackup(IBackupBanco backup)
     }
 
     public const string PrefixoAutomatico = "automatico";
+    public const string SubpastaNuvemPadrao = "Backups Vorticis";
 
     /// <summary>
     /// Backup automático do dia: se estiver ligado e ainda não foi feito hoje (em nenhum computador), grava na pasta dos backups com o
     /// prefixo "automatico" e apaga os automáticos mais antigos que passarem do limite (os feitos à mão não são apagados).
+    /// Se a cópia para pasta sincronizada (Google Drive / OneDrive) estiver ligada, espelha o arquivo gerado para lá.
     /// Roda para qualquer usuário que entrar: é o sistema que faz, com a configuração do administrador. Devolve o arquivo, ou null se não era a hora.
     /// </summary>
     public async Task<Resultado<string?>> AutomaticoDoDiaAsync(ServicoConfiguracoesGerais configuracoes, DateTimeOffset agora, CancellationToken ct = default)
@@ -115,6 +133,8 @@ public sealed class ServicoBackup(IBackupBanco backup)
             Directory.CreateDirectory(pasta);
             var arquivo = await backup.GerarAsync(pasta, PrefixoAutomatico, ct);
             Podar(pasta, cfg.Manter);
+            var nuvem = await configuracoes.BackupNuvemAsync(ct);
+            if (nuvem.Ligado) EspelharParaNuvem(arquivo, nuvem);
             return Resultado<string?>.Ok(arquivo);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -133,6 +153,80 @@ public sealed class ServicoBackup(IBackupBanco backup)
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* em uso: fica para a próxima */ }
         }
         return velhos.Count;
+    }
+
+    /// <summary>Apaga os backups mais antigos na pasta sincronizada da nuvem, deixando os <paramref name="manter"/> mais novos.</summary>
+    public static int PodarNuvem(string pasta, int manter)
+    {
+        var velhos = Listar(pasta).Skip(Math.Max(1, manter)).ToList();
+        foreach (var a in velhos)
+        {
+            try { File.Delete(a.Caminho); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* em uso: fica para a próxima */ }
+        }
+        return velhos.Count;
+    }
+
+    /// <summary>Copia um arquivo .backup gerado localmente para a pasta sincronizada (Google Drive / OneDrive) e aplica a retenção.</summary>
+    public static Resultado<string?> EspelharParaNuvem(string arquivoOrigem, BackupNuvem nuvem)
+    {
+        if (!nuvem.Ligado || string.IsNullOrWhiteSpace(nuvem.Pasta)) return Resultado<string?>.Ok(null);
+        if (!File.Exists(arquivoOrigem)) return Resultado<string?>.Falha($"Arquivo de origem não encontrado: {arquivoOrigem}");
+        try
+        {
+            var pasta = nuvem.Pasta.Trim();
+            Directory.CreateDirectory(pasta);
+            var destino = Path.Combine(pasta, Path.GetFileName(arquivoOrigem));
+            if (!string.Equals(Path.GetFullPath(arquivoOrigem), Path.GetFullPath(destino), StringComparison.OrdinalIgnoreCase))
+                File.Copy(arquivoOrigem, destino, overwrite: true);
+            PodarNuvem(pasta, nuvem.Manter);
+            return Resultado<string?>.Ok(destino);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            return Resultado<string?>.Falha(ex.Message);
+        }
+    }
+
+    /// <summary>Detecta pastas sincronizadas locais do OneDrive e do Google Drive para Desktop.</summary>
+    public static IReadOnlyList<PastaNuvemDetectada> DetectarPastasNuvem()
+    {
+        var lista = new List<PastaNuvemDetectada>();
+        var vistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Adicionar(string provedor, string? raiz)
+        {
+            if (string.IsNullOrWhiteSpace(raiz) || !Directory.Exists(raiz)) return;
+            var destino = Path.Combine(raiz.Trim(), SubpastaNuvemPadrao);
+            if (vistos.Add(Path.GetFullPath(destino))) lista.Add(new PastaNuvemDetectada(provedor, destino));
+        }
+
+        // OneDrive (variáveis de ambiente padrão do Windows e pasta do usuário)
+        Adicionar("OneDrive Corporativo", Environment.GetEnvironmentVariable("OneDriveCommercial"));
+        Adicionar("OneDrive", Environment.GetEnvironmentVariable("OneDriveConsumer"));
+        Adicionar("OneDrive", Environment.GetEnvironmentVariable("OneDrive"));
+        var perfil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrWhiteSpace(perfil))
+        {
+            Adicionar("OneDrive", Path.Combine(perfil, "OneDrive"));
+            Adicionar("Google Drive", Path.Combine(perfil, "Google Drive"));
+            Adicionar("Google Drive", Path.Combine(perfil, "Meu Drive"));
+            Adicionar("Google Drive", Path.Combine(perfil, "My Drive"));
+        }
+
+        // Google Drive para Desktop (montado como unidade virtual, ex.: G:\Meu Drive)
+        try
+        {
+            foreach (var d in DriveInfo.GetDrives())
+            {
+                if (!d.IsReady) continue;
+                var raiz = d.RootDirectory.FullName;
+                Adicionar("Google Drive", Path.Combine(raiz, "Meu Drive"));
+                Adicionar("Google Drive", Path.Combine(raiz, "My Drive"));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* ignora unidades inacessíveis */ }
+
+        return lista;
     }
 
     /// <returns>Caminho do backup de segurança gerado antes da restauração.</returns>
