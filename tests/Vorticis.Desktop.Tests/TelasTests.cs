@@ -679,15 +679,22 @@ public class TelasTests(BancoDeTeste db, SessaoHeadless headless) : IClassFixtur
             Assert.StartsWith("Nenhum documento fechou", conc.Mensagem);
             Foto(janela, "06g_conciliacao");
 
-            // Lançamentos contábeis: planilha modelo do layout padrão
+            // Lançamentos contábeis: planilha modelo (somente cabeçalho) + pré-visualização de arquivo preenchido
             vm.AbrirCommand.Execute(Telas.ImportarLancamentos);
             var padrao = vm.ImportacaoLancamentos;
             padrao.GerarModeloCommand.Execute(null);
             Assert.True(File.Exists(padrao.ModeloGerado));
-            padrao.Arquivo = padrao.ModeloGerado!;
+            var csvTeste = Path.Combine(Path.GetTempPath(), $"vorticis_lctos_{Guid.NewGuid():N}.csv");
+            File.WriteAllText(csvTeste,
+                "DATA;DEBITO;CREDITO;VALOR;HISTORICO;CENTRO_CUSTO;DOCUMENTO\n" +
+                "05/03/2026;4.2.02.001;1.1.01.002;1000,00;Aluguel de março;;123\n" +
+                "06/03/2026;1.1.01.001;;300,00;Venda de mercadorias;;77\n" +
+                "06/03/2026;;3.1.01.001;200,00;Venda de mercadorias;;77\n" +
+                "06/03/2026;;3.1.01.003;100,00;Venda de mercadorias;;77\n");
+            padrao.Arquivo = csvTeste;
             await padrao.PreVisualizarCommand.ExecuteAsync(null);
             Assert.Empty(padrao.Erros);
-            Assert.Equal(2, padrao.Previa.Count);                               // o modelo traz um lançamento com débito e crédito na mesma linha...
+            Assert.Equal(2, padrao.Previa.Count);                               // um lançamento com débito e crédito na mesma linha...
             Assert.Equal(("1000", "OK", 2), (padrao.Previa[0].Item.Lancamento.Total.ToString("0"), padrao.Previa[0].Situacao, padrao.Previa[0].Item.Lancamento.Partidas.Count));
             Assert.Equal(("300", "OK", 3), (padrao.Previa[1].Item.Lancamento.Total.ToString("0"), padrao.Previa[1].Situacao, padrao.Previa[1].Item.Lancamento.Partidas.Count));   // ...e outro de três partidas simples (mesmo documento)
             Foto(janela, "06e_importar_lancamentos");

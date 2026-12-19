@@ -103,7 +103,7 @@ public class ApuracoesIntegracaoTests(BancoDeTeste db) : IClassFixture<BancoDeTe
         Assert.Equal(lista.Count, depois.Count);
         Assert.True(depois.Single(g => g.Tributo == "IRPJ").Paga);
         Assert.Single((await guias.ListarAsync(empresa, new FiltroGuias(Paga: true), adm, ct)).Valor);
-        Assert.Equal(3, (await guias.ListarAsync(empresa, new FiltroGuias(VencimentoInicio: new DateOnly(2026, 4, 30), VencimentoFim: new DateOnly(2026, 4, 30)), adm, ct)).Valor.Count);   // IRPJ, CSLL e CSRF
+        Assert.Equal(2, (await guias.ListarAsync(empresa, new FiltroGuias(VencimentoInicio: new DateOnly(2026, 4, 30), VencimentoFim: new DateOnly(2026, 4, 30)), adm, ct)).Valor.Count);   // IRPJ e CSLL (CSRF vence dia 20)
         var manualGuia = await guias.GravarManualAsync(empresa, new NovaGuia("OUTROS", "Parcelamento", new DateOnly(2026, 3, 1), new DateOnly(2026, 4, 30), 100m, "1234", DocumentoGuia.Darf, "MANUAL", null), adm, ct);
         Assert.True(manualGuia.Sucesso);
         Assert.False((await guias.GravarManualAsync(empresa, new NovaGuia("X", "sem código", new DateOnly(2026, 3, 1), mar, 10m, null, DocumentoGuia.Darf, "MANUAL", null), adm, ct)).Sucesso);
