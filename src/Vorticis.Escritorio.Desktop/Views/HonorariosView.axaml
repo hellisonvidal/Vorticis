@@ -6,6 +6,7 @@
   <DockPanel Margin="8">
     <v:LancamentoCobrancaHost DataContext="{Binding Lancamento}" DockPanel.Dock="Top" />
     <v:BaixaCobrancaHost DataContext="{Binding Baixa}" DockPanel.Dock="Top" />
+    <v:RenegociacaoCobrancaHost DataContext="{Binding Renegociacao}" DockPanel.Dock="Top" />
     <TextBlock DockPanel.Dock="Top" Classes="titulo" Text="Honorários" Margin="0,0,0,6" />
     <WrapPanel DockPanel.Dock="Top" ItemSpacing="0" LineSpacing="6" Margin="0,0,0,6">
       <TextBlock Text="Vencimento de" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -28,11 +29,18 @@
       <Button Name="AlterarCobranca" Content="Alterar" Command="{Binding AlterarCommand}" IsEnabled="{Binding TemSelecionada}"
               ToolTip.Tip="Altera a competência, o vencimento, o valor e a descrição da cobrança selecionada (só as em aberto)." />
       <Button Name="BaixarCobranca" Content="Baixar" Command="{Binding BaixarCommand}" IsEnabled="{Binding TemSelecionada}"
-              ToolTip.Tip="Registra o recebimento das cobranças selecionadas (Ctrl ou Shift + clique selecionam várias), com juros e multa opcionais." />
+              ToolTip.Tip="Registra o recebimento das cobranças marcadas/selecionadas, com juros e multa opcionais." />
+      <Button Name="RenegociarCobranca" Content="Renegociar" Command="{Binding RenegociarCommand}" IsEnabled="{Binding TemSelecionada}"
+              ToolTip.Tip="Renegocia as parcelas em aberto marcadas/selecionadas de um cliente, permitindo parcelamento, juros, multa e desconto." />
       <Button Content="Estornar baixa" Command="{Binding EstornarCommand}" IsEnabled="{Binding TemSelecionada}" />
       <Button Content="Cancelar cobrança" Command="{Binding CancelarCommand}" IsEnabled="{Binding TemSelecionada}" />
       <Button Name="ExcluirCobrancas" Content="Excluir" Command="{Binding ExcluirCommand}" IsEnabled="{Binding TemSelecionada}"
-              ToolTip.Tip="Exclui as cobranças marcadas na lista (Ctrl ou Shift + clique marcam várias), depois de confirmar." />
+              ToolTip.Tip="Exclui as cobranças marcadas na lista, depois de confirmar." />
+      <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
+      <Button Content="Marcar abertas" Command="{Binding MarcarTodasAbertasCommand}"
+              ToolTip.Tip="Marca a caixa de seleção de todas as cobranças em aberto da lista." />
+      <Button Content="Desmarcar" Command="{Binding DesmarcarTodasCommand}"
+              ToolTip.Tip="Limpa todas as caixas de seleção marcadas." />
       <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
       <TextBlock Text="Reajuste %" VerticalAlignment="Center" />
       <TextBox c:Mascara.Tipo="Valor" Text="{Binding PercentualReajuste}" Width="80" />
@@ -75,6 +83,13 @@
     <DataGrid Name="ListaCobrancas" ItemsSource="{Binding Cobrancas}" SelectedItem="{Binding Selecionada}" IsReadOnly="True" AutoGenerateColumns="False"
               SelectionMode="Extended">
       <DataGrid.Columns>
+        <DataGridTemplateColumn Header="✓" Width="42" CanUserSort="False" CanUserResize="False">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:CobrancaLinha">
+              <CheckBox IsChecked="{Binding Marcada, Mode=TwoWay}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="Cliente" Binding="{ReflectionBinding Cliente}" Width="*" />
         <DataGridTextColumn Header="Tipo" Binding="{ReflectionBinding Tipo}" Width="90" />
         <DataGridTextColumn Header="Descrição" Binding="{ReflectionBinding Descricao}" Width="*" />

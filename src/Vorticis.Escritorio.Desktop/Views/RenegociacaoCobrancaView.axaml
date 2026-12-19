@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Vorticis.Desktop.Comum.Views" xmlns:vm="using:Vorticis.Escritorio.Desktop.ViewModels"
+             x:Class="Vorticis.Escritorio.Desktop.Views.RenegociacaoCobrancaView" x:DataType="vm:RenegociacaoCobrancaViewModel">
+  <!-- Janela Renegociar parcela(s): renegocia títulos em aberto de um mesmo cliente com parcelamento, juros, multa e desconto -->
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
+      <StackPanel Spacing="10" Margin="20,14,20,10">
+        <TextBlock Text="{Binding ResumoOriginais}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TxForte}" />
+        <TextBlock Text="{Binding AvisoIgnoradas}" IsVisible="{Binding TemAvisoIgnoradas}" FontSize="12" Foreground="{DynamicResource TxAviso}" TextWrapping="Wrap" />
+
+        <Border BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+          <StackPanel>
+            <Border Background="{DynamicResource FundoSuave}" Padding="10,6" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="85,*,95,100">
+                <TextBlock Text="Competência" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TxSutil}" />
+                <TextBlock Grid.Column="1" Text="Descrição" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TxSutil}" Margin="6,0" />
+                <TextBlock Grid.Column="2" Text="Vencimento" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TxSutil}" />
+                <TextBlock Grid.Column="3" Text="Valor" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TxSutil}" TextAlignment="Right" />
+              </Grid>
+            </Border>
+            <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding Itens}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ItemBaixa">
+                    <Border Padding="10,5" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="85,*,95,100">
+                        <TextBlock Text="{Binding Competencia}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="{Binding Descricao}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="6,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding Vencimento}" FontSize="12" />
+                        <TextBlock Grid.Column="3" Text="{Binding Valor}" FontSize="12" TextAlignment="Right" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="155,*,155,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Text="Juros (opcional)" VerticalAlignment="Center" Margin="0,4,8,4" />
+          <TextBox Grid.Column="1" Name="JurosRenegociacao" c:Mascara.Tipo="Valor" Text="{Binding Juros}" Width="130" HorizontalAlignment="Left"
+                   Watermark="R$ 0,00" Margin="0,4" />
+
+          <TextBlock Grid.Column="2" Text="Multa (opcional)" VerticalAlignment="Center" Margin="12,4,8,4" />
+          <TextBox Grid.Column="3" Name="MultaRenegociacao" c:Mascara.Tipo="Valor" Text="{Binding Multa}" Width="130" HorizontalAlignment="Left"
+                   Watermark="R$ 0,00" Margin="0,4" />
+
+          <TextBlock Grid.Row="1" Text="Desconto (opcional)" VerticalAlignment="Center" Margin="0,4,8,4" />
+          <TextBox Grid.Row="1" Grid.Column="1" Name="DescontoRenegociacao" c:Mascara.Tipo="Valor" Text="{Binding Desconto}" Width="130" HorizontalAlignment="Left"
+                   Watermark="R$ 0,00" Margin="0,4" />
+
+          <TextBlock Grid.Row="1" Grid.Column="2" Text="Total renegociado" VerticalAlignment="Center" FontWeight="SemiBold" Margin="12,4,8,4" />
+          <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding TotalRenegociado}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" Margin="0,4" />
+
+          <TextBlock Grid.Row="2" Text="Parcelas" VerticalAlignment="Center" Margin="0,4,8,4" />
+          <NumericUpDown Grid.Row="2" Grid.Column="1" Name="ParcelasRenegociacao" Value="{Binding Parcelas}" Minimum="1" Maximum="60" FormatString="0"
+                         Width="130" HorizontalAlignment="Left" Margin="0,4" />
+
+          <TextBlock Grid.Row="2" Grid.Column="2" Text="1º vencimento" VerticalAlignment="Center" Margin="12,4,8,4" />
+          <CalendarDatePicker Grid.Row="2" Grid.Column="3" SelectedDate="{Binding PrimeiroVencimento}" Width="140" HorizontalAlignment="Left" Margin="0,4" />
+
+          <TextBlock Grid.Row="3" Text="Periodicidade" VerticalAlignment="Center" Margin="0,4,8,4" />
+          <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{x:Static vm:RenegociacaoCobrancaViewModel.Periodicidades}"
+                    SelectedItem="{Binding Periodicidade}" Width="160" HorizontalAlignment="Left" Margin="0,4" />
+
+          <TextBlock Grid.Row="4" Text="Descrição" VerticalAlignment="Center" Margin="0,4,8,4" />
+          <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Descricao}" MaxLength="140" Margin="0,4" />
+
+          <TextBlock Grid.Row="5" Text="Observação" VerticalAlignment="Center" Margin="0,4,8,4" />
+          <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Observacao}" MaxLength="160"
+                   Watermark="Acordo com o cliente, motivo da renegociação..." Margin="0,4" />
+        </Grid>
+
+        <Border Background="{DynamicResource FundoSuave}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+          <TextBlock Text="{Binding PreviaParcelamento}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
+
+        <TextBlock FontSize="11.5" Foreground="{DynamicResource TxSutil}" TextWrapping="Wrap"
+                   Text="As cobranças originais selecionadas serão canceladas com a anotação da renegociação e substituídas pelas novas parcelas em aberto." />
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="1" Background="{DynamicResource FundoJanela}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="20,10">
+      <StackPanel Spacing="8">
+        <c:MensagensView />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Cancelar" Command="{Binding FecharFichaCommand}" MinWidth="96" HorizontalContentAlignment="Center" />
+          <Button Name="ConfirmarRenegociacao" Content="Confirmar renegociação" Classes="accent" Command="{Binding ConfirmarCommand}" MinWidth="160" HorizontalContentAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

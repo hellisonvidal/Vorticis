@@ -713,8 +713,12 @@ public partial class ProtocolosViewModel(IContexto contexto) : ModuloViewModel(c
 
 // ---------------------------------------------------------------------------------------------- honorários
 
-public sealed record CobrancaLinha(CobrancaHonorario C)
+public sealed partial class CobrancaLinha(CobrancaHonorario c, Action? aoMarcar = null) : ObservableObject
 {
+    public CobrancaHonorario C { get; } = c;
+    [ObservableProperty] private bool _marcada;
+    partial void OnMarcadaChanged(bool value) => aoMarcar?.Invoke();
+
     public string Cliente => C.PessoaNome ?? "";
     public string Tipo => C.Tipo.Rotulo();
     public string Descricao => C.Descricao ?? (C.Tipo == TipoCobranca.Honorario ? "Honorários" : "");
@@ -779,10 +783,12 @@ public partial class HonorariosViewModel : ModuloViewModel
     {
         Lancamento = new LancamentoCobrancaViewModel(contexto, this);
         Baixa = new BaixaCobrancaViewModel(contexto, this);
+        Renegociacao = new RenegociacaoCobrancaViewModel(contexto, this);
     }
 
     public LancamentoCobrancaViewModel Lancamento { get; }
     public BaixaCobrancaViewModel Baixa { get; }
+    public RenegociacaoCobrancaViewModel Renegociacao { get; }
     public ObservableCollection<CobrancaLinha> Cobrancas { get; } = [];
     public static IReadOnlyList<Opcao<FiltroSituacaoCobranca>> Situacoes { get; } =
     [
@@ -805,14 +811,36 @@ public partial class HonorariosViewModel : ModuloViewModel
     [ObservableProperty] private string _kpiVencido = "R$ 0,00";
     private IReadOnlyList<CobrancaLinha> _marcadas = [];
 
-    /// <summary>As cobranças marcadas na lista (Ctrl ou Shift + clique marcam várias); Baixar e Excluir agem em todas.</summary>
+    /// <summary>As cobranças marcadas na lista (via caixa de seleção ou Ctrl/Shift + clique); Baixar, Renegociar e Excluir agem em todas.</summary>
     public IReadOnlyList<CobrancaLinha> Marcadas
     {
         get => _marcadas;
         set { _marcadas = value; OnPropertyChanged(nameof(TemSelecionada)); }
     }
 
-    public bool TemSelecionada => Selecionada is not null || _marcadas.Count > 0;
+    public bool TemSelecionada => Selecionada is not null || _marcadas.Count > 0 || Cobrancas.Any(c => c.Marcada);
+
+    private List<CobrancaHonorario> EscolhidasParaAcao()
+    {
+        var flags = Cobrancas.Where(l => l.Marcada).Select(l => l.C).ToList();
+        if (flags.Count > 0) return flags;
+        if (Marcadas.Count > 0) return Marcadas.Select(l => l.C).ToList();
+        return Selecionada?.C is { } c ? [c] : [];
+    }
+
+    [RelayCommand]
+    private void MarcarTodasAbertas()
+    {
+        foreach (var l in Cobrancas) l.Marcada = l.C.Situacao == SituacaoCobranca.Aberta;
+        OnPropertyChanged(nameof(TemSelecionada));
+    }
+
+    [RelayCommand]
+    private void DesmarcarTodas()
+    {
+        foreach (var l in Cobrancas) l.Marcada = false;
+        OnPropertyChanged(nameof(TemSelecionada));
+    }
     public bool PodeEditar => Contexto.Pode(Permissao.EscritorioHonorarios);
     public void AtualizarPermissoes() => OnPropertyChanged(nameof(PodeEditar));
 
@@ -847,7 +875,7 @@ public partial class HonorariosViewModel : ModuloViewModel
         var id = Selecionada?.C.Id;
         Marcadas = [];
         Cobrancas.Clear();
-        foreach (var c in lista) Cobrancas.Add(new CobrancaLinha(c));
+        foreach (var c in lista) Cobrancas.Add(new CobrancaLinha(c, () => OnPropertyChanged(nameof(TemSelecionada))));
         Selecionada = Cobrancas.FirstOrDefault(c => c.C.Id == id);
         var validas = lista.Where(c => c.Situacao != SituacaoCobranca.Cancelada).ToList();
         var vTotal = validas.Sum(c => c.Valor);
@@ -892,11 +920,28 @@ public partial class HonorariosViewModel : ModuloViewModel
     private void Baixar()
     {
         Erros.Clear();
-        var escolhidas = Marcadas.Count > 0 ? Marcadas.Select(l => l.C).ToList() : Selecionada?.C is { } c ? [c] : [];
-        if (escolhidas.Count == 0) { Erros.Add("Selecione a cobrança na lista (Ctrl ou Shift + clique selecionam várias)."); return; }
+        var escolhidas = EscolhidasParaAcao();
+        if (escolhidas.Count == 0) { Erros.Add("Marque ou selecione a cobrança na lista."); return; }
         var abertas = escolhidas.Where(x => x.Situacao == SituacaoCobranca.Aberta).ToList();
         if (abertas.Count == 0) { Erros.Add("Só cobranças em aberto podem ser baixadas."); return; }
         Baixa.Abrir(abertas, escolhidas.Count - abertas.Count);
+    }
+
+    [RelayCommand]
+    private void Renegociar()
+    {
+        Erros.Clear();
+        Mensagem = null;
+        var escolhidas = EscolhidasParaAcao();
+        if (escolhidas.Count == 0) { Erros.Add("Marque ou selecione ao menos uma cobrança em aberto para renegociar."); return; }
+        var abertas = escolhidas.Where(x => x.Situacao == SituacaoCobranca.Aberta).ToList();
+        if (abertas.Count == 0) { Erros.Add("Só cobranças em aberto podem ser renegociadas."); return; }
+        if (abertas.Select(c => c.PessoaId).Distinct().Count() > 1)
+        {
+            Erros.Add("Selecione cobranças em aberto de um mesmo cliente para renegociar.");
+            return;
+        }
+        Renegociacao.Abrir(abertas, escolhidas.Count - abertas.Count);
     }
 
     [RelayCommand]
@@ -922,8 +967,8 @@ public partial class HonorariosViewModel : ModuloViewModel
     [RelayCommand]
     private Task ExcluirAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
-        var alvos = Marcadas.Count > 0 ? Marcadas.Select(l => l.C).ToList() : Selecionada?.C is { } s ? [s] : [];
-        if (alvos.Count == 0) { Erros.Add("Selecione a cobrança na lista (Ctrl ou Shift + clique marcam várias)."); return; }
+        var alvos = EscolhidasParaAcao();
+        if (alvos.Count == 0) { Erros.Add("Marque ou selecione a cobrança na lista."); return; }
         var podem = alvos.Where(c => c.Situacao != SituacaoCobranca.Recebida).ToList();
         var recebidas = alvos.Count - podem.Count;
         if (podem.Count == 0) { Erros.Add("As cobranças escolhidas já foram baixadas: estorne a baixa antes de excluir."); return; }
@@ -1210,6 +1255,127 @@ public partial class BaixaCobrancaViewModel(IContexto contexto, HonorariosViewMo
             ? $"Baixa registrada: {Formato.Moeda(valorTotal)} em {Ext.Dia(Data):dd/MM/yyyy}."
             : $"Baixa registrada para {r.Valor} cobranças: total {Formato.Moeda(valorTotal)} em {Ext.Dia(Data):dd/MM/yyyy}.";
         await tela.AposLancarAsync(texto);
+    }, Permissao.EscritorioHonorarios);
+
+    [RelayCommand]
+    public void FecharFicha() => FichaAberta = false;
+}
+
+/// <summary>Janela "Renegociar parcela(s)": cancela títulos em aberto de um cliente e gera novas parcelas com juros, multa e desconto.</summary>
+public partial class RenegociacaoCobrancaViewModel(IContexto contexto, HonorariosViewModel tela) : ModuloViewModel(contexto), IComFicha
+{
+    private IReadOnlyList<CobrancaHonorario> _cobrancas = [];
+
+    public ObservableCollection<ItemBaixa> Itens { get; } = [];
+    public static IReadOnlyList<Opcao<int>> Periodicidades { get; } =
+    [
+        new(0, "Mensal"),
+        new(15, "Quinzenal (15 dias)"),
+        new(7, "Semanal (7 dias)"),
+        new(30, "A cada 30 dias"),
+    ];
+
+    [ObservableProperty] private bool _fichaAberta;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(TituloFicha))] private int _quantidade;
+    [ObservableProperty] private string _resumoOriginais = "";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(TemAvisoIgnoradas))] private string _avisoIgnoradas = "";
+    [ObservableProperty] private string _juros = "";
+    [ObservableProperty] private string _multa = "";
+    [ObservableProperty] private string _desconto = "";
+    [ObservableProperty] private string _totalRenegociado = "R$ 0,00";
+    [ObservableProperty] private decimal? _parcelas = 2;
+    [ObservableProperty] private DateTime? _primeiroVencimento = DateTime.Today.AddMonths(1);
+    [ObservableProperty] private Opcao<int>? _periodicidade = Periodicidades[0];
+    [ObservableProperty] private string _descricao = "Renegociação de honorários";
+    [ObservableProperty] private string _observacao = "";
+    [ObservableProperty] private string _previaParcelamento = "";
+
+    public string TituloFicha => Quantidade > 1 ? $"Renegociar {Quantidade} parcelas" : "Renegociar parcela";
+    public bool TemAvisoIgnoradas => !string.IsNullOrWhiteSpace(AvisoIgnoradas);
+
+    partial void OnJurosChanged(string value) => Recalcular();
+    partial void OnMultaChanged(string value) => Recalcular();
+    partial void OnDescontoChanged(string value) => Recalcular();
+    partial void OnParcelasChanged(decimal? value) => Recalcular();
+    partial void OnPrimeiroVencimentoChanged(DateTime? value) => Recalcular();
+    partial void OnPeriodicidadeChanged(Opcao<int>? value) => Recalcular();
+
+    private void Recalcular()
+    {
+        if (_cobrancas.Count == 0) return;
+        var principal = _cobrancas.Sum(x => x.Valor);
+        var j = Math.Max(0m, Formato.LerValor(Juros) ?? 0m);
+        var m = Math.Max(0m, Formato.LerValor(Multa) ?? 0m);
+        var d = Math.Max(0m, Formato.LerValor(Desconto) ?? 0m);
+        var total = Dinheiro.Arredondar(principal + j + m - d);
+        TotalRenegociado = $"R$ {Formato.Moeda(Math.Max(0m, total))}";
+        var n = Math.Clamp((int)(Parcelas ?? 1), 1, 60);
+        if (total <= 0)
+        {
+            PreviaParcelamento = "O total renegociado deve ser maior que zero.";
+            return;
+        }
+        var novas = RegrasEscritorio.RenegociarParcelas(_cobrancas, j, m, d, n, Ext.Dia(PrimeiroVencimento), Periodicidade?.Valor ?? 0, Descricao);
+        var ultima = novas[^1].Vencimento;
+        PreviaParcelamento = n == 1
+            ? $"1 parcela de R$ {Formato.Moeda(novas[0].Valor)} · vencimento em {novas[0].Vencimento:dd/MM/yyyy}"
+            : $"{n}x de R$ {Formato.Moeda(novas[^1].Valor)}" + (novas[0].Valor != novas[^1].Valor ? $" (1ª de R$ {Formato.Moeda(novas[0].Valor)})" : "")
+              + $" · 1º venc. {novas[0].Vencimento:dd/MM/yyyy} · último {ultima:dd/MM/yyyy}";
+    }
+
+    public void Abrir(IReadOnlyList<CobrancaHonorario> cobrancas, int ignoradas = 0)
+    {
+        _cobrancas = cobrancas;
+        Quantidade = cobrancas.Count;
+        Erros.Clear();
+        Mensagem = null;
+        Itens.Clear();
+        foreach (var item in cobrancas)
+        {
+            var desc = (item.Descricao ?? (item.Tipo == TipoCobranca.Honorario ? "Honorários" : item.Tipo.Rotulo()))
+                       + (item.ParcelaTexto is { Length: > 0 } p ? $" ({p})" : "");
+            Itens.Add(new ItemBaixa(item.Competencia.ToString("MM/yyyy"), desc, item.Vencimento.ToString("dd/MM/yyyy"), Formato.Moeda(item.Valor)));
+        }
+        var principal = cobrancas.Sum(x => x.Valor);
+        ResumoOriginais = $"{cobrancas[0].PessoaNome} · {cobrancas.Count} {(cobrancas.Count == 1 ? "parcela selecionada" : "parcelas selecionadas")} · principal: R$ {Formato.Moeda(principal)}";
+        AvisoIgnoradas = ignoradas > 0 ? $"{ignoradas} cobrança(s) já baixada(s) ou cancelada(s) na seleção foi(ram) ignorada(s)." : "";
+        (Juros, Multa, Desconto, Observacao) = ("", "", "", "");
+        Parcelas = Math.Max(2, cobrancas.Count);
+        PrimeiroVencimento = DateTime.Today.AddMonths(1);
+        Periodicidade = Periodicidades[0];
+        Descricao = "Renegociação de honorários";
+        Recalcular();
+        FichaAberta = true;
+    }
+
+    [RelayCommand]
+    private Task ConfirmarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    {
+        if (_cobrancas.Count == 0) return;
+        decimal juros = 0m, multa = 0m, desconto = 0m;
+        if (!string.IsNullOrWhiteSpace(Juros))
+        {
+            if (Formato.LerValor(Juros) is not { } j || j < 0) { Erros.Add("Informe um valor válido para os juros."); return; }
+            juros = j;
+        }
+        if (!string.IsNullOrWhiteSpace(Multa))
+        {
+            if (Formato.LerValor(Multa) is not { } m || m < 0) { Erros.Add("Informe um valor válido para a multa."); return; }
+            multa = m;
+        }
+        if (!string.IsNullOrWhiteSpace(Desconto))
+        {
+            if (Formato.LerValor(Desconto) is not { } d || d < 0) { Erros.Add("Informe um valor válido para o desconto."); return; }
+            desconto = d;
+        }
+        var n = (int)(Parcelas ?? 1);
+        var r = await app.Escritorio().RenegociarCobrancasAsync(
+            empresa, _cobrancas, juros, multa, desconto, n, Ext.Dia(PrimeiroVencimento), usuario,
+            Periodicidade?.Valor ?? 0, Descricao, Observacao);
+        if (!r.Sucesso) { MostrarResultado(r, ""); return; }
+        FichaAberta = false;
+        var total = r.Valor.Sum(x => x.Valor);
+        await tela.AposLancarAsync($"Renegociação concluída: {_cobrancas.Count} parcela(s) cancelada(s) e {r.Valor.Count} nova(s) parcela(s) gerada(s) (total R$ {Formato.Moeda(total)}).");
     }, Permissao.EscritorioHonorarios);
 
     [RelayCommand]

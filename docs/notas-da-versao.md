@@ -1,3 +1,28 @@
+# Vorticis 1.4.5
+
+## Novidades desta versão
+
+### Escritório: Renegociação de parcelas e marcação múltipla em Honorários
+- **Flags de marcação em cada cobrança:** nova coluna com caixa de seleção (`✓`) na lista de *Financeiro › Honorários*, acompanhada dos botões **Marcar abertas** e **Desmarcar**, facilitando selecionar vários títulos de uma vez para **Baixar**, **Renegociar** ou **Excluir**.
+- **Renegociação de parcelas em aberto:** novo botão **Renegociar** em *Financeiro › Honorários* que permite agrupar uma ou várias parcelas em aberto de um cliente, aplicar **juros**, **multa** e **desconto** opcionais, escolher a **quantidade de parcelas** (1 a 60), o **1º vencimento** e a **periodicidade** (mensal, quinzenal, semanal ou a cada 30 dias), cancelando automaticamente os títulos originais com registro do acordo e gerando as novas parcelas.
+
+### Backup na nuvem (Google Drive / OneDrive)
+- **Cópia automática para pasta sincronizada:** na tela *Configurações › Backup e restauração*, é possível ativar a cópia automática dos backups manuais e diários para uma pasta sincronizada do **Google Drive para Desktop** ou **OneDrive**, com detecção automática das pastas na máquina e controle de retenção.
+
+### Folha: Assistente de geração e envio do eSocial e Fator R (Simples Nacional)
+- **Envio direto pelo assistente:** novo botão **Gerar e enviar agora** no *Assistente de geração e envio do eSocial* para gerar, assinar e transmitir os eventos pendentes com o certificado padrão configurado.
+- **Simples Nacional (Serviços) — Anexo III (28% Fator R) × Anexo V:** comparativo integrado no assistente que calcula o pró-labore necessário para atingir 28% sobre o faturamento (mensal ou RBT12 + 11 meses anteriores), compara o custo total entre Anexo III e Anexo V e permite aplicar o cálculo do pró-labore, gerar e enviar o eSocial automaticamente.
+
+### Correções gerais
+- **Contábil:** detecção de ciclos em `CodigoSuperior` na importação de ECD, persistência de quotas de depreciação "só fiscal" no Imobilizado e prevenção de agrupamento de documentos vazios na conciliação automática.
+- **Folha:** cálculo de avos de 13º na rescisão com aviso prévio projetado na virada de ano, 13º líquido no Informe de Rendimentos, consistência do `S-1210` com a 1ª parcela do 13º, bloqueio de férias em competência contabilizada e acumulado de férias na rescisão.
+- **Fiscal:** retenções de PIS/COFINS na importação de NFS-e ABRASF e vencimento da guia de CSRF (5952) ajustado para o dia 20 do mês seguinte (Lei 13.137/2015).
+- **ERP, Condomínio e Desktop:** proteções adicionais de validação, descarte de recursos e tratamento de exceções nas telas.
+
+Para atualizar, rode o instalador correspondente (**Setup-Vorticis-1.4.5.exe**, **Setup-Vorticis-Gerencial-1.4.5.exe** ou **Setup-Vorticis-Condominio-1.4.5.exe**) por cima da versão instalada: os dados são preservados e o banco é atualizado sozinho na primeira abertura.
+
+---
+
 # Vorticis 1.4.4
 
 ## Novidades desta versão

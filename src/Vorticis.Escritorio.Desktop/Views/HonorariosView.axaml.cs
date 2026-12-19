@@ -34,3 +34,9 @@ public sealed class BaixaCobrancaHost : UserControl
 {
     public BaixaCobrancaHost() => FichaPopup.Ligar(this, () => new BaixaCobrancaView(), 600, 520);
 }
+
+/// <summary>Ponto da tela que abre a janela "Renegociar parcela(s)" (DataContext: RenegociacaoCobrancaViewModel).</summary>
+public sealed class RenegociacaoCobrancaHost : UserControl
+{
+    public RenegociacaoCobrancaHost() => FichaPopup.Ligar(this, () => new RenegociacaoCobrancaView(), 660, 580);
+}

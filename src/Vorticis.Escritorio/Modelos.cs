@@ -287,6 +287,43 @@ public static class RegrasEscritorio
         return resultado;
     }
 
+    /// <summary>
+    /// Gera as novas parcelas de uma renegociação a partir de cobranças em aberto de um mesmo cliente,
+    /// aplicando juros, multa e desconto opcionais e dividindo o total em <paramref name="quantidadeParcelas"/> parcelas
+    /// (diferença de centavos na primeira parcela).
+    /// </summary>
+    public static IReadOnlyList<CobrancaHonorario> RenegociarParcelas(
+        IReadOnlyList<CobrancaHonorario> originais,
+        decimal juros,
+        decimal multa,
+        decimal desconto,
+        int quantidadeParcelas,
+        DateOnly primeiroVencimento,
+        int intervaloDias = 0,
+        string? descricao = null)
+    {
+        if (originais.Count == 0 || quantidadeParcelas < 1) return [];
+        var total = Math.Round(originais.Sum(c => c.Valor) + Math.Max(0m, juros) + Math.Max(0m, multa) - Math.Max(0m, desconto), 2, MidpointRounding.AwayFromZero);
+        if (total <= 0) return [];
+        var pessoaId = originais[0].PessoaId;
+        var pessoaNome = originais[0].PessoaNome;
+        var desc = string.IsNullOrWhiteSpace(descricao) ? "Renegociação de honorários" : descricao.Trim();
+        var parte = Math.Floor(total / quantidadeParcelas * 100m) / 100m;
+        var resto = Math.Round(total - parte * quantidadeParcelas, 2, MidpointRounding.AwayFromZero);
+        var lista = new List<CobrancaHonorario>(quantidadeParcelas);
+        for (var i = 0; i < quantidadeParcelas; i++)
+        {
+            var venc = intervaloDias > 0
+                ? primeiroVencimento.AddDays(i * intervaloDias)
+                : new DateOnly(primeiroVencimento.AddMonths(i).Year, primeiroVencimento.AddMonths(i).Month,
+                               Math.Min(primeiroVencimento.Day, DateTime.DaysInMonth(primeiroVencimento.AddMonths(i).Year, primeiroVencimento.AddMonths(i).Month)));
+            var valor = i == 0 ? Math.Round(parte + resto, 2, MidpointRounding.AwayFromZero) : parte;
+            lista.Add(new CobrancaHonorario(0, pessoaId, Mes(venc), valor, venc, SituacaoCobranca.Aberta, null, null,
+                pessoaNome, TipoCobranca.Avulsa, desc, i + 1, quantidadeParcelas));
+        }
+        return lista;
+    }
+
     /// <summary>Meses entre uma parcela e a seguinte, pela periodicidade do contrato.</summary>
     public static int PassoMeses(Periodicidade p) => p == Periodicidade.Anual ? 12 : 1;
 

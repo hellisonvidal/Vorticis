@@ -173,10 +173,16 @@ Para cobrar um serviço extra (abertura de empresa, declaração de IRPF, consul
 Selecione a cobrança e clique em **Alterar**: corrija a **competência**, o **vencimento** (digite dia/mês/ano), o **valor** ou a **descrição** e clique em **Gravar**. Só cobranças em aberto podem ser alteradas (na recebida, estorne a baixa antes). O honorário não pode ir para uma competência em que o cliente já tem outro honorário.
 
 ### Baixas (única ou múltipla)
-1. Selecione uma cobrança em aberto — ou selecione **dois ou mais títulos** na lista com **Ctrl + clique** ou **Shift + clique** — e clique em **Baixar** (ou tecle **Enter** / dê duplo clique).
-2. A janela traz todos os títulos em aberto selecionados e soma os valores.
+1. Marque a caixa de seleção (`✓`) na primeira coluna de uma ou mais cobranças em aberto (ou use **Marcar abertas** / **Desmarcar**, ou ainda **Ctrl + clique** / **Shift + clique**) e clique em **Baixar** (ou tecle **Enter** / dê duplo clique).
+2. A janela traz todos os títulos em aberto marcados e soma os valores.
 3. Confira **Recebido em**, preencha se houver **Juros (opcional)** e **Multa (opcional)** — eles são somados automaticamente ao **Valor recebido** (**Total recebido** na baixa múltipla, rateado proporcionalmente entre os títulos) — e, se quiser, escreva uma **Observação** (Pix, boleto, transferência...).
 4. **Confirmar baixa**.
+
+### Renegociação de parcelas em aberto
+1. Marque a caixa de seleção (`✓`) de uma ou mais cobranças **em aberto** de um mesmo cliente e clique em **Renegociar**.
+2. Informe, se houver, **Juros (opcional)**, **Multa (opcional)** e **Desconto (opcional)**; o sistema calcula automaticamente o **Total renegociado**.
+3. Escolha a quantidade de **Parcelas** (1 a 60), o **1º vencimento**, a **Periodicidade** (mensal, quinzenal, semanal ou a cada 30 dias), a **Descrição** e a **Observação**, conferindo a prévia das novas parcelas.
+4. Clique em **Confirmar renegociação**: as cobranças originais são canceladas com a anotação da renegociação e substituídas pelas novas parcelas em aberto.
 
 **Estornar baixa** desfaz o recebimento (a cobrança volta a ficar em aberto, zerando juros e multa); **Cancelar cobrança** cancela uma cobrança em aberto.
 

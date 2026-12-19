@@ -453,6 +453,50 @@ public sealed class ServicoEscritorio
         return Resultado<int>.Ok(n);
     }
 
+    /// <summary>
+    /// Renegocia uma ou várias cobranças em aberto de um mesmo cliente: cancela os títulos originais (com registro da renegociação)
+    /// e gera as novas parcelas com juros, multa e desconto opcionais.
+    /// </summary>
+    public async Task<Resultado<IReadOnlyList<CobrancaHonorario>>> RenegociarCobrancasAsync(
+        long escritorio,
+        IReadOnlyList<CobrancaHonorario> cobrancas,
+        decimal juros,
+        decimal multa,
+        decimal desconto,
+        int quantidadeParcelas,
+        DateOnly primeiroVencimento,
+        long usuarioId,
+        int intervaloDias = 0,
+        string? descricao = null,
+        string? observacao = null,
+        CancellationToken ct = default)
+    {
+        if (await NegarAsync(usuarioId, escritorio, Permissao.EscritorioHonorarios, ct) is { } negado) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha(negado);
+        if (cobrancas.Count == 0) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Selecione ao menos uma cobrança em aberto para renegociar.");
+        if (cobrancas.Any(c => c.Situacao != SituacaoCobranca.Aberta)) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Só cobranças em aberto podem ser renegociadas.");
+        if (cobrancas.Select(c => c.PessoaId).Distinct().Count() > 1) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Selecione cobranças em aberto de um mesmo cliente para renegociar.");
+        if (juros < 0 || multa < 0 || desconto < 0) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Juros, multa e desconto não podem ser negativos.");
+        if (quantidadeParcelas is < 1 or > 60) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Informe de 1 a 60 parcelas para a renegociação.");
+
+        var novas = RegrasEscritorio.RenegociarParcelas(cobrancas, juros, multa, desconto, quantidadeParcelas, primeiroVencimento, intervaloDias, descricao);
+        if (novas.Count == 0) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("O valor total renegociado deve ser maior que zero.");
+
+        var obs = $"Renegociada em {DateOnly.FromDateTime(DateTime.Today):dd/MM/yyyy} ({quantidadeParcelas}x)"
+                  + (string.IsNullOrWhiteSpace(observacao) ? "" : $" · {observacao.Trim()}");
+        if (obs.Length > 200) obs = obs[..200];
+
+        var canceladas = await _db.ExecutarAsync("""
+            UPDATE escritorio.honorario_cobranca
+               SET situacao = 'CANCELADA', observacao_baixa = @o
+             WHERE id = ANY(@ids) AND empresa_id = @e AND situacao = 'ABERTA'
+            """, ct, ("o", obs), ("ids", cobrancas.Select(c => c.Id).ToArray()), ("e", escritorio));
+        if (canceladas == 0) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Nenhuma das cobranças selecionadas estava em aberto.");
+
+        var lanc = await LancarCobrancasAsync(escritorio, novas, usuarioId, ct);
+        if (!lanc.Sucesso) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha(lanc.Erros);
+        return Resultado<IReadOnlyList<CobrancaHonorario>>.Ok(novas);
+    }
+
     /// <summary>Volta a cobrança para "em aberto" (estorno do recebimento) ou cancela uma cobrança em aberto.</summary>
     public async Task<Resultado> AlterarSituacaoAsync(long escritorio, CobrancaHonorario c, SituacaoCobranca nova, long usuarioId, CancellationToken ct = default)
     {
