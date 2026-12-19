@@ -220,7 +220,7 @@ Todas ficam em *Integrações › Importar*. Em todas, **Pré-visualizar** valid
 ### Lançamentos contábeis (layout padrão)
 **Onde fica:** *Integrações › Importar › Lançamentos contábeis (layout padrão)* (não está mais no menu Lançamentos).
 
-Use **Gerar planilha modelo (.xlsx)**, preencha as colunas `DATA;DEBITO;CREDITO;VALOR;HISTORICO;CENTRO_CUSTO;DOCUMENTO`, escolha o arquivo, **Pré-visualizar** e **Importar**.
+Abra **Personalizar layout da planilha** para escolher as variáveis desejadas, renomear cabeçalhos ou reordenar colunas (**Subir coluna**, **Descer coluna**, **Restaurar padrão**). Use **Gerar planilha modelo (.xlsx)** para criar o arquivo apenas com o cabeçalho, preencha os dados, escolha o arquivo, clique em **Pré-visualizar** e em **Salvar lançamentos importados**.
 - **Débito e crédito em colunas separadas:** a linha com a conta a débito **e** a conta a crédito é um lançamento completo.
 - **Só débito ou só crédito:** preencha apenas uma das duas colunas. As linhas seguintes com o **mesmo documento e a mesma data** formam um único lançamento, que se fecha quando os débitos igualam os créditos (no modelo, a venda de 06/03 tem um débito e dois créditos). Se o grupo não fechar, a pré-visualização mostra o erro de débitos diferentes de créditos.
 - **Valor negativo** inverte o lado (débito vira crédito).

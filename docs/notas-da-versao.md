@@ -1,3 +1,16 @@
+# Vorticis 1.4.6
+
+## Novidades desta versão
+
+### Contábil: Importação de lançamentos contábeis com layout customizável
+- **Layout personalizado com variáveis:** na tela *Integrações › Importar › Lançamentos contábeis*, o usuário pode abrir **Personalizar layout da planilha** para marcar ou desmarcar as variáveis desejadas (`Data`, `Conta débito`, `Conta crédito`, `Valor`, `Histórico`, `Centro de custo`, `Documento`, `Nº lançamento`, `Conta (partida)`, `D/C`, `Valor débito` e `Valor crédito`), renomear o cabeçalho de cada coluna e ajustar a ordem (**Subir coluna**, **Descer coluna** ou **Restaurar padrão**).
+- **Planilha modelo somente com cabeçalho:** **Gerar planilha modelo (.xlsx)** passa a gerar o arquivo apenas com a linha de cabeçalho das variáveis escolhidas pelo usuário, sem linhas de exemplo, pronto para preenchimento direto.
+- **Salvar lançamentos importados:** após conferir na pré-visualização, o botão **Salvar lançamentos importados** grava definitivamente os lançamentos validados no banco de dados.
+
+Para atualizar, rode o instalador correspondente (**Setup-Vorticis-1.4.6.exe**, **Setup-Vorticis-Gerencial-1.4.6.exe** ou **Setup-Vorticis-Condominio-1.4.6.exe**) por cima da versão instalada: os dados são preservados e o banco é atualizado sozinho na primeira abertura.
+
+---
+
 # Vorticis 1.4.5
 
 ## Novidades desta versão

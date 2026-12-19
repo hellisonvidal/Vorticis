@@ -74,6 +74,40 @@ public sealed record LayoutImportacao
         bool Tem(string nome) => t.Colunas.Any(c => TabelaImportada.Normalizar(c) == TabelaImportada.Normalizar(nome));
         return Tem("CONTA") && Tem("DC") && !Tem("DEBITO") && !Tem("CREDITO") ? PadraoAnterior : Padrao;
     }
+
+    /// <summary>
+    /// Monta um layout personalizado a partir das variáveis escolhidas pelo usuário (com o nome de cabeçalho de cada coluna).
+    /// </summary>
+    public static LayoutImportacao CriarPersonalizado(IReadOnlyList<(string Variavel, string Cabecalho)> colunas, string? nome = null)
+    {
+        string? Col(string v) => colunas.FirstOrDefault(c => string.Equals(c.Variavel, v, StringComparison.OrdinalIgnoreCase)).Cabecalho is { Length: > 0 } h ? h.Trim() : null;
+        var debito = Col("DEBITO");
+        var credito = Col("CREDITO");
+        var conta = Col("CONTA");
+        var dc = Col("DC");
+        var vDeb = Col("VALOR_DEBITO");
+        var vCred = Col("VALOR_CREDITO");
+        var porPartida = conta is not null && (dc is not null || vDeb is not null || vCred is not null) && debito is null && credito is null;
+
+        return new LayoutImportacao
+        {
+            Nome = string.IsNullOrWhiteSpace(nome) ? "Layout personalizado" : nome.Trim(),
+            Modelo = porPartida ? ModeloLayout.UmaLinhaPorPartida : ModeloLayout.UmaLinhaPorLancamento,
+            ColunaData = Col("DATA"),
+            ColunaValor = Col("VALOR"),
+            ColunaHistorico = Col("HISTORICO"),
+            ColunaDocumento = Col("DOCUMENTO"),
+            ColunaCentroCusto = Col("CENTRO_CUSTO"),
+            ColunaContaDebito = debito,
+            ColunaContaCredito = credito,
+            ColunaAgrupador = Col("LANCAMENTO"),
+            ColunaConta = conta,
+            ColunaDC = dc,
+            ColunaValorDebito = vDeb,
+            ColunaValorCredito = vCred,
+            AceitaPartidaSimples = !porPartida,
+        };
+    }
 }
 
 /// <summary>Lançamento lido da planilha (ainda por códigos; validado depois contra o plano e os períodos).</summary>

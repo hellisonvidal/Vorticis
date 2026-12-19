@@ -547,43 +547,121 @@ public partial class ImportacaoExtratoViewModel(IContexto contexto) : Importacao
 }
 
 /// <summary>
-/// Integrações › Importar › Lançamentos contábeis: arquivo no layout padrão do Vorticis (DATA, DEBITO, CREDITO, VALOR...). A linha com as duas
-/// contas é um lançamento; com só uma delas é uma partida simples, agrupada com as seguintes (mesmo documento e data) até fechar.
-/// As planilhas antigas (LANCAMENTO, CONTA, DC) continuam sendo aceitas.
-/// </summary>
-public partial class ImportacaoLancamentosPadraoViewModel(IContexto contexto) : ImportacaoLancamentosBase(contexto)
+/// <summary>Variável configurável do layout de importação de lançamentos contábeis.</summary>
+public sealed partial class ColunaLayoutOpcao(string variavel, string rotulo, string descricao, bool incluida, bool obrigatoria = false, Action? aoMudar = null) : ObservableObject
 {
+    public string Variavel { get; } = variavel;
+    public string Rotulo { get; } = rotulo;
+    public string Descricao { get; } = descricao;
+    public bool Obrigatoria { get; } = obrigatoria;
+    public bool PodeDesmarcar => !Obrigatoria;
+
+    [ObservableProperty] private bool _incluida = incluida;
+    [ObservableProperty] private string _cabecalho = variavel;
+
+    partial void OnIncluidaChanged(bool value) => aoMudar?.Invoke();
+    partial void OnCabecalhoChanged(string value) => aoMudar?.Invoke();
+}
+
+/// <summary>
+/// Integrações › Importar › Lançamentos contábeis: permite customizar as variáveis/colunas do layout de importação,
+/// gerar a planilha modelo (.xlsx) apenas com o cabeçalho, pré-visualizar e salvar os lançamentos importados.
+/// </summary>
+public partial class ImportacaoLancamentosPadraoViewModel : ImportacaoLancamentosBase
+{
+    public ImportacaoLancamentosPadraoViewModel(IContexto contexto) : base(contexto) => RestaurarPadrao();
+
     protected override OrigemLancamento Origem => OrigemLancamento.Planilha;
 
     public static string Colunas => string.Join(" ; ", LayoutImportacao.ColunasPadrao);
 
+    public ObservableCollection<ColunaLayoutOpcao> Variaveis { get; } = [];
     [ObservableProperty] private string _arquivo = "";
     [ObservableProperty] private string? _modeloGerado;
+    [ObservableProperty] private ColunaLayoutOpcao? _variavelSelecionada;
+
+    public string ColunasAtivas => string.Join(" ; ", Variaveis.Where(v => v.Incluida).Select(v => v.Cabecalho.Trim()).Where(s => s.Length > 0));
 
     partial void OnArquivoChanged(string value) => LimparPrevia();
 
-    /// <summary>Gera uma planilha modelo (.xlsx) com as colunas do layout padrão e um exemplo.</summary>
+    private void NotificarLayout()
+    {
+        OnPropertyChanged(nameof(ColunasAtivas));
+        LimparPrevia();
+    }
+
+    [RelayCommand]
+    private void RestaurarPadrao()
+    {
+        Variaveis.Clear();
+        var itens = new[]
+        {
+            new ColunaLayoutOpcao("DATA", "Data", "Data do lançamento (dd/mm/aaaa)", true, obrigatoria: true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("DEBITO", "Conta débito", "Código da conta analítica a débito", true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("CREDITO", "Conta crédito", "Código da conta analítica a crédito", true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("VALOR", "Valor", "Valor do lançamento (ex.: 1.500,00)", true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("HISTORICO", "Histórico", "Descrição / histórico do lançamento", true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("CENTRO_CUSTO", "Centro de custo", "Código do centro de custo (opcional)", true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("DOCUMENTO", "Documento", "Número do documento (nota, recibo, boleto)", true, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("LANCAMENTO", "Nº lançamento", "Agrupador de partidas de um mesmo lançamento", false, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("CONTA", "Conta (partida)", "Código da conta (modo uma linha por partida)", false, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("DC", "D/C", "Natureza da partida: D (débito) ou C (crédito)", false, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("VALOR_DEBITO", "Valor débito", "Valor a débito (alternativa a D/C + Valor)", false, aoMudar: NotificarLayout),
+            new ColunaLayoutOpcao("VALOR_CREDITO", "Valor crédito", "Valor a crédito (alternativa a D/C + Valor)", false, aoMudar: NotificarLayout),
+        };
+        foreach (var v in itens) Variaveis.Add(v);
+        NotificarLayout();
+    }
+
+    [RelayCommand]
+    private void MoverParaCima()
+    {
+        if (VariavelSelecionada is not { } item) return;
+        var idx = Variaveis.IndexOf(item);
+        if (idx <= 0) return;
+        Variaveis.Move(idx, idx - 1);
+        VariavelSelecionada = item;
+        NotificarLayout();
+    }
+
+    [RelayCommand]
+    private void MoverParaBaixo()
+    {
+        if (VariavelSelecionada is not { } item) return;
+        var idx = Variaveis.IndexOf(item);
+        if (idx < 0 || idx >= Variaveis.Count - 1) return;
+        Variaveis.Move(idx, idx + 1);
+        VariavelSelecionada = item;
+        NotificarLayout();
+    }
+
+    private List<(string Variavel, string Cabecalho)> ColunasSelecionadas() =>
+        Variaveis.Where(v => v.Incluida && !string.IsNullOrWhiteSpace(v.Cabecalho))
+                 .Select(v => (v.Variavel, v.Cabecalho.Trim()))
+                 .ToList();
+
+    /// <summary>Gera uma planilha modelo (.xlsx) apenas com o cabeçalho das variáveis escolhidas pelo usuário (sem exemplos).</summary>
     [RelayCommand]
     private void GerarModelo()
     {
         Erros.Clear();
-        var colunas = LayoutImportacao.ColunasPadrao.Select(c => new ColunaRelatorio(c)).ToList();
-        var exemplo = new List<LinhaRelatorio>
-        {
-            new(["05/03/2026", "4.2.02.001", "1.1.01.002", "1000,00", "Aluguel de março", "", "123"]),         // débito e crédito: um lançamento
-            new(["06/03/2026", "1.1.01.001", "", "300,00", "Venda de mercadorias", "", "77"]),                    // só débito...
-            new(["06/03/2026", "", "3.1.01.001", "200,00", "Venda de mercadorias", "", "77"]),                    // ...e só crédito: o mesmo documento
-            new(["06/03/2026", "", "3.1.01.003", "100,00", "Venda de mercadorias", "", "77"]),                    // e data formam um lançamento
-        };
+        var selecionadas = ColunasSelecionadas();
+        if (selecionadas.Count == 0) { Erros.Add("Marque ao menos uma coluna para gerar o modelo."); return; }
+        var colunas = selecionadas.Select(c => new ColunaRelatorio(c.Cabecalho)).ToList();
         try
         {
             ModeloGerado = ArquivosGerados.Salvar("modelo_importacao_lancamentos.xlsx",
-                ExportadorExcel.Gerar([new TabelaRelatorio("Lançamentos", colunas, exemplo)]));
-            Mensagem = $"Modelo gerado: {ModeloGerado}";
+                ExportadorExcel.Gerar([new TabelaRelatorio("Lançamentos", colunas, [])]));
+            Mensagem = $"Modelo gerado (somente cabeçalho): {ModeloGerado}";
         }
         catch (IOException ex) { Erros.Add(ex.Message); }
     }
 
-    protected override IReadOnlyList<LancamentoLido>? Ler() =>
-        LerPlanilha(Arquivo) is { } t ? Resultado(ImportadorLancamentos.Ler(t, LayoutImportacao.PadraoPara(t))) : null;
+    protected override IReadOnlyList<LancamentoLido>? Ler()
+    {
+        if (LerPlanilha(Arquivo) is not { } t) return null;
+        var selecionadas = ColunasSelecionadas();
+        var layout = selecionadas.Count > 0 ? LayoutImportacao.CriarPersonalizado(selecionadas) : LayoutImportacao.PadraoPara(t);
+        return Resultado(ImportadorLancamentos.Ler(t, layout));
+    }
 }
