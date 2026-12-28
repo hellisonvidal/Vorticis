@@ -81,13 +81,21 @@ public sealed class ServicoBackup(IBackupBanco backup)
         }
     }
 
-    public static IReadOnlyList<ArquivoBackup> Listar(string pasta) =>
-        Directory.Exists(pasta)
-            ? new DirectoryInfo(pasta).GetFiles("*" + Extensao)
+    public static IReadOnlyList<ArquivoBackup> Listar(string pasta)
+    {
+        if (string.IsNullOrWhiteSpace(pasta) || !Directory.Exists(pasta)) return [];
+        try
+        {
+            return new DirectoryInfo(pasta).GetFiles("*" + Extensao)
                 .OrderByDescending(f => f.LastWriteTimeUtc)
                 .Select(f => new ArquivoBackup(f.FullName, new DateTimeOffset(f.LastWriteTimeUtc, TimeSpan.Zero), f.Length))
-                .ToArray()
-            : [];
+                .ToArray();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            return [];
+        }
+    }
 
     public async Task<Resultado<string>> GerarAsync(SessaoUsuario sessao, string pasta, CancellationToken ct = default)
         => await GerarAsync(sessao, pasta, null, ct);
@@ -134,7 +142,12 @@ public sealed class ServicoBackup(IBackupBanco backup)
             var arquivo = await backup.GerarAsync(pasta, PrefixoAutomatico, ct);
             Podar(pasta, cfg.Manter);
             var nuvem = await configuracoes.BackupNuvemAsync(ct);
-            if (nuvem.Ligado) EspelharParaNuvem(arquivo, nuvem);
+            if (nuvem.Ligado)
+            {
+                var copia = EspelharParaNuvem(arquivo, nuvem);
+                if (!copia.Sucesso)
+                    return Resultado<string?>.Falha($"Backup automático local gerado ({arquivo}), mas falhou a cópia para a nuvem: {string.Join(" ", copia.Erros)}");
+            }
             return Resultado<string?>.Ok(arquivo);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

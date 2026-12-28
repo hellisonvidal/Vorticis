@@ -27,7 +27,8 @@ public sealed record EtapaEsocial(string Titulo, string Explicacao, SituacaoEtap
 /// os eventos (empregador, responsável, ambiente, rubricas, lotações, trabalhadores e a folha da competência). Monta os
 /// XMLs em memória e confere contra o XSD oficial (S-1.3), sem gravar nada, para apontar exatamente o cadastro a corrigir.
 /// </summary>
-public sealed class AssistenteEsocial(IRepositorioCadastrosFolha cadastros, IRepositorioMovimentoFolha movimento, IRepositorioESocial eventos, Autorizador autorizador)
+public sealed class AssistenteEsocial(IRepositorioCadastrosFolha cadastros, IRepositorioMovimentoFolha movimento, IRepositorioESocial eventos, Autorizador autorizador,
+                                      Dados.RepositorioProLabore? proLabore = null)
 {
     private const int MaxPorEtapa = 15;
 
@@ -106,12 +107,13 @@ public sealed class AssistenteEsocial(IRepositorioCadastrosFolha cadastros, IRep
 
         // 7. Folha da competência (S-1200, S-1210 e S-1299)
         var calculos = await movimento.ListarCalculosAsync(empresaId, competencia, null, true, ct);
+        var proLaboreCalcs = proLabore is null ? [] : (await proLabore.ListarCalculosAsync(empresaId, competencia, ct)).Where(c => c.Bruto > 0).ToList();
         var status = await movimento.ObterCompetenciaAsync(empresaId, competencia, ct);
         var erros7 = new List<string>();
         var situacao7 = SituacaoEtapaEsocial.Pronta;
-        if (calculos.Count == 0 && funcionarios.Count > 0) { erros7.Add($"A folha de {competencia:MM/yyyy} ainda não foi calculada."); situacao7 = SituacaoEtapaEsocial.Pendente; }
+        if (calculos.Count == 0 && proLaboreCalcs.Count == 0 && funcionarios.Count > 0) { erros7.Add($"A folha de {competencia:MM/yyyy} ainda não foi calculada."); situacao7 = SituacaoEtapaEsocial.Pendente; }
         else if (!status.Fechada) { erros7.Add($"A competência {competencia:MM/yyyy} está aberta: feche-a depois de conferir, para os valores não mudarem após o envio."); situacao7 = SituacaoEtapaEsocial.Atencao; }
-        else erros7.Add($"Folha calculada ({calculos.Select(c => c.FuncionarioId).Distinct().Count()} trabalhador(es)) e competência fechada.");
+        else erros7.Add($"Folha calculada ({calculos.Select(c => c.FuncionarioId).Distinct().Count()} funcionário(s), {proLaboreCalcs.Count} sócio(s) com pró-labore) e competência fechada.");
         etapas.Add(new EtapaEsocial("7. Folha da competência (S-1200, S-1210 e S-1299)",
             "Os eventos periódicos (remuneração, pagamentos e fechamento) saem da folha calculada no mês. Calcule, confira e feche a competência.",
             situacao7, erros7, DestinoEtapaEsocial.FolhaMensal, "Abrir Cálculo da folha mensal"));
@@ -119,7 +121,7 @@ public sealed class AssistenteEsocial(IRepositorioCadastrosFolha cadastros, IRep
         // 8. Eventos já gerados/transmitidos na competência
         var gerados = await eventos.ListarAsync(empresaId, competencia, ct);
         var resumo = gerados.GroupBy(e => e.Status).OrderBy(g => g.Key).Select(g => $"{g.Count()} evento(s) {g.Key.ToLowerInvariant()}").ToList();
-        var rejeitados = gerados.Count(e => e.Status == "REJEITADO");
+        var rejeitados = gerados.Count(e => e.Status == "ERRO");
         etapas.Add(new EtapaEsocial("9. Gerar e transmitir",
             "Com as etapas acima prontas, gere os eventos (as tabelas S-1000 a S-1020 e as admissões só na primeira vez ou quando mudarem) e transmita, " +
             "começando pela produção restrita. Depois, consulte o retorno do governo na tela de Transmissão.",

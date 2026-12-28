@@ -40,9 +40,10 @@ public sealed class ServicosFolha
         app.Pendencias.RegistrarProcessador(Contabilizacao.ProcessadorPendencias);
         Relatorios = new ServicoRelatoriosFolha(cadastros, movimento, contab, new GeradorPdf(), app.Autorizador);
         var repoEsocial = new RepositorioESocial(ds);
-        ESocial = new ServicoESocial(cadastros, movimento, repoEsocial, app.Autorizador);
-        AssistenteEsocial = new AssistenteEsocial(cadastros, movimento, repoEsocial, app.Autorizador);
-        ProLabore = new ServicoProLabore(new RepositorioProLabore(ds), cadastros, movimento, app.Autorizador);
+        var repoProLabore = new RepositorioProLabore(ds);
+        ESocial = new ServicoESocial(cadastros, movimento, repoEsocial, app.Autorizador, repoProLabore);
+        AssistenteEsocial = new AssistenteEsocial(cadastros, movimento, repoEsocial, app.Autorizador, repoProLabore);
+        ProLabore = new ServicoProLabore(repoProLabore, cadastros, movimento, app.Autorizador);
         ImportacaoEsocial = new ServicoImportacaoEsocial(new RepositorioImportacaoEsocial(ds, cadastros), new Vorticis.Infra.Sped.RepositorioHistoricoSped(ds), app.Autorizador);
         Transmissao = new ServicoTransmissaoEsocial(cadastros, repoEsocial, new RepositorioTransmissaoEsocial(ds), app.Responsaveis, app.Autorizador);
         DownloadEsocial = new ServicoDownloadEsocial(Transmissao, cadastros, app.Autorizador);

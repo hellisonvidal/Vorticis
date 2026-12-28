@@ -498,7 +498,7 @@ Guias com vencimento próximo aparecem no calendário de obrigações e na tela 
 1. Faça as apurações do mês e gere as guias em *Apuração › Obrigações › Guias de recolhimento*.
 2. Encerre o mês em *Apuração › Fechamento do período fiscal*. Enquanto o mês estiver aberto, a declaração não pode ser preparada (a lista mostra *Apuração em aberto: feche o mês antes*).
 3. Escolha o **Ano**, clique no mês na lista e em **Conferir débitos** para ver o que vai para a declaração, sem gravar.
-4. **Preparar declaração** grava os débitos do mês: um por tributo e código de receita, com o total. Mês sem débitos fica como declaração *sem movimento*. As retenções (IRRF, CSRF, INSS retido) e o INSS da folha aparecem só para conferência, porque chegam à DCTFWeb pela EFD-Reinf e pelo eSocial.
+4. **Preparar declaração** grava os débitos do mês: um por tributo e código de receita, com o total. Use **Exportar JSON (MIT)** para gerar o arquivo JSON com os débitos do mês para conferência ou importação no MIT (e-CAC). Mês sem débitos fica como declaração *sem movimento*. As retenções (IRRF, CSRF, INSS retido) e o INSS da folha aparecem só para conferência, porque chegam à DCTFWeb pela EFD-Reinf e pelo eSocial.
 5. Exporte a tabela (PDF, Excel ou CSV), lance os débitos no MIT da DCTFWeb no e-CAC e transmita com o certificado digital.
 6. De volta aqui, informe o **Recibo da transmissão** e a data em **Transmitida em** e clique em **Registrar transmissão**.
 

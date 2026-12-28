@@ -88,6 +88,19 @@ public partial class DctfWebViewModel(IContexto contexto) : RelatorioFiscalViewM
     }, Permissao.FiscalApurar);
 
     [RelayCommand]
+    private Task ExportarJsonMitAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    {
+        if (Mes is not { } m) { Erros.Add("Escolha o mês na lista."); return; }
+        var r = await app.Fiscal().DctfWeb.PreverAsync(empresa, m.Competencia, usuario);
+        if (!r.Sucesso) { MostrarResultado(r, ""); return; }
+        var emp = await app.Empresas.ObterAsync(empresa);
+        var cnpj = emp?.Cnpj ?? "";
+        var json = ServicoDctfWeb.GerarJsonMit(r.Valor!, cnpj);
+        var caminho = ArquivosGerados.Salvar($"mit_dctfweb_{m.Competencia:yyyy_MM}.json", System.Text.Encoding.UTF8.GetBytes(json));
+        Mensagem = $"Arquivo JSON do MIT gerado: {caminho}";
+    }, Permissao.FiscalApurar);
+
+    [RelayCommand]
     private Task DesfazerTransmissaoAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
         if (Mes is not { } m) { Erros.Add("Escolha o mês na lista."); return; }

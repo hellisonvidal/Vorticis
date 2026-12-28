@@ -43,7 +43,7 @@ Informe o **Início** e, se for temporária (ex.: taxa extra em 10 meses), o **F
 **Onde fica:** *Financeiro › Cobranças e recebimentos* (atalho **Ctrl+B**).
 
 1. Escolha a **Competência** e clique em **Gerar cobranças do mês**: cada unidade ativa recebe uma cobrança com a soma das taxas vigentes, vencendo no dia definido em *Cadastros › Parâmetros*. A coluna **Composição** mostra cada taxa. Rodar de novo não duplica.
-2. Para registrar o pagamento, selecione a cobrança e informe **Pago em**: a **Multa** e os **Juros** de atraso são calculados sozinhos (multa de até 2% — limite do Código Civil, art. 1.336 — e juros por dia de atraso). Ajuste se precisar (a multa não passa do limite legal), informe um **Desconto** se houver, e clique em **Receber**.
+2. Para registrar o pagamento individual, selecione a cobrança e informe **Pago em**: a **Multa** e os **Juros** de atraso são calculados sozinhos (multa de até 2% — limite do Código Civil, art. 1.336 — e juros por dia de atraso). Ajuste se precisar (a multa não passa do limite legal), informe um **Desconto** se houver, e clique em **Receber**. Para baixar várias cobranças de uma vez, marque a caixa de seleção (`✓`) na primeira coluna (ou use **Marcar abertas** / **Desmarcar**) e clique em **Receber**: o sistema calcula os encargos legais de cada título e registra tudo em lote.
 3. **Estornar recebimento** volta a cobrança para em aberto; **Cancelar cobrança** cancela uma cobrança em aberto.
 
 Marque **Todas em aberto** para ver todas as cobranças não pagas. As vencidas aparecem como **VENCIDA**.

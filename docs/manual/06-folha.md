@@ -212,7 +212,7 @@ No topo do assistente, empresas de serviços do Simples Nacional sujeitas ao Fat
 - **Anexo V (sem exigência de 28%):** compara o DAS do Anexo V com o custo do Anexo III.
 
 1. Escolha a opção (**Anexo III** ou **Anexo V**), informe o **Faturamento mês (R$)** (e, se quiser, **RBT12** e **Folha 11 meses ant.**) e clique em **Calcular Anexo III × V**.
-2. Clique em **Aplicar cálculo, gerar e enviar eSocial**: no Anexo III, o sistema ajusta e calcula o pró-labore do sócio automaticamente, gera os eventos do eSocial da competência e envia usando o certificado padrão.
+2. Clique em **Aplicar cálculo, gerar e enviar eSocial**: no Anexo III, o sistema ajusta e calcula o pró-labore do sócio automaticamente, gera os eventos do eSocial da competência (incluindo `S-1200`, `S-1210` e `S-1299` com movimento para os sócios com pró-labore calculado) e envia usando o certificado padrão (em Produção, pede confirmação antes de transmitir).
 
 ## eSocial: geração dos eventos
 

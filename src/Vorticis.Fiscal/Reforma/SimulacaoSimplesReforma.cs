@@ -100,8 +100,8 @@ public static class CalculoSimulacaoSimples
         var tributos = mensal.TotalPorTributo;
         decimal Anual(params string[] nomes) => nomes.Sum(n => tributos.GetValueOrDefault(n)) * 12m;
         var das = mensal.ValorDas * 12m;
-        var pisCofins = Anual("PIS", "COFINS");
-        var icmsIss = Anual("ICMS", "ISS");
+        var pisCofins = Anual("PIS", "COFINS", "CBS");
+        var icmsIss = Anual("ICMS", "ISS", "IBS");
         var seg = mensal.Segmentos.FirstOrDefault();
         var reducao = Math.Clamp(b.ReducaoAliquota, 0, 100) / 100m;
         var carga = crono.CargaDentroDoDas / 100m;

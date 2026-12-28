@@ -86,6 +86,11 @@ public sealed class ServicoConfiguracoesGerais(IRepositorioConfiguracao reposito
         if (ligado)
         {
             if (p.Length == 0) return Resultado.Falha("Informe a pasta sincronizada do Google Drive ou OneDrive.");
+            var local = await PastaBackupAsync(ct);
+            if (string.Equals(Path.GetFullPath(p).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                              Path.GetFullPath(local).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                              StringComparison.OrdinalIgnoreCase))
+                return Resultado.Falha("A pasta da nuvem deve ser diferente da pasta local de backups.");
             if (!ServicoBackup.PodeGravar(p)) return Resultado.Falha($"Não é possível gravar na pasta {p}.");
         }
         await repositorio.GravarAsync(new Dictionary<string, string?>

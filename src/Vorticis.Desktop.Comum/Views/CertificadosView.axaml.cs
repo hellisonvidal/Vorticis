@@ -13,6 +13,11 @@ public partial class CertificadosView : UserControl
 
     private async void AoEscolherArquivo(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is CertificadosViewModel vm && await EscolhaArquivo.AbrirAsync(this, "Certificado digital A1", Pfx) is { } c) vm.Arquivo = c;
+        if (DataContext is not CertificadosViewModel vm) return;
+        try
+        {
+            if (await EscolhaArquivo.AbrirAsync(this, "Certificado digital A1", Pfx) is { } c) vm.Arquivo = c;
+        }
+        catch (Exception ex) { vm.Erros.Add($"Não foi possível selecionar o arquivo: {ex.Message}"); }
     }
 }

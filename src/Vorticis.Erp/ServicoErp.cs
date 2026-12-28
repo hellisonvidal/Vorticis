@@ -148,8 +148,9 @@ public sealed class ServicoErp(VorticisApp app)
     {
         if (await Negar(usuario, empresa, PermissaoDo(p.Tipo), ct) is { } n) return Resultado.Falha(n);
         if (p.Situacao is not (SituacaoPedido.Aberto or SituacaoPedido.Orcamento)) return Resultado.Falha("Só pedidos em aberto e orçamentos podem ser cancelados.");
-        await _db.ExecutarAsync("UPDATE erp.pedido SET situacao = 'CANCELADO' WHERE id = @id AND empresa_id = @e", ct, ("id", p.Id), ("e", empresa));
-        return Resultado.Ok();
+        var k = await _db.ExecutarAsync("UPDATE erp.pedido SET situacao = 'CANCELADO' WHERE id = @id AND empresa_id = @e AND situacao IN ('ABERTO', 'ORCAMENTO')",
+                                        ct, ("id", p.Id), ("e", empresa));
+        return k == 1 ? Resultado.Ok() : Resultado.Falha("O pedido não está mais em aberto para ser cancelado.");
     }
 
     /// <summary>Comissões de vendedores: vendas faturadas (pedidos concluídos) de <paramref name="inicio"/> a <paramref name="fim"/>, pela data do faturamento.</summary>
@@ -213,14 +214,39 @@ public sealed class ServicoErp(VorticisApp app)
                                         Observacoes: $"Pedido de {(venda ? "venda" : "compra")} nº {p.Numero} (Gerencial)", Parcelas: parcelas);
         var gravada = await Fiscal.Digitacao.GravarAsync(empresa, doc, usuario, ct);
         if (!gravada.Sucesso) return gravada;
+        await using var con = await app.DataSource.OpenConnectionAsync(ct);
+        await using var tx = await con.BeginTransactionAsync(ct);
+        await using (var cmdUpd = new Npgsql.NpgsqlCommand(
+            "UPDATE erp.pedido SET situacao = 'CONCLUIDO', documento_id = @d, concluido_em = @dt WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTO'", con, tx))
+        {
+            cmdUpd.Parameters.AddWithValue("d", gravada.Valor);
+            cmdUpd.Parameters.AddWithValue("dt", data);
+            cmdUpd.Parameters.AddWithValue("id", p.Id);
+            cmdUpd.Parameters.AddWithValue("e", empresa);
+            if (await cmdUpd.ExecuteNonQueryAsync(ct) != 1)
+            {
+                await tx.RollbackAsync(ct);
+                return Resultado<long>.Falha("O pedido já foi concluído ou cancelado por outra operação.");
+            }
+        }
         foreach (var i in p.Itens)
-            await _db.ExecutarAsync("""
+        {
+            await using var cmdEst = new Npgsql.NpgsqlCommand("""
                 INSERT INTO erp.estoque_movimento (empresa_id, produto_id, data, tipo, quantidade, custo_unitario, pedido_id, observacao, usuario_id)
                 VALUES (@e, @p, @d, @t, @q, @c, @ped, @o, @u)
-                """, ct, ("e", empresa), ("p", i.ProdutoId), ("d", data), ("t", venda ? "SAIDA" : "ENTRADA"), ("q", venda ? -i.Quantidade : i.Quantidade),
-                ("c", venda ? 0m : Math.Round(i.Total / i.Quantidade, 4)), ("ped", p.Id), ("o", $"Nota {numeroNota.Trim()}"), ("u", usuario));
-        await _db.ExecutarAsync("UPDATE erp.pedido SET situacao = 'CONCLUIDO', documento_id = @d, concluido_em = @dt WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTO'",
-                                ct, ("d", gravada.Valor), ("dt", data), ("id", p.Id), ("e", empresa));
+                """, con, tx);
+            cmdEst.Parameters.AddWithValue("e", empresa);
+            cmdEst.Parameters.AddWithValue("p", i.ProdutoId);
+            cmdEst.Parameters.AddWithValue("d", data);
+            cmdEst.Parameters.AddWithValue("t", venda ? "SAIDA" : "ENTRADA");
+            cmdEst.Parameters.AddWithValue("q", venda ? -i.Quantidade : i.Quantidade);
+            cmdEst.Parameters.AddWithValue("c", venda ? 0m : Math.Round(i.Total / i.Quantidade, 4));
+            cmdEst.Parameters.AddWithValue("ped", p.Id);
+            cmdEst.Parameters.AddWithValue("o", $"Nota {numeroNota.Trim()}");
+            cmdEst.Parameters.AddWithValue("u", usuario);
+            await cmdEst.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
         return gravada;
     }
 

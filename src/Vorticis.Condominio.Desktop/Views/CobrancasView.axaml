@@ -42,15 +42,25 @@
         <TextBox c:Mascara.Tipo="Valor" Text="{Binding Multa}" Watermark="Multa" Width="90" />
         <TextBox c:Mascara.Tipo="Valor" Text="{Binding Juros}" Watermark="Juros" Width="90" />
         <TextBox c:Mascara.Tipo="Valor" Text="{Binding Desconto}" Watermark="Desconto" Width="90" />
-        <Button Content="Receber" Classes="accent" Command="{Binding ReceberCommand}" />
+        <Button Content="Receber" Classes="accent" Command="{Binding ReceberCommand}"
+                ToolTip.Tip="Recebe a cobrança selecionada ou todas as cobranças em aberto marcadas (em lote, com encargos legais automáticos)." />
         <Button Content="Estornar recebimento" Command="{Binding EstornarCommand}" />
         <Button Content="Cancelar cobrança" Command="{Binding CancelarCommand}" />
+        <Button Content="Marcar abertas" Command="{Binding MarcarAbertasCommand}" />
+        <Button Content="Desmarcar" Command="{Binding DesmarcarCommand}" />
       </WrapPanel>
       <TextBlock Text="{Binding Totais}" FontSize="12" />
       <c:MensagensView />
     </StackPanel>
     <DataGrid ItemsSource="{Binding Lista}" SelectedItem="{Binding Selecionada}" IsReadOnly="True" AutoGenerateColumns="False">
       <DataGrid.Columns>
+        <DataGridTemplateColumn Header="✓" Width="42" CanUserSort="False" CanUserResize="False">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:CobrancaLinha">
+              <CheckBox IsChecked="{Binding Marcada, Mode=TwoWay}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="Unidade" Binding="{ReflectionBinding Unidade}" Width="80" />
         <DataGridTextColumn Header="Responsável" Binding="{ReflectionBinding Responsavel}" Width="180" />
         <DataGridTextColumn Header="Competência" Binding="{ReflectionBinding Competencia}" Width="90" />

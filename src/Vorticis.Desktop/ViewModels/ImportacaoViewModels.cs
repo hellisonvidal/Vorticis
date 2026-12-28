@@ -640,13 +640,40 @@ public partial class ImportacaoLancamentosPadraoViewModel : ImportacaoLancamento
                  .Select(v => (v.Variavel, v.Cabecalho.Trim()))
                  .ToList();
 
+    private bool EhLayoutPadrao(IReadOnlyList<(string Variavel, string Cabecalho)> selecionadas) =>
+        selecionadas.Count == LayoutImportacao.ColunasPadrao.Count
+        && selecionadas.Zip(LayoutImportacao.ColunasPadrao).All(p =>
+            string.Equals(p.First.Variavel, p.Second, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(p.First.Cabecalho, p.Second, StringComparison.OrdinalIgnoreCase));
+
+    private bool ValidarLayout(IReadOnlyList<(string Variavel, string Cabecalho)> selecionadas)
+    {
+        if (selecionadas.Count == 0) { Erros.Add("Marque ao menos uma coluna no layout."); return false; }
+        var duplicados = selecionadas.GroupBy(c => TabelaImportada.Normalizar(c.Cabecalho))
+            .Where(g => g.Count() > 1).Select(g => g.First().Cabecalho).ToList();
+        if (duplicados.Count > 0)
+        {
+            Erros.Add($"Cabeçalho(s) duplicado(s) no layout: {string.Join(", ", duplicados)}.");
+            return false;
+        }
+        var vars = selecionadas.Select(c => c.Variavel).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var temLanc = vars.Contains("DEBITO") || vars.Contains("CREDITO");
+        var temPart = vars.Contains("CONTA") || vars.Contains("DC") || vars.Contains("VALOR_DEBITO") || vars.Contains("VALOR_CREDITO");
+        if (temLanc && temPart)
+        {
+            Erros.Add("Escolha apenas um modo: colunas DEBITO/CREDITO (uma linha por lançamento) ou CONTA/DC (uma linha por partida).");
+            return false;
+        }
+        return true;
+    }
+
     /// <summary>Gera uma planilha modelo (.xlsx) apenas com o cabeçalho das variáveis escolhidas pelo usuário (sem exemplos).</summary>
     [RelayCommand]
     private void GerarModelo()
     {
         Erros.Clear();
         var selecionadas = ColunasSelecionadas();
-        if (selecionadas.Count == 0) { Erros.Add("Marque ao menos uma coluna para gerar o modelo."); return; }
+        if (!ValidarLayout(selecionadas)) return;
         var colunas = selecionadas.Select(c => new ColunaRelatorio(c.Cabecalho)).ToList();
         try
         {
@@ -659,9 +686,10 @@ public partial class ImportacaoLancamentosPadraoViewModel : ImportacaoLancamento
 
     protected override IReadOnlyList<LancamentoLido>? Ler()
     {
-        if (LerPlanilha(Arquivo) is not { } t) return null;
         var selecionadas = ColunasSelecionadas();
-        var layout = selecionadas.Count > 0 ? LayoutImportacao.CriarPersonalizado(selecionadas) : LayoutImportacao.PadraoPara(t);
+        if (!ValidarLayout(selecionadas)) return null;
+        if (LerPlanilha(Arquivo) is not { } t) return null;
+        var layout = EhLayoutPadrao(selecionadas) ? LayoutImportacao.PadraoPara(t) : LayoutImportacao.CriarPersonalizado(selecionadas);
         return Resultado(ImportadorLancamentos.Ler(t, layout));
     }
 }

@@ -55,6 +55,8 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
             : "Cópia para pasta sincronizada (Google Drive / OneDrive) desligada.";
     }
 
+    public bool TemPastasNuvemDetectadas => PastasNuvemDetectadas.Count > 0;
+
     [RelayCommand]
     private void DetectarNuvem()
     {
@@ -62,13 +64,30 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
         Mensagem = null;
         PastasNuvemDetectadas.Clear();
         foreach (var p in ServicoBackup.DetectarPastasNuvem()) PastasNuvemDetectadas.Add(p);
+        OnPropertyChanged(nameof(TemPastasNuvemDetectadas));
         if (PastasNuvemDetectadas.Count == 0)
             Mensagem = "Nenhuma pasta sincronizada do Google Drive ou OneDrive foi detectada automaticamente. Você pode escolher a pasta manualmente.";
         else
         {
             NuvemDetectadaSelecionada = PastasNuvemDetectadas[0];
-            Mensagem = $"{PastasNuvemDetectadas.Count} pasta(s) sincronizada(s) encontrada(s). Clique em Gravar para ativar.";
+            Mensagem = $"{PastasNuvemDetectadas.Count} pasta(s) sincronizada(s) encontrada(s). Escolha no seletor e clique em Gravar nuvem.";
         }
+    }
+
+    [RelayCommand]
+    private void EspelharUltimoBackup()
+    {
+        Erros.Clear();
+        Mensagem = null;
+        if (!NuvemLigado || string.IsNullOrWhiteSpace(PastaNuvem))
+        {
+            Erros.Add("Ative a cópia na nuvem e informe a pasta sincronizada antes de espelhar.");
+            return;
+        }
+        var ultimo = ServicoBackup.Listar(Pasta).FirstOrDefault();
+        if (ultimo is null) { Erros.Add("Nenhum backup local encontrado para copiar."); return; }
+        var r = ServicoBackup.EspelharParaNuvem(ultimo.Caminho, new BackupNuvem(true, PastaNuvem, (int)(NuvemManter ?? BackupNuvem.ManterPadrao)));
+        MostrarResultado(r, r.Sucesso ? $"Backup {ultimo.Nome} copiado para {PastaNuvem.Trim()}." : "");
     }
 
     [RelayCommand]
@@ -77,12 +96,16 @@ public partial class BackupViewModel(MainViewModelBase main) : ModuloViewModel(m
         Erros.Clear();
         Mensagem = null;
         if (main.App is not { } app || main.Sessao is not { } sessao) return;
-        var manter = (int)(NuvemManter ?? BackupNuvem.ManterPadrao);
-        var r = await app.ConfiguracoesGerais.SalvarBackupNuvemAsync(sessao, NuvemLigado, PastaNuvem, manter);
-        MostrarResultado(r, NuvemLigado
-            ? $"Cópia para nuvem ativada em {PastaNuvem.Trim()} (guarda os últimos {manter})."
-            : "Cópia para pasta sincronizada na nuvem desligada.");
-        if (r.Sucesso) MostrarNuvem(await app.ConfiguracoesGerais.BackupNuvemAsync());
+        try
+        {
+            var manter = (int)(NuvemManter ?? BackupNuvem.ManterPadrao);
+            var r = await app.ConfiguracoesGerais.SalvarBackupNuvemAsync(sessao, NuvemLigado, PastaNuvem, manter);
+            MostrarResultado(r, NuvemLigado
+                ? $"Cópia para nuvem ativada em {PastaNuvem.Trim()} (guarda os últimos {manter})."
+                : "Cópia para pasta sincronizada na nuvem desligada.");
+            if (r.Sucesso) MostrarNuvem(await app.ConfiguracoesGerais.BackupNuvemAsync());
+        }
+        catch (Exception ex) { Erros.Add($"Falha ao gravar configuração da nuvem: {ex.Message}"); }
     }
 
     [RelayCommand]

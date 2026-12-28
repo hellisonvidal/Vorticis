@@ -1340,7 +1340,7 @@ public partial class RenegociacaoCobrancaViewModel(IContexto contexto, Honorario
         ResumoOriginais = $"{cobrancas[0].PessoaNome} · {cobrancas.Count} {(cobrancas.Count == 1 ? "parcela selecionada" : "parcelas selecionadas")} · principal: R$ {Formato.Moeda(principal)}";
         AvisoIgnoradas = ignoradas > 0 ? $"{ignoradas} cobrança(s) já baixada(s) ou cancelada(s) na seleção foi(ram) ignorada(s)." : "";
         (Juros, Multa, Desconto, Observacao) = ("", "", "", "");
-        Parcelas = Math.Max(2, cobrancas.Count);
+        Parcelas = Math.Clamp(Math.Max(2, cobrancas.Count), 1, 60);
         PrimeiroVencimento = DateTime.Today.AddMonths(1);
         Periodicidade = Periodicidades[0];
         Descricao = "Renegociação de honorários";

@@ -51,8 +51,13 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
     [ObservableProperty] private string _resumoFatorR = "Informe o faturamento do mês e clique em Calcular comparativo (Anexo III 28% × Anexo V).";
     private ResultadoFatorR? _ultimoFatorR;
 
-    partial void OnSimplesAnexoIIIChanged(bool value) { if (value) SimplesAnexoV = false; }
-    partial void OnSimplesAnexoVChanged(bool value) { if (value) SimplesAnexoIII = false; }
+    partial void OnSimplesAnexoIIIChanged(bool value) { _ultimoFatorR = null; if (value) SimplesAnexoV = false; }
+    partial void OnSimplesAnexoVChanged(bool value) { _ultimoFatorR = null; if (value) SimplesAnexoIII = false; }
+    partial void OnFaturamentoMesChanged(decimal? value) => _ultimoFatorR = null;
+    partial void OnRbt12Changed(decimal? value) => _ultimoFatorR = null;
+    partial void OnFolha11MesesChanged(decimal? value) => _ultimoFatorR = null;
+    partial void OnAliquotaAnexoIIIChanged(decimal? value) => _ultimoFatorR = null;
+    partial void OnAliquotaAnexoVChanged(decimal? value) => _ultimoFatorR = null;
 
     public bool TemSelecionada => Selecionada is not null;
     public IReadOnlyList<string> Pendencias => Selecionada?.E.Pendencias ?? [];
@@ -62,7 +67,7 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
     public bool PodeUsar => Contexto.Pode(Permissao.FolhaESocial);
     public void AtualizarPermissoes() => OnPropertyChanged(nameof(PodeUsar));
 
-    partial void OnCompetenciaChanged(DateTime? value) => _ = CarregarAsync();
+    partial void OnCompetenciaChanged(DateTime? value) { _ultimoFatorR = null; _ = CarregarAsync(); }
 
     public Task CarregarAsync() => VerificarAsync();
 
@@ -142,25 +147,33 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
         if (tela is not null) Contexto.AbrirTela(tela);
     }
 
-    /// <summary>Calcula o comparativo Anexo III (Fator R 28% sobre faturamento) × Anexo V para empresas de serviços do Simples Nacional.</summary>
-    [RelayCommand]
-    private Task CalcularFatorRAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    private async Task<ResultadoFatorR?> CalcularFatorRInternoAsync(Vorticis.Infra.VorticisApp app, long empresa, long usuario, DateOnly comp)
     {
         var fat = FaturamentoMes ?? 0m;
-        if (fat <= 0m) { Erros.Add("Informe o faturamento do mês (maior que zero) para calcular o Fator R."); return; }
-        var comp = FolhaExtensoes.InicioMes(Competencia);
+        if (fat <= 0m) { Erros.Add("Informe o faturamento do mês (maior que zero) para calcular o Fator R."); return null; }
         var legais = await app.Folha().Cadastros.ListarTabelasLegaisAsync(empresa, usuario);
         var tabelas = TabelasLegais.Em(comp, legais);
         var pProLabore = ParametrosProLabore.Em(comp, legais);
         var calculosFolha = await app.Folha().Folha.ListarCalculosAsync(empresa, comp, null, usuario);
         var folhaAtualMes = calculosFolha.Sum(c => c.TotalProventos);
+        var socios = await app.Folha().ProLabore.ListarAsync(empresa, usuario);
+        var socioRef = socios.FirstOrDefault(s => s.Retira) ?? socios.FirstOrDefault();
         var opcao = SimplesAnexoV ? OpcaoAnexoSimplesServicos.AnexoV : OpcaoAnexoSimplesServicos.AnexoIII_FatorR;
 
         var entrada = new EntradaFatorR(fat, Rbt12 ?? 0m, folhaAtualMes, Folha11Meses ?? 0m, opcao,
-            AliquotaAnexoIII ?? 6m, AliquotaAnexoV ?? 15.5m);
+            AliquotaAnexoIII ?? 6m, AliquotaAnexoV ?? 15.5m,
+            socioRef?.InssOutrasFontes ?? 0m, socioRef?.DependentesIrrf ?? 0);
         _ultimoFatorR = CalculadoraFatorR.Calcular(entrada, tabelas, pProLabore);
         ResumoFatorR = _ultimoFatorR.Resumo;
-        Mensagem = _ultimoFatorR.Resumo;
+        return _ultimoFatorR;
+    }
+
+    /// <summary>Calcula o comparativo Anexo III (Fator R 28% sobre faturamento) × Anexo V para empresas de serviços do Simples Nacional.</summary>
+    [RelayCommand]
+    private Task CalcularFatorRAsync() => ExecutarAsync(async (app, empresa, usuario) =>
+    {
+        if (await CalcularFatorRInternoAsync(app, empresa, usuario, FolhaExtensoes.InicioMes(Competencia)) is { } res)
+            Mensagem = res.Resumo;
     }, Permissao.FolhaESocial);
 
     /// <summary>
@@ -170,15 +183,12 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
     [RelayCommand]
     private Task AplicarFatorRGerarEnviarAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
-        if (_ultimoFatorR is null)
-        {
-            await CalcularFatorRAsync();
-            if (_ultimoFatorR is null) return;
-        }
         var comp = FolhaExtensoes.InicioMes(Competencia);
+        var fatorR = await CalcularFatorRInternoAsync(app, empresa, usuario, comp);
+        if (fatorR is null) return;
         var detalhes = new List<string>();
 
-        if (_ultimoFatorR.Opcao == OpcaoAnexoSimplesServicos.AnexoIII_FatorR && _ultimoFatorR.ProLaboreSugeridoMes > 0)
+        if (fatorR.Opcao == OpcaoAnexoSimplesServicos.AnexoIII_FatorR && fatorR.ProLaboreSugeridoMes > 0)
         {
             var socios = await app.Folha().ProLabore.ListarAsync(empresa, usuario);
             var socio = socios.FirstOrDefault(s => s.Retira) ?? socios.FirstOrDefault();
@@ -187,13 +197,14 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
                 Erros.Add("Cadastre ao menos um sócio em Cadastros › Empresas (aba Sócios) para lançar o pró-labore de 28% automaticamente.");
                 return;
             }
-            var grav = await app.Folha().ProLabore.GravarAsync(empresa, socio with { Retira = true, Valor = _ultimoFatorR.ProLaboreSugeridoMes, Inicio = socio.Inicio ?? comp }, usuario);
+            var fim = socio.Fim is { } f && f < comp ? (DateOnly?)null : socio.Fim;
+            var grav = await app.Folha().ProLabore.GravarAsync(empresa, socio with { Retira = true, Valor = fatorR.ProLaboreSugeridoMes, Inicio = socio.Inicio ?? comp, Fim = fim }, usuario);
             if (!grav.Sucesso) { MostrarResultado(grav, ""); return; }
             var calc = await app.Folha().ProLabore.CalcularAsync(empresa, comp, usuario);
             if (!calc.Sucesso) { MostrarResultado(calc, ""); return; }
-            detalhes.Add($"Pró-labore ajustado para {Vorticis.Domain.Comum.Formato.Moeda(_ultimoFatorR.ProLaboreSugeridoMes)} ({socio.Nome}) e calculado");
+            detalhes.Add($"Pró-labore ajustado para {Vorticis.Domain.Comum.Formato.Moeda(fatorR.ProLaboreSugeridoMes)} ({socio.Nome}) e calculado");
         }
-        else if (_ultimoFatorR.Opcao == OpcaoAnexoSimplesServicos.AnexoV)
+        else if (fatorR.Opcao == OpcaoAnexoSimplesServicos.AnexoV)
         {
             detalhes.Add("Opção Anexo V (sem exigência de 28% de folha)");
         }
@@ -240,6 +251,16 @@ public partial class AssistenteEsocialViewModel(IContexto contexto) : ModuloView
         var papelAssinatura = cfg.TransmissorEsocial switch { "PROCURADOR" => PapelAssinatura.Procurador, "CONTADOR" => PapelAssinatura.Contador, _ => PapelAssinatura.Responsavel };
         var papelTransmissor = cfg.TransmissorEsocial switch { "PROCURADOR" => PapelTransmissor.Procurador, "CONTADOR" => PapelTransmissor.Contador, _ => PapelTransmissor.Empregador };
         var ambiente = cfg.AmbienteEsocial == 1 ? AmbienteEsocial.Producao : AmbienteEsocial.ProducaoRestrita;
+
+        if (ambiente == AmbienteEsocial.Producao
+            && !await Contexto.ConfirmarAsync("Enviar ao eSocial em PRODUÇÃO",
+                $"Serão assinados e enviados {pendentes.Count} evento(s) de {comp:MM/yyyy} ao ambiente de PRODUÇÃO (envio oficial com efeito legal). Continuar?",
+                "Enviar em Produção", "Cancelar"))
+        {
+            await VerificarAsync();
+            Mensagem = string.Join(" · ", prefixos) + ". Transmissão em Produção cancelada.";
+            return;
+        }
 
         var cert = await CertificadosPadrao.AbrirParaEsocialAsync(Contexto, papelAssinatura);
         if (!cert.Sucesso)

@@ -181,7 +181,7 @@ public sealed class ServicoOpcaoIbsCbs(NpgsqlDataSource ds, IParametrosFiscais p
         var seguinte = historico.Where(x => x.VigenciaInicio > vigencia).OrderBy(x => x.VigenciaInicio).FirstOrDefault();
         DateOnly? inicioAtividade = null;
         await using (var cmd = ds.CreateCommand("SELECT data_inicio_ativ FROM core.empresa WHERE id = @e").Com("e", empresa))
-            if (await cmd.ExecuteScalarAsync(ct) is DateTime dt) inicioAtividade = DateOnly.FromDateTime(dt);
+            inicioAtividade = await cmd.ExecuteScalarAsync(ct) switch { DateOnly d => d, DateTime dt => DateOnly.FromDateTime(dt), _ => null };
         var avisos = (await JanelasAsync(vigencia, ct)).Verificar(o.Opcao, anterior?.Opcao, vigencia, o.DataPedido, inicioAtividade, anterior is null).ToList();
         var fim = seguinte is null ? (DateOnly?)null : seguinte.VigenciaInicio.AddDays(-1);
 

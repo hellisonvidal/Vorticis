@@ -161,15 +161,34 @@ public sealed class ServicoCondominio(VorticisApp app)
         var cfg = await ConfiguracaoAsync(empresa, ct);
         var venc = RegrasCondominio.Vencimento(competencia, cfg.DiaVencimento);
         var geradas = 0;
+        await using var con = await app.DataSource.OpenConnectionAsync(ct);
+        await using var tx = await con.BeginTransactionAsync(ct);
         foreach (var (unidade, itens) in composicao.Where(c => !ja.Contains(c.Key) && c.Value.Sum(i => i.Valor) > 0))
         {
-            var id = await _db.EscalarAsync<long>("INSERT INTO condominio.cobranca (empresa_id, unidade_id, competencia, vencimento, valor) VALUES (@e, @u, @c, @v, @val) RETURNING id",
-                                                  ct, ("e", empresa), ("u", unidade), ("c", competencia), ("v", venc), ("val", itens.Sum(i => i.Valor)));
+            long id;
+            await using (var cmd = new Npgsql.NpgsqlCommand(
+                "INSERT INTO condominio.cobranca (empresa_id, unidade_id, competencia, vencimento, valor) VALUES (@e, @u, @c, @v, @val) RETURNING id", con, tx))
+            {
+                cmd.Parameters.AddWithValue("e", empresa);
+                cmd.Parameters.AddWithValue("u", unidade);
+                cmd.Parameters.AddWithValue("c", competencia);
+                cmd.Parameters.AddWithValue("v", venc);
+                cmd.Parameters.AddWithValue("val", itens.Sum(i => i.Valor));
+                id = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
+            }
             foreach (var i in itens)
-                await _db.ExecutarAsync("INSERT INTO condominio.cobranca_item (cobranca_id, taxa_id, descricao, valor) VALUES (@c, @t, @d, @v)",
-                                        ct, ("c", id), ("t", i.TaxaId), ("d", i.Descricao), ("v", i.Valor));
+            {
+                await using var cmdItem = new Npgsql.NpgsqlCommand(
+                    "INSERT INTO condominio.cobranca_item (cobranca_id, taxa_id, descricao, valor) VALUES (@c, @t, @d, @v)", con, tx);
+                cmdItem.Parameters.AddWithValue("c", id);
+                cmdItem.Parameters.AddWithValue("t", (object?)i.TaxaId ?? DBNull.Value);
+                cmdItem.Parameters.AddWithValue("d", i.Descricao);
+                cmdItem.Parameters.AddWithValue("v", i.Valor);
+                await cmdItem.ExecuteNonQueryAsync(ct);
+            }
             geradas++;
         }
+        await tx.CommitAsync(ct);
         return Resultado<int>.Ok(geradas);
     }
 
@@ -184,19 +203,53 @@ public sealed class ServicoCondominio(VorticisApp app)
         if (multa < 0 || juros < 0 || desconto < 0 || desconto > c.Valor) return Resultado.Falha("Multa, juros e desconto inválidos.");
         var max = Dinheiro.Arredondar(c.Valor * await MultaMaximaAsync(pagamento, ct) / 100m);
         if (multa > max) return Resultado.Falha($"A multa não pode passar de {Formato.Moeda(max)} (limite legal).");
-        return await Tentar(() => _db.ExecutarAsync("""
+        var k = await _db.ExecutarAsync("""
             UPDATE condominio.cobranca SET situacao = 'PAGA', pago_em = @d, multa = @m, juros = @j, desconto = @ds, valor_pago = valor + @m + @j - @ds
              WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTA'
-            """, ct, ("d", pagamento), ("m", multa), ("j", juros), ("ds", desconto), ("id", c.Id), ("e", empresa)));
+            """, ct, ("d", pagamento), ("m", multa), ("j", juros), ("ds", desconto), ("id", c.Id), ("e", empresa));
+        return k == 1 ? Resultado.Ok() : Resultado.Falha("A cobrança não está mais em aberto.");
+    }
+
+    /// <summary>Recebe várias cobranças em aberto de uma só vez, calculando os encargos legais (multa e juros) de cada título na data informada.</summary>
+    public async Task<Resultado<int>> ReceberLoteAsync(long empresa, IReadOnlyList<Cobranca> cobrancas, DateOnly pagamento, long usuario, CancellationToken ct = default)
+    {
+        if (await Negar(usuario, empresa, P.CondominioFinanceiro, ct) is { } n) return Resultado<int>.Falha(n);
+        var abertas = cobrancas.Where(c => c.Situacao == "ABERTA").ToList();
+        if (abertas.Count == 0) return Resultado<int>.Falha("Selecione ao menos uma cobrança em aberto.");
+        var cfg = await ConfiguracaoAsync(empresa, ct);
+        var multaMax = await MultaMaximaAsync(pagamento, ct);
+
+        await using var con = await app.DataSource.OpenConnectionAsync(ct);
+        await using var tx = await con.BeginTransactionAsync(ct);
+        var recebidas = 0;
+        foreach (var c in abertas)
+        {
+            var (multa, juros) = RegrasCondominio.Encargos(c.Valor, c.Vencimento, pagamento, cfg, multaMax);
+            await using var cmd = new Npgsql.NpgsqlCommand("""
+                UPDATE condominio.cobranca
+                   SET situacao = 'PAGA', pago_em = @d, multa = @m, juros = @j, desconto = 0, valor_pago = valor + @m + @j
+                 WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTA'
+                """, con, tx);
+            cmd.Parameters.AddWithValue("d", pagamento);
+            cmd.Parameters.AddWithValue("m", multa);
+            cmd.Parameters.AddWithValue("j", juros);
+            cmd.Parameters.AddWithValue("id", c.Id);
+            cmd.Parameters.AddWithValue("e", empresa);
+            recebidas += await cmd.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return recebidas > 0 ? Resultado<int>.Ok(recebidas) : Resultado<int>.Falha("Nenhuma cobrança selecionada estava em aberto.");
     }
 
     public async Task<Resultado> EstornarOuCancelarAsync(long empresa, Cobranca c, bool cancelar, long usuario, CancellationToken ct = default)
     {
         if (await Negar(usuario, empresa, P.CondominioFinanceiro, ct) is { } n) return Resultado.Falha(n);
         if (cancelar && c.Situacao != "ABERTA") return Resultado.Falha("Só cobranças em aberto podem ser canceladas.");
-        return await Tentar(() => _db.ExecutarAsync("""
-            UPDATE condominio.cobranca SET situacao = @s, pago_em = NULL, valor_pago = NULL, multa = 0, juros = 0, desconto = 0 WHERE id = @id AND empresa_id = @e
-            """, ct, ("s", cancelar ? "CANCELADA" : "ABERTA"), ("id", c.Id), ("e", empresa)));
+        var sql = cancelar
+            ? "UPDATE condominio.cobranca SET situacao = 'CANCELADA', pago_em = NULL, valor_pago = NULL, multa = 0, juros = 0, desconto = 0 WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTA'"
+            : "UPDATE condominio.cobranca SET situacao = 'ABERTA', pago_em = NULL, valor_pago = NULL, multa = 0, juros = 0, desconto = 0 WHERE id = @id AND empresa_id = @e";
+        var k = await _db.ExecutarAsync(sql, ct, ("id", c.Id), ("e", empresa));
+        return k == 1 ? Resultado.Ok() : Resultado.Falha(cancelar ? "A cobrança não está mais em aberto para ser cancelada." : "Cobrança não encontrada.");
     }
 
     // ------------------------------------------------------------------ rateio entre unidades
@@ -230,6 +283,8 @@ public sealed class ServicoCondominio(VorticisApp app)
         var desc = descricao.Trim().Length > 100 ? descricao.Trim()[..100] : descricao.Trim();
         var avisos = new List<string>();
         var lancadas = 0;
+        await using var con = await app.DataSource.OpenConnectionAsync(ct);
+        await using var tx = await con.BeginTransactionAsync(ct);
         foreach (var p in previa.Valor.Where(p => p.Valor > 0))
         {
             long cobranca;
@@ -237,15 +292,39 @@ public sealed class ServicoCondominio(VorticisApp app)
             {
                 if (c.Situacao != "ABERTA") { avisos.Add($"Unidade {p.Unidade}: a cobrança de {competencia:MM/yyyy} já está {c.Situacao.ToLowerInvariant()}; o rateio dela ({Formato.Moeda(p.Valor)}) não foi lançado."); continue; }
                 cobranca = c.Id;
-                await _db.ExecutarAsync("UPDATE condominio.cobranca SET valor = valor + @v WHERE id = @id", ct, ("v", p.Valor), ("id", cobranca));
+                await using var cmdUpd = new Npgsql.NpgsqlCommand(
+                    "UPDATE condominio.cobranca SET valor = valor + @v WHERE id = @id AND empresa_id = @e AND situacao = 'ABERTA'", con, tx);
+                cmdUpd.Parameters.AddWithValue("v", p.Valor);
+                cmdUpd.Parameters.AddWithValue("id", cobranca);
+                cmdUpd.Parameters.AddWithValue("e", empresa);
+                if (await cmdUpd.ExecuteNonQueryAsync(ct) != 1)
+                {
+                    avisos.Add($"Unidade {p.Unidade}: a cobrança de {competencia:MM/yyyy} não está mais em aberto; o rateio dela ({Formato.Moeda(p.Valor)}) não foi lançado.");
+                    continue;
+                }
             }
             else
-                cobranca = await _db.EscalarAsync<long>("INSERT INTO condominio.cobranca (empresa_id, unidade_id, competencia, vencimento, valor) VALUES (@e, @u, @c, @v, @val) RETURNING id",
-                    ct, ("e", empresa), ("u", p.UnidadeId), ("c", competencia), ("v", RegrasCondominio.Vencimento(competencia, cfg.DiaVencimento)), ("val", p.Valor));
-            await _db.ExecutarAsync("INSERT INTO condominio.cobranca_item (cobranca_id, taxa_id, descricao, valor) VALUES (@c, NULL, @d, @v)",
-                                    ct, ("c", cobranca), ("d", desc), ("v", p.Valor));
+            {
+                await using var cmdIns = new Npgsql.NpgsqlCommand(
+                    "INSERT INTO condominio.cobranca (empresa_id, unidade_id, competencia, vencimento, valor) VALUES (@e, @u, @c, @v, @val) RETURNING id", con, tx);
+                cmdIns.Parameters.AddWithValue("e", empresa);
+                cmdIns.Parameters.AddWithValue("u", p.UnidadeId);
+                cmdIns.Parameters.AddWithValue("c", competencia);
+                cmdIns.Parameters.AddWithValue("v", RegrasCondominio.Vencimento(competencia, cfg.DiaVencimento));
+                cmdIns.Parameters.AddWithValue("val", p.Valor);
+                cobranca = Convert.ToInt64(await cmdIns.ExecuteScalarAsync(ct));
+            }
+            await using (var cmdItem = new Npgsql.NpgsqlCommand(
+                "INSERT INTO condominio.cobranca_item (cobranca_id, taxa_id, descricao, valor) VALUES (@c, NULL, @d, @v)", con, tx))
+            {
+                cmdItem.Parameters.AddWithValue("c", cobranca);
+                cmdItem.Parameters.AddWithValue("d", desc);
+                cmdItem.Parameters.AddWithValue("v", p.Valor);
+                await cmdItem.ExecuteNonQueryAsync(ct);
+            }
             lancadas++;
         }
+        await tx.CommitAsync(ct);
         return Resultado<(int, IReadOnlyList<string>)>.Ok((lancadas, avisos));
     }
 

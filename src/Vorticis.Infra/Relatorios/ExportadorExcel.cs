@@ -23,7 +23,16 @@ public static class ExportadorExcel
                     };
                 return d;
             }).ToList();
-            abas[NomeAba(t.Titulo, abas.Keys)] = linhas;
+            if (linhas.Count == 0 && titulos.Count > 0)
+            {
+                var dt = new System.Data.DataTable();
+                foreach (var titulo in titulos) dt.Columns.Add(titulo, typeof(string));
+                abas[NomeAba(t.Titulo, abas.Keys)] = dt;
+            }
+            else
+            {
+                abas[NomeAba(t.Titulo, abas.Keys)] = linhas;
+            }
         }
         using var ms = new MemoryStream();
         ms.SaveAs(abas, excelType: ExcelType.XLSX);

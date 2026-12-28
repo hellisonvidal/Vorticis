@@ -84,8 +84,8 @@ public sealed record ApuracaoReforma(DateOnly Competencia, TotaisReforma Debitos
     public decimal CompensadoCbs => Math.Min(Debitos.Cbs, CreditoCbs);
     public decimal CompensadoIbs => Math.Min(Debitos.Ibs, CreditoIbs);
     public decimal ImpostoSeletivo => Debitos.ImpostoSeletivo;
-    /// <summary>Ano de teste (2026): só informativo, sem recolhimento nem encerramento.</summary>
-    public bool Informativa => Referencia is not { Contabiliza: true };
+    /// <summary>Ano de teste (2026) ou Simples Nacional com IBS/CBS dentro do DAS: só informativo, sem recolhimento nem encerramento separado.</summary>
+    public bool Informativa => Referencia is not { Contabiliza: true } || OpcaoSimples == OpcaoIbsCbs.DentroDoDas;
 
     /// <summary>CBS esperada nas saídas pela alíquota de referência do ano (null se o ano não tem alíquota definida).</summary>
     public decimal? CbsEsperada => Referencia?.Cbs is { } a ? Dinheiro.Arredondar(Debitos.Base * a / 100m) : null;

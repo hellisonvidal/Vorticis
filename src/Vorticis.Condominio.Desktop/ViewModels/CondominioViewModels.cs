@@ -205,8 +205,11 @@ public partial class TaxasViewModel(IContexto contexto) : CondominioBase(context
 
 // ---------------------------------------------------------------------------------------------- cobranças
 
-public sealed record CobrancaLinha(Cobranca C)
+public sealed partial class CobrancaLinha(Cobranca c) : ObservableObject
 {
+    public Cobranca C { get; } = c;
+    [ObservableProperty] private bool _marcada;
+
     public string Unidade => C.Unidade;
     public string Responsavel => C.Responsavel ?? "";
     public string Competencia => C.Competencia.ToString("MM/yyyy");
@@ -217,7 +220,7 @@ public sealed record CobrancaLinha(Cobranca C)
     public string Composicao => string.Join(" + ", C.Itens.Select(i => $"{i.Descricao} {Formato.Moeda(i.Valor)}"));
 }
 
-/// <summary>Financeiro › Cobranças e recebimentos: geração mensal pelas taxas e recebimento com multa e juros.</summary>
+/// <summary>Financeiro › Cobranças e recebimentos: geração mensal pelas taxas e recebimento individual ou em lote com multa e juros.</summary>
 public partial class CobrancasViewModel(IContexto contexto) : CondominioBase(contexto, Permissao.CondominioFinanceiro)
 {
     public ObservableCollection<CobrancaLinha> Lista { get; } = [];
@@ -238,6 +241,18 @@ public partial class CobrancasViewModel(IContexto contexto) : CondominioBase(con
     partial void OnSomenteAbertasChanged(bool value) => Disparar(CarregarAsync);
     partial void OnSelecionadaChanged(CobrancaLinha? value) => Disparar(CalcularEncargosAsync);
     partial void OnDataPagamentoChanged(DateTime? value) => Disparar(CalcularEncargosAsync);
+
+    [RelayCommand]
+    private void MarcarAbertas()
+    {
+        foreach (var l in Lista) l.Marcada = l.C.Situacao == "ABERTA";
+    }
+
+    [RelayCommand]
+    private void Desmarcar()
+    {
+        foreach (var l in Lista) l.Marcada = false;
+    }
 
     private async Task CalcularEncargosAsync()
     {
@@ -283,7 +298,21 @@ public partial class CobrancasViewModel(IContexto contexto) : CondominioBase(con
     [RelayCommand]
     private Task ReceberAsync() => ExecutarAsync(async (app, empresa, usuario) =>
     {
-        if (Selecionada?.C is not { } c) { Erros.Add("Selecione a cobrança na lista."); return; }
+        var marcadas = Lista.Where(l => l.Marcada && l.C.Situacao == "ABERTA").Select(l => l.C).ToList();
+        if (marcadas.Count > 1 || (marcadas.Count == 1 && Selecionada?.C.Id != marcadas[0].Id))
+        {
+            var data = Ext.Dia(DataPagamento);
+            if (!await Contexto.ConfirmarAsync("Receber cobranças marcadas",
+                    $"Registrar o recebimento em {data:dd/MM/yyyy} de {marcadas.Count} cobrança(s) marcada(s) (principal {Formato.Moeda(marcadas.Sum(x => x.Valor))}, com encargos legais automáticos)?",
+                    "Receber", "Cancelar"))
+                return;
+            var lote = await app.Cond().ReceberLoteAsync(empresa, marcadas, data, usuario);
+            if (!lote.Sucesso) { MostrarResultado(lote, ""); return; }
+            await CarregarAsync();
+            Mensagem = $"{lote.Valor} recebimento(s) registrado(s) em lote.";
+            return;
+        }
+        if (Selecionada?.C is not { } c) { Erros.Add("Marque ou selecione a cobrança na lista."); return; }
         var r = await app.Cond().ReceberAsync(empresa, c, Ext.Dia(DataPagamento), Formato.LerValor(Multa) ?? 0, Formato.LerValor(Juros) ?? 0, Formato.LerValor(Desconto) ?? 0, usuario);
         if (!r.Sucesso) { MostrarResultado(r, ""); return; }
         await CarregarAsync();

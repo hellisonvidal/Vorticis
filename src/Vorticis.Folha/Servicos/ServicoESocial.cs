@@ -26,7 +26,8 @@ public sealed record ResumoGeracaoEsocial(int Gerados, int Ignorados, IReadOnlyL
 /// ao serem gravados em arquivo; eventos já exportados, enviados ou processados não são regerados (gerados, assinados e rejeitados são
 /// substituídos). Assinatura e transmissão: <see cref="ServicoTransmissaoEsocial"/>.
 /// </summary>
-public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IRepositorioMovimentoFolha movimento, IRepositorioESocial repositorio, Autorizador autorizador)
+public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IRepositorioMovimentoFolha movimento, IRepositorioESocial repositorio, Autorizador autorizador,
+                                   Dados.RepositorioProLabore? proLabore = null)
 {
     public int Ambiente { get; init; } = 2;   // 2 = produção restrita (homologação), 1 = produção
 
@@ -45,6 +46,8 @@ public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IReposi
         var empresa = await cadastros.ObterEmpresaAsync(empresaId, ct);
         if (empresa is null) return Resultado<ResumoGeracaoEsocial>.Falha("Empresa não encontrada.");
         var p = await cadastros.ObterParametrosAsync(empresaId, ct);
+        var cfg = await cadastros.ObterConfiguracaoAsync(empresaId, ct);
+        var ambiente = cfg.AmbienteEsocial is 1 or 2 ? cfg.AmbienteEsocial : Ambiente;
         var agora = DateTime.Now;
         var prefixo = GeradoresEsocial.PrefixoId(empresa.Cnpj, agora);
         var seq = await repositorio.SequencialDoDiaAsync(empresaId, prefixo, ct);
@@ -70,38 +73,38 @@ public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IReposi
         var rubricas = await cadastros.ListarRubricasAsync(empresaId, ct);
         var inicioTabelas = competencia;
 
-        if (tipos.Contains("S-1000")) await Gravar("S-1000", null, empresa.Cnpj, id => GeradoresEsocial.S1000(id, empresa, p, inicioTabelas, Ambiente));
-        if (tipos.Contains("S-1005")) await Gravar("S-1005", null, empresa.Cnpj, id => GeradoresEsocial.S1005(id, empresa, p, inicioTabelas, Ambiente));
+        if (tipos.Contains("S-1000")) await Gravar("S-1000", null, empresa.Cnpj, id => GeradoresEsocial.S1000(id, empresa, p, inicioTabelas, ambiente));
+        if (tipos.Contains("S-1005")) await Gravar("S-1005", null, empresa.Cnpj, id => GeradoresEsocial.S1005(id, empresa, p, inicioTabelas, ambiente));
         if (tipos.Contains("S-1010"))
         {
             if (rubricas.Count == 0) avisos.Add("S-1010: não há rubricas cadastradas (abra Folha › Rubricas para criar as padrão).");
-            foreach (var r in rubricas.Where(r => r.Ativa)) await Gravar("S-1010", null, r.Codigo, id => GeradoresEsocial.S1010(id, empresa, r, inicioTabelas, Ambiente));
+            foreach (var r in rubricas.Where(r => r.Ativa)) await Gravar("S-1010", null, r.Codigo, id => GeradoresEsocial.S1010(id, empresa, r, inicioTabelas, ambiente));
         }
         if (tipos.Contains("S-1020"))
         {
             var codigos = (await cadastros.ListarDepartamentosAsync(empresaId, ct)).Where(d => d.Ativo).Select(d => d.Codigo).Append("GERAL").Distinct();
-            foreach (var cod in codigos) await Gravar("S-1020", null, cod, id => GeradoresEsocial.S1020(id, empresa, cod, p, inicioTabelas, Ambiente));
+            foreach (var cod in codigos) await Gravar("S-1020", null, cod, id => GeradoresEsocial.S1020(id, empresa, cod, p, inicioTabelas, ambiente));
         }
         if (tipos.Contains("S-2200"))
             foreach (var f in funcionarios.Values.Where(f => f.Admissao <= fimMes).OrderBy(f => f.Matricula))
-                await Gravar("S-2200", null, f.Matricula, id => GeradoresEsocial.S2200(id, empresa, f, Ambiente));
+                await Gravar("S-2200", null, f.Matricula, id => GeradoresEsocial.S2200(id, empresa, f, ambiente));
         if (tipos.Contains("S-2206"))
             foreach (var a in (await cadastros.ListarAlteracoesAsync(empresaId, ct)).Where(a => a.Data >= competencia && a.Data <= fimMes))
                 if (funcionarios.TryGetValue(a.FuncionarioId, out var f))
-                    await Gravar("S-2206", competencia, $"{f.Matricula}/{a.Id}", id => GeradoresEsocial.S2206(id, empresa, f, a, Ambiente));
+                    await Gravar("S-2206", competencia, $"{f.Matricula}/{a.Id}", id => GeradoresEsocial.S2206(id, empresa, f, a, ambiente));
         if (tipos.Contains("S-2230"))
             foreach (var a in await cadastros.ListarAfastamentosAsync(empresaId, ct))
             {
                 if (!funcionarios.TryGetValue(a.FuncionarioId, out var f)) continue;
-                if (a.Inicio >= competencia && a.Inicio <= fimMes) await Gravar("S-2230", competencia, $"{f.Matricula}/{a.Id}/ini", id => GeradoresEsocial.S2230(id, empresa, f, a, false, Ambiente));
-                if (a.Fim is { } fim && fim >= competencia && fim <= fimMes) await Gravar("S-2230", competencia, $"{f.Matricula}/{a.Id}/fim", id => GeradoresEsocial.S2230(id, empresa, f, a, true, Ambiente));
+                if (a.Inicio >= competencia && a.Inicio <= fimMes) await Gravar("S-2230", competencia, $"{f.Matricula}/{a.Id}/ini", id => GeradoresEsocial.S2230(id, empresa, f, a, false, ambiente));
+                if (a.Fim is { } fim && fim >= competencia && fim <= fimMes) await Gravar("S-2230", competencia, $"{f.Matricula}/{a.Id}/fim", id => GeradoresEsocial.S2230(id, empresa, f, a, true, ambiente));
             }
         if (tipos.Contains("S-2299"))
             foreach (var r in (await movimento.ListarRescisoesAsync(empresaId, ct)).Where(r => r.Status == "CALCULADA" && r.Desligamento >= competencia && r.Desligamento <= fimMes))
                 if (funcionarios.TryGetValue(r.FuncionarioId, out var f))
                 {
                     DateOnly? proj = r.Aviso == TipoAviso.Indenizado ? r.Desligamento.AddDays(r.DiasAviso) : null;
-                    await Gravar("S-2299", competencia, f.Matricula, id => GeradoresEsocial.S2299(id, empresa, f, r, proj, Ambiente));
+                    await Gravar("S-2299", competencia, f.Matricula, id => GeradoresEsocial.S2299(id, empresa, f, r, proj, ambiente));
                 }
 
         var calculos = await movimento.ListarCalculosAsync(empresaId, competencia, null, true, ct);
@@ -110,16 +113,22 @@ public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IReposi
         var departamentos = (await cadastros.ListarDepartamentosAsync(empresaId, ct)).ToDictionary(d => d.Id, d => d.Codigo);
         string Lotacao(Funcionario f) => f.DepartamentoId is { } d && departamentos.TryGetValue(d, out var c) ? c : "GERAL";
 
+        var proLaboreCalcs = proLabore is null ? [] : (await proLabore.ListarCalculosAsync(empresaId, competencia, ct)).Where(c => c.Bruto > 0).ToList();
+        var sociosPorId = proLabore is null || proLaboreCalcs.Count == 0
+            ? new Dictionary<long, ProLaboreSocio>()
+            : (await proLabore.ListarAsync(empresaId, ct)).ToDictionary(s => s.SocioId);
+        var temMovimento = mensais.Count + decimos.Count + proLaboreCalcs.Count > 0;
+
         if (tipos.Contains("S-1200") || tipos.Contains("S-1210"))
         {
-            if (mensais.Count == 0 && decimos.Count == 0) avisos.Add($"S-1200/S-1210: não há folha calculada em {competencia:MM/yyyy}.");
+            if (!temMovimento) avisos.Add($"S-1200/S-1210: não há folha nem pró-labore calculado em {competencia:MM/yyyy}.");
             foreach (var (grupos, ind) in new[] { (mensais, 1), (decimos, 2) })
                 foreach (var g in grupos)
                 {
                     var f = funcionarios[g.Key];
                     var lista = g.OrderBy(c => c.Tipo).ThenBy(c => c.OrigemId).ToList();
                     if (tipos.Contains("S-1200"))
-                        await Gravar("S-1200", competencia, ind == 1 ? f.Matricula : f.Matricula + "/13", id => GeradoresEsocial.S1200(id, empresa, f, competencia, ind, lista, Lotacao(f), Ambiente));
+                        await Gravar("S-1200", competencia, ind == 1 ? f.Matricula : f.Matricula + "/13", id => GeradoresEsocial.S1200(id, empresa, f, competencia, ind, lista, Lotacao(f), ambiente));
                 }
             // S-1210: um evento por trabalhador no mês, com todos os pagamentos que possuem S-1200 correspondente (exclui 1ª parcela do 13º).
             if (tipos.Contains("S-1210"))
@@ -128,14 +137,28 @@ public sealed class ServicoESocial(IRepositorioCadastrosFolha cadastros, IReposi
                     var f = funcionarios[g.Key];
                     var lista = g.OrderBy(c => c.Tipo).ThenBy(c => c.OrigemId).ToList();
                     var dataPg = lista.Select(c => c.DataPagamento).FirstOrDefault(d => d is not null) ?? competencia.AddMonths(1).AddDays(4);
-                    await Gravar("S-1210", competencia, f.Matricula, id => GeradoresEsocial.S1210(id, empresa, f, competencia, lista, dataPg, Ambiente));
+                    await Gravar("S-1210", competencia, f.Matricula, id => GeradoresEsocial.S1210(id, empresa, f, competencia, lista, dataPg, ambiente));
                 }
+            // Pró-labore de sócios (contribuinte individual categoria 722)
+            foreach (var pl in proLaboreCalcs)
+            {
+                if (!sociosPorId.TryGetValue(pl.SocioId, out var socio) || string.IsNullOrWhiteSpace(socio.Cpf))
+                {
+                    avisos.Add($"Pró-labore {pl.Nome}: CPF do sócio não informado em Cadastros › Empresas (aba Sócios).");
+                    continue;
+                }
+                var refSocio = $"SOCIO-{pl.SocioId}";
+                if (tipos.Contains("S-1200"))
+                    await Gravar("S-1200", competencia, refSocio, id => GeradoresEsocial.S1200ProLabore(id, empresa, socio.Cpf, competencia, pl, "GERAL", ambiente));
+                if (tipos.Contains("S-1210"))
+                    await Gravar("S-1210", competencia, refSocio, id => GeradoresEsocial.S1210ProLabore(id, empresa, socio.Cpf, competencia, pl, competencia.AddMonths(1).AddDays(4), ambiente));
+            }
         }
         if (tipos.Contains("S-1299"))
         {
             if (string.IsNullOrWhiteSpace(p.ResponsavelNome) || string.IsNullOrWhiteSpace(p.ResponsavelCpf))
                 avisos.Add("S-1299: informe o responsável pelas informações (nome e CPF) em Folha › Parâmetros.");
-            await Gravar("S-1299", competencia, empresa.Cnpj, id => GeradoresEsocial.S1299(id, empresa, p, competencia, mensais.Count + decimos.Count > 0, mensais.Count + decimos.Count > 0, Ambiente));
+            await Gravar("S-1299", competencia, empresa.Cnpj, id => GeradoresEsocial.S1299(id, empresa, p, competencia, temMovimento, temMovimento, ambiente));
         }
         return Resultado<ResumoGeracaoEsocial>.Ok(new ResumoGeracaoEsocial(gerados, ignorados, avisos));
     }

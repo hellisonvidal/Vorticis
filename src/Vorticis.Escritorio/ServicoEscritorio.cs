@@ -13,12 +13,13 @@ namespace Vorticis.Escritorio;
 /// </summary>
 public sealed class ServicoEscritorio
 {
+    private readonly Npgsql.NpgsqlDataSource _ds;
     private readonly BancoModulo _db;
     private readonly Autorizador _autorizador;
     private readonly Vorticis.Application.Cadastros.ServicoEmpresa? _empresas;
 
     public ServicoEscritorio(Npgsql.NpgsqlDataSource ds, Autorizador autorizador, Vorticis.Application.Cadastros.ServicoEmpresa? empresas = null)
-        => (_db, _autorizador, _empresas) = (new BancoModulo(ds), autorizador, empresas);
+        => (_ds, _db, _autorizador, _empresas) = (ds, new BancoModulo(ds), autorizador, empresas);
 
     private Task<string?> NegarAsync(long usuario, long escritorio, Permissao p, CancellationToken ct) => _autorizador.VerificarAsync(usuario, escritorio, p, ct);
 
@@ -479,22 +480,59 @@ public sealed class ServicoEscritorio
         if (quantidadeParcelas is < 1 or > 60) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Informe de 1 a 60 parcelas para a renegociação.");
 
         var novas = RegrasEscritorio.RenegociarParcelas(cobrancas, juros, multa, desconto, quantidadeParcelas, primeiroVencimento, intervaloDias, descricao);
-        if (novas.Count == 0) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("O valor total renegociado deve ser maior que zero.");
+        if (novas.Count == 0 || novas.Any(n => n.Valor <= 0))
+            return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("O valor de cada parcela renegociada deve ser maior que zero.");
 
         var obs = $"Renegociada em {DateOnly.FromDateTime(DateTime.Today):dd/MM/yyyy} ({quantidadeParcelas}x)"
                   + (string.IsNullOrWhiteSpace(observacao) ? "" : $" · {observacao.Trim()}");
         if (obs.Length > 200) obs = obs[..200];
 
-        var canceladas = await _db.ExecutarAsync("""
-            UPDATE escritorio.honorario_cobranca
-               SET situacao = 'CANCELADA', observacao_baixa = @o
-             WHERE id = ANY(@ids) AND empresa_id = @e AND situacao = 'ABERTA'
-            """, ct, ("o", obs), ("ids", cobrancas.Select(c => c.Id).ToArray()), ("e", escritorio));
-        if (canceladas == 0) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Nenhuma das cobranças selecionadas estava em aberto.");
+        try
+        {
+            await using var con = await _ds.OpenConnectionAsync(ct);
+            await using var tx = await con.BeginTransactionAsync(ct);
 
-        var lanc = await LancarCobrancasAsync(escritorio, novas, usuarioId, ct);
-        if (!lanc.Sucesso) return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha(lanc.Erros);
-        return Resultado<IReadOnlyList<CobrancaHonorario>>.Ok(novas);
+            await using (var cmdUpd = new Npgsql.NpgsqlCommand("""
+                UPDATE escritorio.honorario_cobranca
+                   SET situacao = 'CANCELADA', observacao_baixa = @o
+                 WHERE id = ANY(@ids) AND empresa_id = @e AND situacao = 'ABERTA'
+                """, con, tx))
+            {
+                cmdUpd.Parameters.AddWithValue("o", obs);
+                cmdUpd.Parameters.AddWithValue("ids", cobrancas.Select(c => c.Id).ToArray());
+                cmdUpd.Parameters.AddWithValue("e", escritorio);
+                var canceladas = await cmdUpd.ExecuteNonQueryAsync(ct);
+                if (canceladas != cobrancas.Count)
+                {
+                    await tx.RollbackAsync(ct);
+                    return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha("Uma ou mais cobranças selecionadas já foram baixadas ou canceladas.");
+                }
+            }
+
+            await using (var cmdIns = new Npgsql.NpgsqlCommand("""
+                INSERT INTO escritorio.honorario_cobranca (empresa_id, pessoa_id, competencia, valor, vencimento, tipo, descricao, parcela, parcelas, situacao)
+                SELECT @e, @p, x.c, x.v, x.venc, x.t, NULLIF(x.d, ''), x.n, x.tot, 'ABERTA'
+                  FROM unnest(@comp::date[], @val::numeric[], @vencs::date[], @tipos::varchar[], @descs::varchar[], @ns::smallint[], @tots::smallint[])
+                       AS x(c, v, venc, t, d, n, tot)
+                """, con, tx))
+            {
+                cmdIns.Parameters.AddWithValue("e", escritorio);
+                cmdIns.Parameters.AddWithValue("p", novas[0].PessoaId);
+                cmdIns.Parameters.AddWithValue("comp", novas.Select(x => RegrasEscritorio.Mes(x.Competencia)).ToArray());
+                cmdIns.Parameters.AddWithValue("val", novas.Select(x => x.Valor).ToArray());
+                cmdIns.Parameters.AddWithValue("vencs", novas.Select(x => x.Vencimento).ToArray());
+                cmdIns.Parameters.AddWithValue("tipos", novas.Select(x => x.Tipo.Sql()).ToArray());
+                cmdIns.Parameters.AddWithValue("descs", novas.Select(x => x.Descricao?.Trim() ?? "").ToArray());
+                cmdIns.Parameters.AddWithValue("ns", novas.Select(x => (short?)x.Parcela).ToArray());
+                cmdIns.Parameters.AddWithValue("tots", novas.Select(x => (short?)x.Parcelas).ToArray());
+                await cmdIns.ExecuteNonQueryAsync(ct);
+            }
+
+            await tx.CommitAsync(ct);
+            return Resultado<IReadOnlyList<CobrancaHonorario>>.Ok(novas);
+        }
+        catch (ViolacaoRegraException ex) { return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha(ex.Message); }
+        catch (Npgsql.PostgresException ex) { return Resultado<IReadOnlyList<CobrancaHonorario>>.Falha(ex.MessageText); }
     }
 
     /// <summary>Volta a cobrança para "em aberto" (estorno do recebimento) ou cancela uma cobrança em aberto.</summary>

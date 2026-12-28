@@ -14,8 +14,12 @@ public partial class ImportacaoSpedView : UserControl
     private async void Procurar(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not ImportacaoSpedViewModel vm) return;
-        if (await EscolhaArquivo.AbrirAsync(this, "Arquivo SPED a importar", Sped) is not { } caminho) return;
-        vm.Arquivo = caminho;
-        await vm.LerArquivoAsync();
+        try
+        {
+            if (await EscolhaArquivo.AbrirAsync(this, "Arquivo SPED a importar", Sped) is not { } caminho) return;
+            vm.Arquivo = caminho;
+            await vm.LerArquivoAsync();
+        }
+        catch (Exception ex) { vm.Erros.Add($"Não foi possível ler o arquivo SPED: {ex.Message}"); }
     }
 }

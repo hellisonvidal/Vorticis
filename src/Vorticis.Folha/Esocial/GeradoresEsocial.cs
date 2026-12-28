@@ -235,6 +235,35 @@ public static class GeradoresEsocial
                     E(ns, "ideDmDev", CodigoDemonstrativo(c)), E(ns, "vrLiq", Decimal(c.Liquido))))),
         ]);
 
+    /// <summary>S-1200 – Remuneração de pró-labore de sócio (contribuinte individual sem vínculo, categoria 722).</summary>
+    public static string S1200ProLabore(string id, EmpresaFolha e, string cpfSocio, DateOnly perApur, ProLaboreCalculo calc, string codLotacao = "GERAL", int ambiente = 2)
+    {
+        var itens = new List<(string Codigo, decimal Valor)> { (RubricasPadrao.Salario, calc.Bruto) };
+        if (calc.Inss > 0) itens.Add((RubricasPadrao.Inss, calc.Inss));
+        if (calc.Irrf > 0) itens.Add((RubricasPadrao.Irrf, calc.Irrf));
+        return Montar("evtRemun", id, ns =>
+        [
+            IdeEvento(ns, ambiente, comRetif: true, 1, Periodo(perApur)),
+            IdeEmpregador(ns, e.Cnpj),
+            E(ns, "ideTrabalhador", E(ns, "cpfTrab", Digitos(cpfSocio))),
+            E(ns, "dmDev", E(ns, "ideDmDev", "PROLABORE"), E(ns, "codCateg", 722),
+                E(ns, "infoPerApur", E(ns, "ideEstabLot", E(ns, "tpInsc", 1), E(ns, "nrInsc", Digitos(e.Cnpj)), E(ns, "codLotacao", codLotacao),
+                    E(ns, "remunPerApur",
+                        itens.Select(i => E(ns, "itensRemun", E(ns, "codRubr", i.Codigo), E(ns, "ideTabRubr", "TAB1"), E(ns, "vrRubr", Decimal(i.Valor)))))))),
+        ]);
+    }
+
+    /// <summary>S-1210 – Pagamento de pró-labore de sócio.</summary>
+    public static string S1210ProLabore(string id, EmpresaFolha e, string cpfSocio, DateOnly perApur, ProLaboreCalculo calc, DateOnly dataPagamento, int ambiente = 2)
+        => Montar("evtPgtos", id, ns =>
+        [
+            IdeEvento(ns, ambiente, comRetif: true, null, Periodo(perApur)),
+            IdeEmpregador(ns, e.Cnpj),
+            E(ns, "ideBenef", E(ns, "cpfBenef", Digitos(cpfSocio)),
+                E(ns, "infoPgto", E(ns, "dtPgto", Data(dataPagamento)), E(ns, "tpPgto", 1),
+                    E(ns, "perRef", Periodo(calc.Competencia)), E(ns, "ideDmDev", "PROLABORE"), E(ns, "vrLiq", Decimal(calc.Liquido)))),
+        ]);
+
     /// <summary>S-1299 – Fechamento dos eventos periódicos.</summary>
     public static string S1299(string id, EmpresaFolha e, ParametroEmpresa p, DateOnly perApur, bool temRemuneracao, bool temPagamentos, int ambiente = 2)
         => Montar("evtFechaEvPer", id, ns =>

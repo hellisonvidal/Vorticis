@@ -52,6 +52,30 @@ public sealed class ServicoDctfWeb(NpgsqlDataSource ds, IRepositorioGuias guias,
         return new DeclaracaoDctf(Mes(competencia), mit, info);
     }
 
+    /// <summary>Gera o JSON no formato de importação do MIT (Módulo de Inclusão de Tributos da DCTFWeb / e-CAC).</summary>
+    public static string GerarJsonMit(DeclaracaoDctf d, string cnpj)
+    {
+        var doc = new
+        {
+            PeriodoApuracao = new { MesApuracao = d.Competencia.Month, AnoApuracao = d.Competencia.Year },
+            DadosIniciais = new
+            {
+                Cnpj = Vorticis.Domain.Cadastros.Cnpj.SomenteDigitos(cnpj),
+                SemMovimento = d.SemMovimento,
+            },
+            Debitos = d.Debitos.Select((x, idx) => new
+            {
+                IdDebito = idx + 1,
+                Tributo = x.Tributo,
+                CodigoDebito = x.CodigoReceita ?? "",
+                Descricao = x.Descricao,
+                ValorDebito = x.Valor,
+            }).ToArray(),
+            TotalMit = d.Total,
+        };
+        return System.Text.Json.JsonSerializer.Serialize(doc, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+    }
+
     public async Task<Resultado<IReadOnlyList<MesDctf>>> ListarAsync(long empresa, int ano, long usuario, CancellationToken ct = default)
     {
         var p = await autorizador.ObterAsync(usuario, empresa, ct);

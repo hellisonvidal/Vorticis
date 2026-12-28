@@ -1,3 +1,26 @@
+# Vorticis 1.4.7
+
+## Novidades desta versão
+
+### Folha e eSocial
+- **Pró-labore integrado ao eSocial:** sócios com pró-labore calculado agora geram automaticamente os eventos `S-1200` (categoria 722, `ideDmDev = PROLABORE`) e `S-1210`, e passam a contar como movimento no fechamento `S-1299` e na Etapa 7 do Assistente — fechando o ciclo do Simples Nacional Serviços (Fator R 28%) ponta a ponta.
+- **Assistente eSocial mais seguro:** invalidação automática do cálculo de Fator R ao alterar faturamento, alíquotas ou opção de anexo; uso de INSS de outras fontes e dependentes cadastrados do sócio; confirmação obrigatória antes de transmitir em **Produção**; detecção correta de eventos rejeitados na Etapa 9 e respeito ao ambiente configurado na empresa ao gerar XMLs.
+
+### Fiscal
+- **Exportação JSON do MIT (DCTFWeb):** novo botão **Exportar JSON (MIT)** em *Obrigações › DCTFWeb (MIT)* para gerar o arquivo JSON com os débitos do mês.
+- **Reforma Tributária / Simples 2027:** apuração de IBS/CBS marcada como informativa quando a empresa do Simples está na opção *Dentro do DAS* (evitando encerramento e guias duplicadas); compatibilidade da simulação do Simples com as chaves `CBS`/`IBS` das tabelas de 2027+; leitura correta de `data_inicio_ativ` (`DateOnly`) na opção IBS/CBS.
+
+### Contábil, Escritório, ERP, Condomínio e Backup
+- **Contábil:** correção na exportação `.xlsx` do modelo somente cabeçalho (agora preserva a linha de cabeçalho corretamente), validação de cabeçalhos duplicados e conflito de modo no layout customizado, e compatibilidade mantida com planilhas legadas (`CONTA`/`DC`).
+- **Condomínio:** flags de marcação (`✓`), botões **Marcar abertas** / **Desmarcar** e **recebimento em lote** com cálculo automático de multa e juros legais por título, além de geração de cobranças e rateio em transação única.
+- **Escritório e ERP:** renegociação de honorários, geração de cobranças/rateios e conclusão de pedidos agora executam dentro de transações atômicas com validação de concorrência.
+- **Backup em nuvem:** seletor de pastas detectadas (OneDrive / Google Drive), botão **Espelhar último backup agora**, bloqueio de pasta nuvem igual à pasta local e reporte de falha no espelhamento do backup automático.
+- **Estabilidade Desktop:** proteção contra exceções de I/O na leitura de certificados e handlers `async void` nas telas comuns.
+
+Para atualizar, rode o instalador correspondente (**Setup-Vorticis-1.4.7.exe**, **Setup-Vorticis-Gerencial-1.4.7.exe** ou **Setup-Vorticis-Condominio-1.4.7.exe**) por cima da versão instalada: os dados são preservados e o banco é atualizado sozinho na primeira abertura.
+
+---
+
 # Vorticis 1.4.6
 
 ## Novidades desta versão

@@ -22,9 +22,9 @@ O sistema faz sozinho **um backup por dia**: no primeiro acesso do dia, em qualq
 
 ### Cópia na nuvem (Google Drive / OneDrive)
 1. Marque **Copiar backups para pasta sincronizada (Google Drive / OneDrive)**.
-2. Clique em **Detectar Drive / OneDrive** para preencher automaticamente a pasta sincronizada do computador, ou use **Escolher pasta...** para indicar outra pasta.
+2. Clique em **Detectar Drive / OneDrive** (se houver mais de uma pasta sincronizada, escolha no seletor **Detectadas**) ou use **Escolher pasta...** para indicar outra pasta (diferente da pasta local).
 3. Em **Guardar os últimos**, informe quantos backups manter na nuvem (padrão **14**, de 1 a 90) e clique em **Gravar nuvem**.
-4. A partir daí, todo backup feito à mão (**Fazer backup agora**) ou pelo **backup automático diário** é copiado automaticamente para a pasta sincronizada, que o Google Drive para Desktop ou o OneDrive envia à nuvem.
+4. Use **Espelhar último backup agora** para copiar imediatamente o backup local mais recente para a nuvem. A partir daí, todo backup feito à mão (**Fazer backup agora**) ou pelo **backup automático diário** é copiado automaticamente para a pasta sincronizada.
 
 ### Restaurar
 1. Selecione o arquivo e clique em **Restaurar backup selecionado...**.

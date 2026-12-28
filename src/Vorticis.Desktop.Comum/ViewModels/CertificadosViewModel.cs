@@ -79,7 +79,14 @@ public partial class CertificadosViewModel(IContexto contexto) : ModuloViewModel
     private DadosCertificado? Ler()
     {
         if (string.IsNullOrWhiteSpace(Arquivo) || !File.Exists(Arquivo)) { Erros.Add("Escolha o arquivo do certificado A1 (.pfx ou .p12)."); return null; }
-        var r = ServicoCertificados.LerPfx(File.ReadAllBytes(Arquivo), Senha);
+        byte[] bytes;
+        try { bytes = File.ReadAllBytes(Arquivo); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Erros.Add($"Não foi possível ler o arquivo do certificado: {ex.Message}");
+            return null;
+        }
+        var r = ServicoCertificados.LerPfx(bytes, Senha);
         if (!r.Sucesso) { MostrarResultado(r, ""); return null; }
         return r.Valor;
     }
