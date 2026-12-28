@@ -66,6 +66,7 @@ public sealed class ServicosFiscais
         Tabelas = new ServicoTabelasFiscais(Parametros);
         SimplesReforma = new Reforma.ServicoSimplesReforma(Simples, Reforma, repoSimples, repoDocumentos, Parametros, autorizador, Opcao);
         DctfWeb = new Dctf.ServicoDctfWeb(ds, repoGuias, Fechamento, autorizador);
+        ReinfLucros = new Reinf.ServicoReinfLucros(ds, autorizador);
         OutrosLancamentosEfd = new ServicoOutrosLancamentosEfd(ds, autorizador);
         Planejamento = new Planejamento.ServicoPlanejamento(ds, repoSimples, Parametros, autorizador);
         var repoImportacaoEfd = new RepositorioImportacaoEfd(ds);
@@ -110,6 +111,7 @@ public sealed class ServicosFiscais
     public ServicoTabelasFiscais Tabelas { get; }
     public Reforma.ServicoSimplesReforma SimplesReforma { get; }
     public Dctf.ServicoDctfWeb DctfWeb { get; }
+    public Reinf.ServicoReinfLucros ReinfLucros { get; }
     public ServicoOutrosLancamentosEfd OutrosLancamentosEfd { get; }
     public ServicoEfd Efd { get; }
     /// <summary>Integrações › Importar › Arquivo SPED – EFD ICMS/IPI.</summary>

@@ -14,6 +14,7 @@
     <DataTemplate DataType="vm:ImportacaoGerencialViewModel"><v:ImportacaoGerencialView /></DataTemplate>
     <DataTemplate DataType="vm:PlanejamentoTributarioViewModel"><v:PlanejamentoTributarioView /></DataTemplate>
     <DataTemplate DataType="vm:DctfWebViewModel"><v:DctfWebView /></DataTemplate>
+    <DataTemplate DataType="vm:ReinfLucrosViewModel"><v:ReinfLucrosView /></DataTemplate>
     <DataTemplate DataType="vm:ApuracaoIbsCbsViewModel"><v:ApuracaoIbsCbsView /></DataTemplate>
     <DataTemplate DataType="vm:ClassificacaoTributariaViewModel"><v:ClassificacaoTributariaView /></DataTemplate>
     <DataTemplate DataType="vm:SimplesReformaViewModel"><v:SimplesReformaView /></DataTemplate>

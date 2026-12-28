@@ -87,6 +87,7 @@ public sealed class ModuloFiscal : IModuloDesktop
                 ItemMenu.Tela("Retenções (IRRF, CSRF, INSS, ISS)", Telas.Retencoes),
                 ItemMenu.Tela("Guias de recolhimento", Telas.Guias),
                 ItemMenu.Tela("DCTFWeb (MIT)", Telas.DctfWeb),
+                ItemMenu.Tela("EFD-Reinf (Lucros R-4000)", Telas.ReinfLucros),
                 ItemMenu.Separador,
                 ItemMenu.Submenu("SPED",
                     ItemMenu.Tela("EFD ICMS/IPI (SPED Fiscal)", Telas.EfdIcms),
@@ -273,6 +274,9 @@ public sealed class ModuloFiscal : IModuloDesktop
         c.Instancia("DctfWeb", m => new DctfWebViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes(),
                     aoTrocarEmpresa: (v, ativa) => ativa ? v.CarregarAsync() : Task.CompletedTask)
             .Tela(Telas.DctfWeb, "Apuração › Obrigações › DCTFWeb (MIT)", m => m.Pode(Permissao.FiscalApurar) || m.Pode(Permissao.FiscalRelatorios), v => v.CarregarAsync());
+        c.Instancia("ReinfLucros", m => new ReinfLucrosViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes(),
+                    aoTrocarEmpresa: (v, ativa) => ativa ? v.CarregarAsync() : Task.CompletedTask)
+            .Tela(Telas.ReinfLucros, "Apuração › Obrigações › EFD-Reinf (Lucros R-4000)", m => m.Pode(Permissao.FiscalApurar) || m.Pode(Permissao.FiscalRelatorios), v => v.CarregarAsync());
         c.Instancia("Planejamento", m => new PlanejamentoTributarioViewModel(m), atualizarPermissoes: v => v.AtualizarPermissoes(),
                     aoTrocarEmpresa: (v, ativa) => ativa ? v.CarregarAsync() : Task.CompletedTask)
             .Tela(Telas.Planejamento, "Apuração › Planejamento tributário", m => m.Pode(Permissao.FiscalApurar) || m.Pode(Permissao.FiscalRelatorios), v => v.CarregarAsync());

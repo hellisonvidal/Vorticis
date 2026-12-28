@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:g="using:Vorticis.Fiscal.Desktop.Views"
+             xmlns:c="using:Vorticis.Desktop.Comum.Views"
+             xmlns:vm="using:Vorticis.Fiscal.Desktop.ViewModels"
+             x:Class="Vorticis.Fiscal.Desktop.Views.ReinfLucrosView"
+             x:DataType="vm:ReinfLucrosViewModel">
+  <!-- Apuração › Obrigações › EFD-Reinf (Lucros R-4000) -->
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <WrapPanel>
+        <WrapPanel.Styles><Style Selector="WrapPanel &gt; :is(Control)"><Setter Property="Margin" Value="0,0,10,6" /></Style></WrapPanel.Styles>
+        <TextBlock Classes="titulo" Text="EFD-Reinf · Lucros e dividendos (R-4000)" VerticalAlignment="Center" />
+        <TextBlock Text="Ano" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding Ano}" Minimum="2020" Maximum="2100" FormatString="0" Width="110" />
+        <TextBlock Text="Competência Reinf" VerticalAlignment="Center" />
+        <c:SeletorCompetencia Competencia="{Binding Competencia}" />
+        <ComboBox ItemsSource="{x:Static vm:ReinfLucrosViewModel.Ambientes}" SelectedIndex="{Binding AmbienteIndice}" Width="200" />
+        <Button Content="Gerar R-4010 / R-4020 / R-4099" Command="{Binding GerarEventosCommand}" IsEnabled="{Binding PodeApurar}" Classes="accent" />
+        <Button Content="Exportar XMLs (.zip)" Command="{Binding ExportarXmlsCommand}" IsEnabled="{Binding PodeApurar}" />
+        <Rectangle Width="1" Fill="{DynamicResource Linha}" Margin="6,4" />
+        <c:BarraExportacaoView />
+      </WrapPanel>
+      <Border Classes="pilula" CornerRadius="8" Padding="10,8" IsEnabled="{Binding PodeApurar}">
+        <WrapPanel>
+          <WrapPanel.Styles><Style Selector="WrapPanel &gt; :is(Control)"><Setter Property="Margin" Value="0,0,8,6" /></Style></WrapPanel.Styles>
+          <TextBlock Text="Sócio" VerticalAlignment="Center" />
+          <ComboBox ItemsSource="{Binding Socios}" SelectedItem="{Binding SocioSelecionado}" MinWidth="240">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{ReflectionBinding Rotulo}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="Pagamento em" VerticalAlignment="Center" />
+          <CalendarDatePicker SelectedDate="{Binding DataPagamento}" Width="130" />
+          <TextBlock Text="Valor (R$)" VerticalAlignment="Center" />
+          <TextBox c:Mascara.Tipo="Valor" Text="{Binding Valor}" Width="120" Watermark="0,00" />
+          <TextBox Text="{Binding Observacao}" Width="180" Watermark="Observação (opcional)" MaxLength="200" />
+          <Button Content="Lançar sócio" Command="{Binding LancarIndividualCommand}" Classes="accent" />
+          <Button Content="Distribuir por % societário" Command="{Binding DistribuirPorParticipacaoCommand}"
+                  ToolTip.Tip="Rateia o valor informado entre todos os sócios cadastrados proporcionalmente ao % de participação." />
+          <Button Content="Excluir" Command="{Binding ExcluirCommand}" />
+        </WrapPanel>
+      </Border>
+      <TextBlock Text="{Binding Resumo}" FontSize="12" Foreground="{DynamicResource TxSutil}" />
+      <c:MensagensView />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,12,480">
+      <Grid RowDefinitions="Auto,*,Auto,160">
+        <TextBlock Text="Distribuições de lucros lançadas no ano (natureza 12001)" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <DataGrid Grid.Row="1" g:GradesFiscais.Ajustar="True" ItemsSource="{Binding Distribuicoes}" SelectedItem="{Binding DistribuicaoSelecionada}"
+                  AutoGenerateColumns="False" IsReadOnly="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Pagamento" Binding="{ReflectionBinding DataPagamento, StringFormat='{}{0:dd/MM/yyyy}'}" Width="95" />
+            <DataGridTextColumn Header="Sócio" Binding="{ReflectionBinding SocioNome}" Width="*" />
+            <DataGridTextColumn Header="CPF/CNPJ" Binding="{ReflectionBinding CpfCnpj}" Width="130" />
+            <DataGridTextColumn Header="Valor" Binding="{ReflectionBinding Valor, StringFormat='{}{0:N2}'}" Width="110" />
+            <DataGridTextColumn Header="Observação" Binding="{ReflectionBinding Observacao}" Width="160" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Grid.Row="2" Text="Eventos EFD-Reinf gerados na competência" FontWeight="SemiBold" Margin="0,8,0,4" />
+        <DataGrid Grid.Row="3" g:GradesFiscais.Ajustar="True" ItemsSource="{Binding Eventos}" AutoGenerateColumns="False" IsReadOnly="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Evento" Binding="{ReflectionBinding Tipo}" Width="80" />
+            <DataGridTextColumn Header="Referência" Binding="{ReflectionBinding Referencia}" Width="140" />
+            <DataGridTextColumn Header="Situação" Binding="{ReflectionBinding Status}" Width="95" />
+            <DataGridTextColumn Header="ID do evento" Binding="{ReflectionBinding EventoId}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+      <ScrollViewer Grid.Column="2">
+        <ItemsControl ItemsSource="{Binding Exibidas}" />
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

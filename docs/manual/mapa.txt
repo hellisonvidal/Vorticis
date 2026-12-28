@@ -113,6 +113,7 @@ fiscal.fechamento=05-fiscal.md#fechamento-do-periodo-fiscal
 retencoes=05-fiscal.md#retencoes-irrf-csrf-inss-iss
 guias=05-fiscal.md#guias-de-recolhimento
 dctfweb=05-fiscal.md#dctfweb-mit
+reinf-lucros=05-fiscal.md#efd-reinf-lucros-r-4000
 apuracaoibscbs=05-fiscal.md#ibs-e-cbs-reforma-tributaria
 fiscal.classificacaotributaria=05-fiscal.md#classificacao-tributaria-ibs-cbs
 simplesreforma=05-fiscal.md#simples-nacional-ibs-cbs-reforma

@@ -123,6 +123,7 @@ public static class IconesMenu
         ["retencoes"] = "CashLockOpen",
         ["guias"] = "BarcodeScan",
         ["dctfweb"] = "FileDelimitedOutline",
+        ["reinf-lucros"] = "AccountCashOutline",
         ["apuracaoibscbs"] = "StarOutline",
         ["fiscal.classificacaotributaria"] = "Star",
         ["simplesreforma"] = "Cash",

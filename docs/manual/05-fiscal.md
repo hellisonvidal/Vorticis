@@ -504,6 +504,20 @@ Guias com vencimento próximo aparecem no calendário de obrigações e na tela 
 
 Mês com a DCTFWeb transmitida não pode ser reaberto no fechamento do período fiscal. Para retificar: **Desfazer transmissão**, reabra o mês, corrija, prepare de novo, transmita a retificadora e registre o novo recibo. A transmissão é feita no portal da Receita (e-CAC): o envio direto pelo sistema depende da contratação do serviço Integra Contador (SERPRO).
 
+### EFD-Reinf (Lucros R-4000)
+
+**Para que serve:** registrar a distribuição de lucros e dividendos aos sócios (natureza de rendimento **12001**), gerar os eventos XML da série R-4000 da **EFD-Reinf** (`R-4010` para sócios pessoa física, `R-4020` para sócios pessoa jurídica e `R-4099` de fechamento do período) e consultar o informe anual de lucros distribuídos por sócio.
+**Onde fica:** *Apuração › Obrigações › EFD-Reinf (Lucros R-4000)*.
+
+1. Cadastre os sócios da empresa com CPF/CNPJ e percentual de participação em *Cadastros › Sócios* (veja [Sócios](02-cadastros-comuns.md#socios)).
+2. Escolha o **Ano**, a **Competência Reinf** e o ambiente (*Produção restrita* ou *Produção*).
+3. Para lançar os lucros pagos:
+   - **Rateio automático**: informe a data em **Pagamento em**, o **Valor (R$)** total distribuído e clique em **Distribuir por % societário** para criar um lançamento proporcional para cada sócio ativo (eventual diferença de centavos é ajustada no sócio de maior participação).
+   - **Lançamento individual**: escolha o **Sócio**, a data em **Pagamento em**, o **Valor (R$)** (e uma observação opcional) e clique em **Lançar sócio**.
+4. Clique em **Gerar R-4010 / R-4020 / R-4099**: o sistema agrupa os pagamentos da competência por sócio e gera os XMLs no leiaute **v2.1.2** (`R-4010` para sócios PF, `R-4020` para sócios PJ e `R-4099` de fechamento).
+5. Use **Exportar XMLs (.zip)** para baixar os arquivos prontos para assinatura e transmissão no portal da Receita (e-CAC) ou mensageria.
+6. O painel lateral mostra o **Informe anual de lucros por sócio** (quantidade de pagamentos e total anual por sócio), que pode ser exportado em PDF, Excel ou CSV pela barra de exportação no topo.
+
 ## Relatórios fiscais
 
 Todos têm tela, filtro de período e exportação em PDF, Excel e CSV.

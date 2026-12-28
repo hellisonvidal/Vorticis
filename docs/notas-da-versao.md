@@ -1,3 +1,16 @@
+# Vorticis 1.4.8
+
+## Novidades desta versão
+
+### Fiscal: EFD-Reinf — Distribuição de lucros e dividendos (série R-4000)
+- **Nova tela *Apuração › Obrigações › EFD-Reinf (Lucros R-4000)*:** controle completo das distribuições de lucros e dividendos aos sócios (natureza de rendimento **12001**), com lançamento individual ou **rateio automático proporcional ao % societário** cadastrado (ajustando eventuais centavos no sócio de maior participação).
+- **Geração e exportação dos eventos XML (leiaute v2.1.2):** geração dos eventos `R-4010` (sócios pessoa física), `R-4020` (sócios pessoa jurídica) e `R-4099` (fechamento da série R-4000) por competência, com exportação em pacote `.zip` pronto para assinatura e transmissão.
+- **Informe anual de lucros por sócio:** painel lateral consolidado por ano (quantidade de pagamentos e total anual por sócio), exportável em PDF, Excel e CSV.
+
+Para atualizar, rode o instalador correspondente (**Setup-Vorticis-1.4.8.exe**, **Setup-Vorticis-Gerencial-1.4.8.exe** ou **Setup-Vorticis-Condominio-1.4.8.exe**) por cima da versão instalada: os dados são preservados e o banco é atualizado sozinho na primeira abertura.
+
+---
+
 # Vorticis 1.4.7
 
 ## Novidades desta versão

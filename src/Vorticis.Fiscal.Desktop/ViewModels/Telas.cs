@@ -19,6 +19,7 @@ public static class Telas
     public const string BaseMensal = "historicoreceitafolha";
     public const string Planejamento = "planejamentotributario";
     public const string DctfWeb = "dctfweb";
+    public const string ReinfLucros = "reinf-lucros";
     public const string IbsCbs = "apuracaoibscbs";
     public const string ClassificacaoTributaria = "fiscal.classificacaotributaria";
     public const string SimplesReforma = "simplesreforma";
